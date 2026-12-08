@@ -27,7 +27,7 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdui@2.1.5/mdui.css" onerror="this.onerror=null;this.href='https://gcore.jsdelivr.net/npm/mdui@2.1.5/mdui.css'">
-<script src="https://cdn.jsdelivr.net/npm/mdui@2.1.5/mdui.global.js" onerror="this.onerror=null;var g=document.createElement('script');g.src='https://gcore.jsdelivr.net/npm/mdui@2.1.5/mdui.global.js';document.head.appendChild(g);"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mdui@2.1.5/mdui.global.js" onerror="this.onerror=null;var g=document.createElement('script');g.src='https://gcore.jsdelivr.net/npm/mdui@2.1.5/mdui.global.js';document.head.appendChild(g);"></script>
 <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/misans-webfont@4.3.1/misans-style.min.css">
 <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
@@ -674,6 +674,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
     <div class="title" id="topTitle">TVBox Web</div>
     <div class="actions">
       <button class="icon-btn" id="btnFavTop" title="收藏"><iconify-icon icon="lucide:heart"></iconify-icon></button>
+      <button class="icon-btn" id="btnLang" title="界面语言" aria-label="界面语言"><iconify-icon icon="lucide:languages"></iconify-icon></button>
     </div>
   </div>
   <div class="content" id="contentArea">
@@ -952,19 +953,19 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:2px">
             <div class="slider-row"><div class="slider-head"><div class="t">字号</div><div class="v" id="subSizeV">22 px</div></div>
-              <input class="md-slider" type="range" id="subSize" min="14" max="40" step="1" value="22"></div>
+              <mdui-slider id="subSize" min="14" max="40" step="1" value="22"></mdui-slider></div>
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:2px">
             <div class="slider-row"><div class="slider-head"><div class="t">描边粗细</div><div class="v" id="subEdgeV">2 px</div></div>
-              <input class="md-slider" type="range" id="subEdge" min="0" max="4" step="0.5" value="2"></div>
+              <mdui-slider id="subEdge" min="0" max="4" step="0.5" value="2"></mdui-slider></div>
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:2px">
             <div class="slider-row"><div class="slider-head"><div class="t">背景透明度</div><div class="v" id="subBgV">35 %</div></div>
-              <input class="md-slider" type="range" id="subBg" min="0" max="100" step="5" value="35"></div>
+              <mdui-slider id="subBg" min="0" max="100" step="5" value="35"></mdui-slider></div>
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:2px">
             <div class="slider-row"><div class="slider-head"><div class="t">距画面底部</div><div class="v" id="subBottomV">8 %</div></div>
-              <input class="md-slider" type="range" id="subBottom" min="4" max="30" step="1" value="8"></div>
+              <mdui-slider id="subBottom" min="4" max="30" step="1" value="8"></mdui-slider></div>
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:8px">
             <div class="left"><iconify-icon icon="lucide:eye"></iconify-icon><div><div class="t">预览</div><div class="s">改完立即生效，播放器内同步</div></div></div>
@@ -989,7 +990,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:4px">
             <div class="slider-row"><div class="slider-head"><div class="t">预识别提前量</div><div class="v" id="asrLookV">6 秒</div></div>
-              <input class="md-slider" type="range" id="asrLook" min="1" max="10" step="1" value="6"></div>
+              <mdui-slider id="asrLook" min="1" max="10" step="1" value="6"></mdui-slider></div>
             <div class="s">预读实例读取「播放位置 + n 秒」的音频先算好。识别窗口固定 2.5 秒，n 减 2.5 就是识别的余量——建议 5 秒以上，太小会追不上识别速度。</div>
           </div>
           <div class="st-item">
@@ -1011,7 +1012,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:4px">
             <div class="slider-row"><div class="slider-head"><div class="t">判定阈值</div><div class="v" id="admThrV">85%</div></div>
-              <input class="md-slider" type="range" id="admThr" min="50" max="99" step="1" value="85"></div>
+              <mdui-slider id="admThr" min="50" max="99" step="1" value="85"></mdui-slider></div>
             <div class="s">概率高于该值才提示。模型只输出概率，是否跳过仍由程序决定。</div>
           </div>
         </div>
@@ -1033,7 +1034,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:2px">
             <div class="slider-row"><div class="slider-head"><div class="t">预加载条数</div><div class="v" id="preCountV">4 部</div></div>
-              <input class="md-slider" type="range" id="preCount" min="1" max="10" step="1" value="4"></div>
+              <mdui-slider id="preCount" min="1" max="10" step="1" value="4"></mdui-slider></div>
             <div class="s">串行进行，每条间隔 0.8 秒；关掉即停止。</div>
           </div>
         </div>
@@ -1102,7 +1103,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
       </div>
 <div class="st-section">
         <div class="st-label">关于</div>
-        <div class="st-card"><div class="st-item"><div class="left"><iconify-icon icon="lucide:info"></iconify-icon><div><div class="t">TVBox Web 影视中心</div><div class="s">v3.0.0 · 正式版</div></div></div></div></div>
+        <div class="st-card"><div class="st-item"><div class="left"><iconify-icon icon="lucide:info"></iconify-icon><div><div class="t">TVBox Web 影视中心</div><div class="s">v3.0.1 · 正式版</div></div></div></div></div>
       </div>
       <div style="height:40px"></div>
     </div>
@@ -2319,9 +2320,10 @@ function initSearch(){
 function updateSuggestActive(){const box=document.getElementById("suggestBox");if(!box)return;box.querySelectorAll(".suggest-item").forEach((el,i)=>{el.classList.toggle("active",i===suggestIndex);if(i===suggestIndex)el.scrollIntoView({block:"nearest"});});}
 function clearSearch(){document.getElementById("searchGrid").innerHTML="";document.getElementById("searchEmpty").style.display="flex";document.getElementById("searchLoading").style.display="none";searchItems=[];searchPage=1;searchHasMore=true;}
 function rebuildFilters(){
-  const filters=document.getElementById("searchFilters");filters.innerHTML=`<div class="chip active" data-source="all">全部</div>`;
-  enabledSrc().forEach(src=>{const chip=document.createElement("div");chip.className="chip";chip.dataset.source=src.key;chip.textContent=src.name;filters.appendChild(chip)});
-  filters.querySelectorAll(".chip").forEach(chip=>{chip.addEventListener("click",()=>{filters.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));chip.classList.add("active");searchFilter=chip.dataset.source;if(searchQuery)doSearch(true)})});
+  const filters=document.getElementById("searchFilters");
+  filters.innerHTML='<mdui-chip selected data-source="all">全部</mdui-chip>';
+  enabledSrc().forEach(src=>{const chip=document.createElement("mdui-chip");chip.dataset.source=src.key;chip.textContent=src.name;filters.appendChild(chip)});
+  filters.querySelectorAll("mdui-chip").forEach(chip=>{chip.addEventListener("click",()=>{filters.querySelectorAll("mdui-chip").forEach(c=>c.removeAttribute("selected"));chip.setAttribute("selected","");searchFilter=chip.dataset.source;if(searchQuery)doSearch(true)})});
 }
 async function doSearch(reset){
   if(!searchQuery)return;
@@ -2570,15 +2572,16 @@ function rangeSync(el,unit){
   let v=Number(el.value);
   if(!isFinite(v))v=lo;
   v=Math.max(lo,Math.min(hi,v));
-  el.value=v;
-  sliderPct(el);
+  if(el.tagName!=="MDU1-SLIDER"){el.value=v;sliderPct(el);}
   const lb=document.getElementById(el.id+"V");
   if(lb)lb.textContent=v+(unit||"");
   return v;
 }
 function bindRange(el,unit,onVal){
   if(!el)return;
-  el.oninput=function(){const v=rangeSync(el,unit);if(typeof onVal==="function")onVal(v);};
+  var handler=function(){const v=rangeSync(el,unit);if(typeof onVal==="function")onVal(v);};
+  el.oninput=handler;
+  el.addEventListener("change",handler);
   rangeSync(el,unit);
 }
 function renderSubSettings(){
@@ -5202,6 +5205,24 @@ function wtMarkSeen(key){
   safeSet(WT_LS_SEEN,JSON.stringify(out));
 }
 async function wtConfirm(title,desc,okText){
+  if(window.customElements&&customElements.get("mdui-dialog")&&customElements.get("mdui-button")){
+    return new Promise(function(resolve){
+      var d=document.createElement("mdui-dialog");
+      d.setAttribute("headline",title||"确认");
+      d.innerHTML='<div style="padding:0 24px 14px;font-size:14px;line-height:1.7;opacity:.82">'+(window.esc?esc(desc||""):(desc||""))+'</div>'+
+        '<mdui-button slot="action" variant="text" data-v="0">取消</mdui-button>'+
+        '<mdui-button slot="action" variant="filled" data-v="1">'+(window.esc?esc(okText||"确定"):(okText||"确定"))+'</mdui-button>';
+      document.body.appendChild(d);
+      d.querySelectorAll("mdui-button").forEach(function(b){
+        b.addEventListener("click",function(){
+          var v=b.dataset.v==="1";d.open=false;
+          setTimeout(function(){if(d.parentNode)d.remove();},200);
+          resolve(v);
+        });
+      });
+      d.open=true;
+    });
+  }
   return new Promise(function(resolve){
     const m=document.getElementById("wtConfirmModal");
     if(!m){resolve(false);return;}
@@ -5955,7 +5976,7 @@ if(window.matchMedia){window.matchMedia('(prefers-color-scheme: dark)').addEvent
     apply();
   });
 })();
-window.addEventListener("load",function(){try{syncSwitches();}catch(e){}});
+window.addEventListener("load",function(){try{syncSwitches();}catch(e){} var b=document.getElementById("btnLang");if(b)b.onclick=openLangDialog;});
 /* ==================== 多语言（八语） ==================== */
 const I18N_LANGS=[["zh-CN","简体中文"],["zh-TW","繁體中文"],["en","English"],["ja","日本語"],["ko","한국어"],["fr","Français"],["de","Deutsch"],["es","Español"]];
 const I18N_DATA={"首页": {"en": "Home", "ja": "ホーム", "zh-TW": "首頁", "ko": "홈", "fr": "Accueil", "de": "Start", "es": "Inicio"}, "搜索": {"en": "Search", "ja": "検索", "zh-TW": "搜尋", "ko": "검색", "fr": "Rechercher", "de": "Suchen", "es": "Buscar"}, "收藏": {"en": "Favorites", "ja": "お気に入り", "zh-TW": "收藏", "ko": "즐겨찾기", "fr": "Favoris", "de": "Favoriten", "es": "Favoritos"}, "历史": {"en": "History", "ja": "履歴", "zh-TW": "歷史", "ko": "기록", "fr": "Historique", "de": "Verlauf", "es": "Historial"}, "设置": {"en": "Settings", "ja": "設定", "zh-TW": "設定", "ko": "설정", "fr": "Paramètres", "de": "Einstellungen", "es": "Ajustes"}, "一起看": {"en": "Watch Together", "ja": "一緒に見る", "zh-TW": "一起看", "ko": "같이 보기", "fr": "Regarder ensemble", "de": "Gemeinsam ansehen", "es": "Ver juntos"}, "关于": {"en": "About", "ja": "このアプリについて", "zh-TW": "關於", "ko": "정보", "fr": "À propos", "de": "Über", "es": "Acerca de"}, "确定": {"en": "OK", "ja": "OK", "zh-TW": "確定", "ko": "확인", "fr": "OK", "de": "OK", "es": "Aceptar"}, "取消": {"en": "Cancel", "ja": "キャンセル", "zh-TW": "取消", "ko": "취소", "fr": "Annuler", "de": "Abbrechen", "es": "Cancelar"}, "保存": {"en": "Save", "ja": "保存", "zh-TW": "儲存", "ko": "저장", "fr": "Enregistrer", "de": "Speichern", "es": "Guardar"}, "删除": {"en": "Delete", "ja": "削除", "zh-TW": "刪除", "ko": "삭제", "fr": "Supprimer", "de": "Löschen", "es": "Eliminar"}, "关闭": {"en": "Close", "ja": "閉じる", "zh-TW": "關閉", "ko": "닫기", "fr": "Fermer", "de": "Schließen", "es": "Cerrar"}, "返回": {"en": "Back", "ja": "戻る", "zh-TW": "返回", "ko": "뒤로", "fr": "Retour", "de": "Zurück", "es": "Volver"}, "下载": {"en": "Download", "ja": "ダウンロード", "zh-TW": "下載", "ko": "다운로드", "fr": "Télécharger", "de": "Herunterladen", "es": "Descargar"}, "重试": {"en": "Retry", "ja": "再試行", "zh-TW": "重試", "ko": "다시 시도", "fr": "Réessayer", "de": "Wiederholen", "es": "Reintentar"}, "复制": {"en": "Copy", "ja": "コピー", "zh-TW": "複製", "ko": "복사", "fr": "Copier", "de": "Kopieren", "es": "Copiar"}, "清空": {"en": "Clear", "ja": "クリア", "zh-TW": "清空", "ko": "지우기", "fr": "Effacer", "de": "Leeren", "es": "Borrar"}, "全选": {"en": "Select all", "ja": "すべて選択", "zh-TW": "全選", "ko": "모두 선택", "fr": "Tout sélectionner", "de": "Alle auswählen", "es": "Seleccionar todo"}, "导入": {"en": "Import", "ja": "インポート", "zh-TW": "匯入", "ko": "가져오기", "fr": "Importer", "de": "Importieren", "es": "Importar"}, "导出": {"en": "Export", "ja": "エクスポート", "zh-TW": "匯出", "ko": "내보내기", "fr": "Exporter", "de": "Exportieren", "es": "Exportar"}, "播放": {"en": "Play", "ja": "再生", "zh-TW": "播放", "ko": "재생", "fr": "Lecture", "de": "Wiedergabe", "es": "Reproducir"}, "暂停": {"en": "Pause", "ja": "一時停止", "zh-TW": "暫停", "ko": "일시중지", "fr": "Pause", "de": "Pause", "es": "Pausa"}, "选集": {"en": "Episodes", "ja": "エピソード", "zh-TW": "選集", "ko": "에피소드", "fr": "Épisodes", "de": "Folgen", "es": "Episodios"}, "线路": {"en": "Source", "ja": "ソース", "zh-TW": "線路", "ko": "소스", "fr": "Source", "de": "Quelle", "es": "Fuente"}, "倍速": {"en": "Speed", "ja": "再生速度", "zh-TW": "倍速", "ko": "속도", "fr": "Vitesse", "de": "Geschwindigkeit", "es": "Velocidad"}, "画质": {"en": "Quality", "ja": "画質", "zh-TW": "畫質", "ko": "화질", "fr": "Qualité", "de": "Qualität", "es": "Calidad"}, "全屏": {"en": "Fullscreen", "ja": "全画面", "zh-TW": "全螢幕", "ko": "전체 화면", "fr": "Plein écran", "de": "Vollbild", "es": "Pantalla completa"}, "投屏": {"en": "Cast", "ja": "キャスト", "zh-TW": "投放", "ko": "전송", "fr": "Caster", "de": "Übertragen", "es": "Transmitir"}, "画中画": {"en": "Picture in picture", "ja": "ピクチャーインピクチャー", "zh-TW": "子母畫面", "ko": "화면 속 화면", "fr": "Image dans l'image", "de": "Bild in Bild", "es": "Imagen en imagen"}, "字幕": {"en": "Subtitles", "ja": "字幕", "zh-TW": "字幕", "ko": "자막", "fr": "Sous-titres", "de": "Untertitel", "es": "Subtítulos"}, "已就绪": {"en": "Ready", "ja": "準備完了", "zh-TW": "已就緒", "ko": "준비 완료", "fr": "Prêt", "de": "Bereit", "es": "Listo"}, "使用中": {"en": "In use", "ja": "使用中", "zh-TW": "使用中", "ko": "사용 중", "fr": "Utilisé", "de": "In Verwendung", "es": "En uso"}, "选用": {"en": "Use", "ja": "使用する", "zh-TW": "選用", "ko": "사용", "fr": "Utiliser", "de": "Verwenden", "es": "Usar"}, "不可用": {"en": "Unavailable", "ja": "利用不可", "zh-TW": "不可用", "ko": "사용 불가", "fr": "Indisponible", "de": "Nicht verfügbar", "es": "No disponible"}, "直连": {"en": "Direct", "ja": "直接", "zh-TW": "直連", "ko": "직접", "fr": "Direct", "de": "Direkt", "es": "Directo"}, "代理": {"en": "Proxy", "ja": "プロキシ", "zh-TW": "代理", "ko": "프록시", "fr": "Proxy", "de": "Proxy", "es": "Proxy"}, "未检测": {"en": "Not tested", "ja": "未検査", "zh-TW": "未檢測", "ko": "미검사", "fr": "Non testé", "de": "Nicht getestet", "es": "Sin probar"}, "已收藏": {"en": "Favorited", "ja": "お気に入り済み", "zh-TW": "已收藏", "ko": "즐겨찾기됨", "fr": "En favoris", "de": "Favorisiert", "es": "En favoritos"}, "已复制": {"en": "Copied", "ja": "コピーしました", "zh-TW": "已複製", "ko": "복사됨", "fr": "Copié", "de": "Kopiert", "es": "Copiado"}, "复制失败": {"en": "Copy failed", "ja": "コピーに失敗", "zh-TW": "複製失敗", "ko": "복사 실패", "fr": "Échec de la copie", "de": "Kopieren fehlgeschlagen", "es": "Error al copiar"}, "没有启用的数据源": {"en": "No sources enabled", "ja": "有効なソースがありません", "zh-TW": "沒有啟用的資料來源", "ko": "활성화된 소스가 없습니다", "fr": "Aucune source activée", "de": "Keine Quellen aktiviert", "es": "No hay fuentes activadas"}, "未找到相关结果": {"en": "No results found", "ja": "結果が見つかりません", "zh-TW": "找不到相關結果", "ko": "결과를 찾을 수 없습니다", "fr": "Aucun résultat", "de": "Keine Ergebnisse", "es": "Sin resultados"}, "主题已切换": {"en": "Theme changed", "ja": "テーマを変更しました", "zh-TW": "主題已切換", "ko": "테마 변경됨", "fr": "Thème modifié", "de": "Design geändert", "es": "Tema cambiado"}, "加载中": {"en": "Loading", "ja": "読み込み中", "zh-TW": "載入中", "ko": "로딩 중", "fr": "Chargement", "de": "Wird geladen", "es": "Cargando"}, "读取失败": {"en": "Failed to load", "ja": "読み込み失敗", "zh-TW": "讀取失敗", "ko": "불러오기 실패", "fr": "Échec du chargement", "de": "Laden fehlgeschlagen", "es": "Error al cargar"}, "隐私政策": {"en": "Privacy Policy", "ja": "プライバシーポリシー", "zh-TW": "隱私權政策", "ko": "개인정보 처리방침", "fr": "Politique de confidentialité", "de": "Datenschutzerklärung", "es": "Política de privacidad"}, "免责声明": {"en": "Disclaimer", "ja": "免責事項", "zh-TW": "免責聲明", "ko": "면책 조항", "fr": "Avis de non-responsabilité", "de": "Haftungsausschluss", "es": "Aviso legal"}, "用户协议": {"en": "Terms of Service", "ja": "利用規約", "zh-TW": "使用者條款", "ko": "이용약관", "fr": "Conditions d'utilisation", "de": "Nutzungsbedingungen", "es": "Términos del servicio"}, "通用": {"en": "General", "ja": "一般", "zh-TW": "一般", "ko": "일반", "fr": "Général", "de": "Allgemein", "es": "General"}, "播放设置": {"en": "Playback", "ja": "再生設定", "zh-TW": "播放設定", "ko": "재생 설정", "fr": "Lecture", "de": "Wiedergabe", "es": "Reproducción"}, "数据源": {"en": "Sources", "ja": "ソース", "zh-TW": "資料來源", "ko": "소스", "fr": "Sources", "de": "Quellen", "es": "Fuentes"}, "广告识别": {"en": "Ad detection", "ja": "広告検出", "zh-TW": "廣告辨識", "ko": "광고 감지", "fr": "Détection des pubs", "de": "Werbeerkennung", "es": "Detección de anuncios"}, "语音识别": {"en": "Speech recognition", "ja": "音声認識", "zh-TW": "語音辨識", "ko": "음성 인식", "fr": "Reconnaissance vocale", "de": "Spracherkennung", "es": "Reconocimiento de voz"}, "账户与条款": {"en": "Account & legal", "ja": "アカウントと規約", "zh-TW": "帳戶與條款", "ko": "계정 및 약관", "fr": "Compte et mentions légales", "de": "Konto & Rechtliches", "es": "Cuenta y legal"}, "换个关键词试试": {"en": "Try another keyword", "ja": "別のキーワードをお試しください", "zh-TW": "換個關鍵字試試", "ko": "다른 검색어를 입력해 보세요", "fr": "Essayez un autre mot-clé", "de": "Anderes Stichwort versuchen", "es": "Prueba otra palabra"}, "没有匹配的设置项": {"en": "No matching settings", "ja": "一致する設定がありません", "zh-TW": "沒有符合的設定項", "ko": "일치하는 설정이 없습니다", "fr": "Aucun réglage correspondant", "de": "Keine passenden Einstellungen", "es": "Sin ajustes coincidentes"}, "顺序播放": {"en": "Sequential", "ja": "順番に再生", "zh-TW": "順序播放", "ko": "순차 재생", "fr": "Séquentiel", "de": "Der Reihe nach", "es": "Secuencial"}, "列表循环": {"en": "Loop list", "ja": "リストを繰り返し", "zh-TW": "清單循環", "ko": "목록 반복", "fr": "Boucle de la liste", "de": "Liste wiederholen", "es": "Repetir lista"}, "单集循环": {"en": "Loop one", "ja": "1話を繰り返し", "zh-TW": "單集循環", "ko": "한 편 반복", "fr": "Boucle d'un épisode", "de": "Eine Folge wiederholen", "es": "Repetir uno"}, "随机播放": {"en": "Shuffle", "ja": "シャッフル", "zh-TW": "隨機播放", "ko": "무작위 재생", "fr": "Aléatoire", "de": "Zufällig", "es": "Aleatorio"}, "搜索设置项": {"en": "Search settings", "ja": "設定を検索", "zh-TW": "搜尋設定項", "ko": "설정 검색", "fr": "Rechercher un réglage", "de": "Einstellungen durchsuchen", "es": "Buscar ajustes"}, "正在加载": {"en": "Loading", "ja": "読み込み中", "zh-TW": "正在載入", "ko": "불러오는 중", "fr": "Chargement", "de": "Wird geladen", "es": "Cargando"}, "下载中": {"en": "Downloading", "ja": "ダウンロード中", "zh-TW": "下載中", "ko": "다운로드 중", "fr": "Téléchargement", "de": "Wird heruntergeladen", "es": "Descargando"}, "已取消": {"en": "Canceled", "ja": "キャンセルしました", "zh-TW": "已取消", "ko": "취소됨", "fr": "Annulé", "de": "Abgebrochen", "es": "Cancelado"}, "自动": {"en": "Auto", "ja": "自動", "zh-TW": "自動", "ko": "자동", "fr": "Auto", "de": "Auto", "es": "Auto"}, "深色": {"en": "Dark", "ja": "ダーク", "zh-TW": "深色", "ko": "다크", "fr": "Sombre", "de": "Dunkel", "es": "Oscuro"}, "浅色": {"en": "Light", "ja": "ライト", "zh-TW": "淺色", "ko": "라이트", "fr": "Clair", "de": "Hell", "es": "Claro"}};
@@ -5970,9 +5991,9 @@ var curLang="zh-CN";
 try{curLang=localStorage.getItem("tvbox_lang")||i18nDetect();}catch(e){curLang=i18nDetect();}
 function tr(text){
   if(!text||curLang==="zh-CN")return text;
-  var m=I18N_DATA[curLang]||{},v=m[text];
-  if(!v&&I18N_DATA.en)v=I18N_DATA.en[text];
-  return v||text;
+  var m=I18N_DATA[text];
+  if(m&&m[curLang])return m[curLang];
+  return text;
 }
 function i18nApply(root){
   root=root||document.body;if(!root)return;
@@ -6004,10 +6025,33 @@ function setLang(l){
   renderLangChips();
   try{toast(tr("语言已切换"));}catch(e){}
 }
+function openLangDialog(){
+  if(!(window.customElements&&customElements.get("mdui-dialog"))){
+    if(window.customElements&&customElements.whenDefined){
+      customElements.whenDefined("mdui-dialog").then(openLangDialog,function(){});
+      return;
+    }
+  }
+  if(window.customElements&&customElements.get("mdui-dialog")){
+    var old=document.getElementById("langDlg");if(old)old.remove();
+    var d=document.createElement("mdui-dialog");
+    d.id="langDlg";d.setAttribute("headline","界面语言 / Language");
+    d.innerHTML='<mdui-list style="min-width:240px">'+I18N_LANGS.map(function(x){
+      return '<mdui-list-item '+(curLang===x[0]?'selected':'')+' data-l="'+x[0]+'">'+x[1]+(curLang===x[0]?'  ✓':'')+'</mdui-list-item>';
+    }).join("")+'</mdui-list>';
+    document.body.appendChild(d);
+    d.querySelectorAll("mdui-list-item").forEach(function(it){
+      it.addEventListener("click",function(){setLang(it.dataset.l);d.open=false;setTimeout(function(){d.remove();},300);});
+    });
+    d.open=true;return;
+  }
+  var box=document.getElementById("langChips");
+  if(box){box.scrollIntoView({block:"center"});toast("请选择下方语言");}
+}
 function renderLangChips(){
   var box=document.getElementById("langChips");if(!box)return;
-  box.innerHTML=I18N_LANGS.map(function(x){return '<div class="chip'+(curLang===x[0]?' active':'')+'" data-lang="'+x[0]+'">'+x[1]+'</div>';}).join("");
-  box.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){setLang(c.dataset.lang);};});
+  box.innerHTML=I18N_LANGS.map(function(x){return '<mdui-chip'+(curLang===x[0]?' selected':'')+' data-lang="'+x[0]+'">'+x[1]+'</mdui-chip>';}).join("");
+  box.querySelectorAll("mdui-chip").forEach(function(c){c.onclick=function(){setLang(c.dataset.lang);};});
 }
 (function(){
   var pend=0;
