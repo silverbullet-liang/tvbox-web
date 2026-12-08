@@ -465,6 +465,8 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
 .legal-body li{margin:3px 0}
 .legal-body .legal-err{color:var(--e)}
 @media(max-width:420px){.legal-card{padding:18px 16px 12px}.legal-links{flex-direction:column}}
+.lang-chips .chip{cursor:pointer;padding:6px 14px;border-radius:999px;background:var(--s-c);color:var(--on-s-c);font-size:13px}
+.lang-chips .chip.active{background:var(--p);color:var(--on-p)}
 </style>
 </head>
 <body>
@@ -509,6 +511,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
       </div>
     </div>
     <div class="page" id="pageSettings">
+      <div class="lang-chips" id="langChips" style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 12px"></div>
       <div class="st-section">
         <div class="st-label">我的收藏</div>
         <div class="st-card" id="favListCard"><div class="st-item" id="favEmptyItem"><div class="left"><iconify-icon icon="lucide:heart"></iconify-icon><div class="t">暂无收藏</div></div></div></div>
@@ -770,9 +773,10 @@ function buildUrl(src,params){
 }
 /* 内置 CORS 代理链：失败自动换下一个，不开放自定义 */
 const CORS_PROXIES=[
-  function(u){return "https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/"+encodeURIComponent(u);},
-  function(u){return "https://corsmirror.com/v1?url="+encodeURIComponent(u);}
+  function(u){return "https://corsmirror.com/v1?url="+encodeURIComponent(u);},
+  function(u){return "https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/"+encodeURIComponent(u);}
 ];
+const PROXY_COOL={};
 function proxyUrl(url,idx){return (CORS_PROXIES[idx||0]||CORS_PROXIES[0])(url);}
 /* 并发限流 */
 function mapLimit(arr,limit,fn){
@@ -844,12 +848,15 @@ async function apiFetch(url,src,timeoutMs){
   if(corsMode==="off")return fetchJson(url,timeoutMs);
   /* 直连只在检测确认可用时才试；内置源都没有 CORS 头，盲试只会白等 */
   const st=src?srcStatus[src.key]:null;
-  if((src&&src.cors===true)||(st&&st.ch==="direct")){try{return await fetchJson(url,Math.max(timeoutMs||0,6000))}catch(e){}}
-  let err=null;
+  if((src&&src.cors===true)||(st&&st.ch==="direct")){try{return await fetchJson(url,5000)}catch(e){}}
+  let err=null,tried=false;const now=Date.now();
   for(let i=0;i<CORS_PROXIES.length;i++){
-    try{return await fetchJson(proxyUrl(url,i),12000);}
-    catch(e){err=e;}
+    if(PROXY_COOL[i]&&now-PROXY_COOL[i]<20000)continue;
+    tried=true;
+    try{const d=await fetchJson(proxyUrl(url,i),i===0?8000:6000);PROXY_COOL[i]=0;return d;}
+    catch(e){err=e;PROXY_COOL[i]=Date.now();}
   }
+  if(!tried){try{return await fetchJson(proxyUrl(url,0),6000)}catch(e){err=e}}
   throw err||new Error("代理不可用");
 }
 async function apiList(src,page,wd,t){
@@ -1071,17 +1078,25 @@ async function doSearch(reset){
   if(reset)pushSearchHist(searchQuery);
   searchLoading=true;loading.style.display="flex";empty.style.display="none";
   if(reset)grid.appendChild(skel(6,"lg"));
-  const results=await mapLimit(targets,4,s=>apiList(s,searchPage,searchQuery,""));
-  if(reset)grid.innerHTML="";
-  let allItems=[];
-  results.forEach(r=>{if(r.ok&&r.list){r.list.forEach(it=>{const k=it.vod_id+"|"+it._sourceKey;if(!searchItems.some(x=>x.vod_id+"|"+x._sourceKey===k)){searchItems.push(it);allItems.push(it)}})}});
-  if(allItems.length>0){toast("正在获取封面...");await batchFetchDetails(allItems,3);}
-  searchItems.forEach(it=>{
-    if(!grid.querySelector(`[data-key="${esc(it.vod_id)}|${esc(it._sourceKey)}"]`)){
-      const card=createCard(it,"lg");card.dataset.key=it.vod_id+"|"+it._sourceKey;grid.appendChild(card);
-    }
+  let painted=false;
+  await mapLimit(targets,4,async s=>{
+    const r=await apiList(s,searchPage,searchQuery,"");
+    if(!(r.ok&&r.list&&r.list.length))return;
+    if(!painted){grid.innerHTML="";painted=true;}
+    r.list.forEach(it=>{
+      const k=it.vod_id+"|"+it._sourceKey;
+      if(searchItems.some(x=>x.vod_id+"|"+x._sourceKey===k))return;
+      searchItems.push(it);
+      if(!grid.querySelector('[data-key="'+esc(k)+'"]')){const card=createCard(it,"lg");card.dataset.key=k;grid.appendChild(card);}
+    });
   });
-  searchHasMore=allItems.length>0;searchLoading=false;loading.style.display="none";
+  const snap=searchItems.slice();
+  if(snap.length)batchFetchDetails(snap,4).then(()=>{snap.forEach(it=>{
+    const card=grid.querySelector('[data-key="'+esc(it.vod_id+"|"+it._sourceKey)+'"]');if(!card)return;
+    const wrap=card.querySelector(".card-img-wrap")||card.querySelector(".card-img");
+    if(wrap)wrap.innerHTML=getCoverHtml(it);
+  })});
+  searchHasMore=searchItems.length>0;searchLoading=false;loading.style.display="none";
   if(searchItems.length===0){empty.style.display="flex";empty.querySelector(".t1").textContent="未找到相关结果";empty.querySelector(".t2").textContent=`关键词「${searchQuery}」在所有源中均未匹配`}
   else empty.style.display="none";
 }
@@ -1973,7 +1988,13 @@ if(window.matchMedia){
     "https://raw.githubusercontent.com/silverbullet-liang/tvbox-web/main/legal/"
   ];
   var DOCS={privacy:{t:"隐私政策",f:"privacy.md"},disclaimer:{t:"免责声明",f:"disclaimer.md"},terms:{t:"用户协议",f:"terms.md"}};
-  var KEY="tvbox_legal_agree", FALLBACK_VER="2026-11-25", DOC_V="2026-11-25";
+  function docFile(k){
+    var lang=(typeof curLang!=="undefined")?curLang:"zh-CN";
+    var map={en:"en",ja:"ja","zh-TW":"zh-TW"};
+    if(map[lang])return "legal/"+map[lang]+"/"+DOCS[k].f;
+    return "legal/"+DOCS[k].f;
+  }
+  var KEY="tvbox_legal_agree", FALLBACK_VER="2026-12-08", DOC_V="2026-12-08";
   var cache={}, busy={};
 
   function tfetch(u,ms){
@@ -1991,10 +2012,14 @@ if(window.matchMedia){
     if(force)cache[k]=null;
     if(cache[k])return Promise.resolve(cache[k]);
     if(busy[k])return busy[k];
+    var files=[docFile(k)];
+    if(files[0]!=="legal/"+DOCS[k].f)files.push("legal/"+DOCS[k].f);
+    var urls=[];
+    files.forEach(function(f){BASES.forEach(function(b){urls.push(b+f+"?v="+DOC_V+"&t="+Date.now());});});
     var i=0;
     function next(){
-      if(i>=BASES.length)return Promise.reject(new Error("unreachable"));
-      var u=BASES[i++]+DOCS[k].f+"?v="+DOC_V+"&t="+Date.now();
+      if(i>=urls.length)return Promise.reject(new Error("unreachable"));
+      var u=urls[i++];
       return tfetch(u,7000).then(function(r){
         if(!r.ok)throw new Error("http "+r.status);
         return r.text();
@@ -2103,6 +2128,76 @@ if(window.matchMedia){
   window.legalOpen=openDoc;
 })();
 
+
+/* ==================== 多语言（四语） ==================== */
+const I18N_LANGS=[["zh-CN","简体中文"],["zh-TW","繁體中文"],["en","English"],["ja","日本語"]];
+const I18N_DATA={
+ "首页":{"en":"Home","ja":"ホーム","zh-TW":"首頁"},
+ "搜索":{"en":"Search","ja":"検索","zh-TW":"搜尋"},
+ "收藏":{"en":"Favorites","ja":"お気に入り","zh-TW":"收藏"},
+ "历史":{"en":"History","ja":"履歴","zh-TW":"歷史"},
+ "设置":{"en":"Settings","ja":"設定","zh-TW":"設定"},
+ "关于":{"en":"About","ja":"このアプリについて","zh-TW":"關於"},
+ "隐私政策":{"en":"Privacy Policy","ja":"プライバシーポリシー","zh-TW":"隱私權政策"},
+ "免责声明":{"en":"Disclaimer","ja":"免責事項","zh-TW":"免責聲明"},
+ "用户协议":{"en":"Terms of Service","ja":"利用規約","zh-TW":"使用者條款"},
+ "确定":{"en":"OK","ja":"OK","zh-TW":"確定"},
+ "取消":{"en":"Cancel","ja":"キャンセル","zh-TW":"取消"},
+ "关闭":{"en":"Close","ja":"閉じる","zh-TW":"關閉"},
+ "保存":{"en":"Save","ja":"保存","zh-TW":"儲存"},
+ "删除":{"en":"Delete","ja":"削除","zh-TW":"刪除"},
+ "下载":{"en":"Download","ja":"ダウンロード","zh-TW":"下載"},
+ "加载中":{"en":"Loading","ja":"読み込み中","zh-TW":"載入中"},
+ "读取失败":{"en":"Failed to load","ja":"読み込み失敗","zh-TW":"讀取失敗"},
+ "未找到相关结果":{"en":"No results found","ja":"結果が見つかりません","zh-TW":"找不到相關結果"},
+ "没有启用的数据源":{"en":"No sources enabled","ja":"有効なソースがありません","zh-TW":"沒有啟用的資料來源"},
+ "已收藏":{"en":"Favorited","ja":"お気に入り済み","zh-TW":"已收藏"},
+ "已复制":{"en":"Copied","ja":"コピーしました","zh-TW":"已複製"},
+ "复制失败":{"en":"Copy failed","ja":"コピーに失敗","zh-TW":"複製失敗"},
+ "主题已切换":{"en":"Theme changed","ja":"テーマを変更しました","zh-TW":"主題已切換"},
+ "界面语言":{"en":"Language","ja":"表示言語","zh-TW":"介面語言"},
+ "语言已切换":{"en":"Language changed","ja":"言語を変更しました","zh-TW":"語言已切換"}
+};
+function i18nDetect(){
+  var n=String((navigator.languages&&navigator.languages[0])||navigator.language||"zh-CN").toLowerCase();
+  if(n.indexOf("zh")===0)return (n.indexOf("tw")>=0||n.indexOf("hk")>=0||n.indexOf("hant")>=0)?"zh-TW":"zh-CN";
+  if(n.indexOf("ja")===0)return "ja";
+  return "en";
+}
+var curLang="zh-CN";
+try{curLang=localStorage.getItem("tvbox_lang")||i18nDetect();}catch(e){curLang=i18nDetect();}
+function tr(t){if(!t||curLang==="zh-CN")return t;var m=I18N_DATA[t];return (m&&m[curLang])||t;}
+function i18nApply(root){
+  root=root||document.body;if(!root)return;
+  var skip={SCRIPT:1,STYLE:1,TEXTAREA:1,CODE:1,PRE:1};
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n=[];
+  while((n=w.nextNode())){
+    var p=n.parentNode;if(!p||skip[p.nodeName])continue;
+    var t=n.nodeValue;if(!t||!t.trim())continue;
+    if(n.__i18nSrc===undefined)n.__i18nSrc=t.trim();
+    var src=n.__i18nSrc,out=tr(src),dest=(out!==src)?t.replace(src,out):t.replace(src,src);
+    if(n.nodeValue!==dest)n.nodeValue=dest;
+  }
+  root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(function(el){
+    ["placeholder","title","aria-label"].forEach(function(a){
+      var v=el.getAttribute(a);if(!v)return;var k="__i18n_"+a;
+      if(el[k]===undefined)el[k]=v;var o=tr(el[k]);if(o!==v)el.setAttribute(a,o);
+    });
+  });
+  document.documentElement.lang=curLang;
+}
+function setLang(l){curLang=l;try{localStorage.setItem("tvbox_lang",l);}catch(e){}i18nApply(document.body);renderLangChips();}
+function renderLangChips(){
+  var box=document.getElementById("langChips");if(!box)return;
+  box.innerHTML=I18N_LANGS.map(function(x){return '<div class="chip'+(curLang===x[0]?' active':'')+'" data-lang="'+x[0]+'">'+x[1]+'</div>';}).join("");
+  box.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){setLang(c.dataset.lang);};});
+}
+(function(){
+  var p=0;
+  function sch(){if(p)return;p=setTimeout(function(){p=0;i18nApply(document.body);},120);}
+  try{new MutationObserver(sch).observe(document.body||document.documentElement,{childList:true,subtree:true});}catch(e){}
+  window.addEventListener("load",function(){i18nApply(document.body);renderLangChips();});
+})();
 </script>
 </body>
 </html>

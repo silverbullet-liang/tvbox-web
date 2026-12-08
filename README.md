@@ -1,365 +1,102 @@
-# TVBox Web — Media Center
+# TVBox Web · 影视资源中心
 
-**English** · [简体中文](README.zh-CN.md) · [CDN guide](README.cdn.md)
+纯前端、单文件、零构建的影视聚合播放器。打开即用，不装东西，不依赖服务端。
 
-A **pure front-end, single-file, build-free** media aggregator player, built on Material Design 3.
+- 主站：https://silverbullet-liang.github.io/tvbox-web/
+- 轻量版：https://silverbullet-liang.github.io/tvbox-web/lite.html
+- 宣传页：https://silverbullet-liang.github.io/tvbox-web/promo.html
+- 许可证：AGPL-3.0-or-later
 
-Open one HTML file in a browser to search, play and cast — no backend, no install, no bundling.
+## 特性
 
-Two editions are provided:
+**聚合搜索**：内置 15 条实测可用的采集源并行搜索，单源返回即上屏，不等最慢的源；结果按源分栏，可切换线路。另有 5 条备用源默认关闭，可在设置里启用并检测。
 
-- **Pro (`index.html`)** — full-featured. Ships twenty sources, all server-searchable, plus subtitles (import, styling, on-device live captions), home preloading, casting, long-press speed, intro/outro skip, resume position and more.
-- **Mini (`lite.html`)** — lightweight. A single data source, a leaner UI, suitable for low-end devices and quick deploys.
+**播放**：倍速、画质、画幅、选集、全屏、画中画、投屏、手势控制、键盘快捷键、暗色主题、断点续播。
 
-License: `AGPL-3.0-or-later`
+**字幕**：导入 SRT / VTT / ASS，字号、描边、背景透明度、位置可调；支持浏览器内实时字幕。
 
-> [简体中文](README.zh-CN.md)
+**广告跳过**：两档识别。规则版看画面色彩与音频特征，零下载；模型版在浏览器本地运行 `silver-adskip-1-Pro`，视频 / 音频 / 图片三路输入，音频分支误报率 2.4%，建议阈值 0.60。模型在本地推理，画面与声音不出本机。
 
----
+**语音识别**：浏览器内 Whisper，7 款模型（中 / 英 / 日 / 粤），按设备内存自动推荐，41 MB 起步。
 
-## Disclaimer
+**下载与录制**：选集页整集下载，M3U8 转封装、MP4 直链、WebM 录制，显示进度与速度。
 
-> This project is **for technical learning and exchange only**. It does not host, store or provide any media content.
->
-> - All media data comes from **third-party public collection APIs** (standard Apple CMS / MacCMS JSON endpoints), maintained by their respective providers, not by the author of this project.
-> - This is a pure browser-side UI: search and playback URLs connect **directly to the data sources**. The author neither can nor ever does control their content.
-> - Do not use this project commercially, or for copyright infringement or spreading illegal information.
-> - The bundled endpoint is a **technical demo**; users must judge and bear the consequences of use on their own.
-> - Rights holders should contact the **data source provider** directly. This project assumes no liability.
->
-> **Please support official releases and watch content through legitimate channels.**
+**一起看**：通过公共 MQTT broker 同步播放与聊天，房间号在分享链接里。
 
----
+**多语言**：正式版八种界面语言，轻量版四种；首次访问按浏览器语言自动选择，设置里随时切换。
 
-## Features
+**条款**：隐私政策、免责声明、用户协议三份，八种语言完整正文，版本变化后重新征询。
 
-| Capability | Mini | Pro |
-| --- | :--: | :--: |
-| Bundled sources | 4 | 20 (all server-searchable) |
-| Parallel multi-source search | Yes | Yes |
-| Search suggestions | — | Yes |
-| Search history (auto-recorded, one-tap clear) | Yes | Yes |
-| Source health check (auto-disable dead sources) | Yes | Yes |
-| HLS playback (hls.js) | Yes | Yes |
-| Quality switch | Yes | Yes |
-| Aspect ratio | Yes | Yes |
-| Playback speed (0.25x–5x) | Yes | Yes |
-| Episode / line switch | Yes | Yes |
-| Fullscreen / mini window | Yes | Yes |
-| Gestures (seek / volume) | Yes | Yes |
-| Keyboard shortcuts | Yes | Yes |
-| Resume position | — | Yes |
-| Long-press 2x speed | — | Yes |
-| Skip intro / outro | — | Yes |
-| Play mode (seq / loop / random) | — | Yes |
-| Casting (Chromecast / AirPlay) | — | Yes |
-| History limit setting | — | Yes |
-| Watch Together (MQTT chat / online users / unread badge) | — | Yes |
-| Watch Together shares (`TVC1:` / clipboard & search) | — | Yes |
-| Encrypted backup (`.tvcbak` export / import) | — | Yes |
-| Auto-skip ads (Worker pre-check / range hint / cancel) | — | Yes |
-| CORS proxy (built-in / off) | Yes | Yes |
-| Home feed (carousel banner + recommendation grid) | — | Yes |
-| Subtitle import (SRT / VTT / ASS / SSA, encoding auto-detect, drag-and-drop) | Yes | Yes |
-| Subtitle styling (font / size / outline / background / position) | — | Yes |
-| Live subtitles (on-device speech recognition) | — | Yes |
-| ASR models (42 / 76 / 240 MB), device-based recommendation, download progress | — | Yes |
-| Home preloading (warms the first seconds of recommended episodes) | — | Yes |
-| Home feed toggle (hide recommendations entirely) | — | Yes |
-| Themes (4 colors + dark/light) | Yes | Yes |
-| MiSans font | — | Yes |
+**备份**：导出 / 导入覆盖全部可迁移设置，AES-GCM 加密，兼容旧版备份文件。
 
----
+## 快速开始
 
-## Quick start
+**在线使用**：打开主站即可，无需下载。
 
-### 1. Open directly
-
-Download `index.html` and open it with a browser.
-
-> Some endpoints disallow `file://` cross-origin requests. If search returns nothing, use a local server or deploy over HTTPS.
-
-### 2. Local server (recommended)
+**本地运行**：下载仓库中的 `index.html`，双击用浏览器打开。部分接口有跨域限制时，用本地服务器：
 
 ```bash
 python3 -m http.server 8000
+# 浏览器访问 http://localhost:8000/index.html
 ```
 
-Then open `http://localhost:8000/index.html`.
-
-### 3. GitHub Pages
-
-Fork this repo → `Settings` → `Pages` → Source: `Deploy from a branch` → branch `main`, folder `/ (root)` → Save. Visit `https://<your-name>.github.io/tvbox-web/`.
-
-### 4. Any static host
-
-`index.html` / `lite.html` are self-contained. Drop them onto Nginx, object storage or any CDN.
-
----
-
-## Usage
-
-1. **Search** — open "Search" in the bottom nav, type a title, and multiple sources return in parallel.
-2. **Play** — pick a line and an episode on the detail page to enter the player.
-3. **Favorites / History** — tap the heart on a card to favorite; played items land in "History" on the home page.
-4. **Settings** — themes, source toggles; (Pro) history limit, default player settings and behaviors.
-
-### Keyboard shortcuts
-
-| Key | Action |
-| --- | --- |
-| `Space` / `K` | Play / pause |
-| `←` / `→` | Seek back / forward 10s |
-| `J` / `L` | Seek back / forward 60s |
-| `↑` / `↓` | Volume + / − |
-| `M` | Mute toggle |
-| `F` | Fullscreen toggle |
-| `Esc` | Close player / exit fullscreen |
-| `P` / `N` | Previous / next episode |
-| `0` – `9` | Jump to 0% – 90% |
-| `>` / `<` | Speed up / down 0.25x |
-| `E` | Toggle episode panel |
-
----
-
-## Watch Together
-
-The **Watch Together** button in the player controls opens a chat sidebar and switches to cinema mode:
-
-- **Desktop / landscape**: the player takes about 70% of the viewport, with a fixed 320px sidebar on the right.
-- **Portrait / mobile**: the app first requests real landscape. If orientation lock is unavailable, the sidebar shares the player's rotated coordinate system: the video yields 320px, the sidebar sits on the visual right, and its header (with the close button) is ordered to the visual top.
-- **Closing the sidebar** restores the full-width player. The MQTT connection and subscription stay alive unless background monitoring is disabled in Settings.
-
-Rooms are isolated per title using `sourceKey::vodId` — different sources for the same title do not merge, while episodes and lines share one room.
-
-- Broker: `wss://broker.emqx.io:8084/mqtt` by default. Edit `MQTT_CONFIG` to use your own broker.
-- Topics: `tvbox-web/v1/chat/{roomHash}`.
-- Status dot: green connected, yellow connecting, red failed; reconnection is automatic.
-- Presence: 15s heartbeat; the online list de-duplicates by user ID (multiple tabs count once).
-- Read receipts: ACK is sent only after another client opens the sidebar and renders the message; reconnect triggers an incremental sync (up to 200 messages).
-- Limits: 500 characters per message, 1.2s send interval, 200 messages retained per title. Messages on a public broker are visible to anyone who knows the topic — **do not send sensitive information**.
-
-### Share links
-
-The **Share** button builds a `TVC1:` string (JSON → deflate-raw → base64url) and copies it to the clipboard. The app recognizes it from the clipboard on load/focus, when pasted into the search box (press Enter), from a global paste, or via Settings → "Open from clipboard". Joining switches to the matching source, loads the title, selects the line/episode, seeks to the shared position, enters fullscreen and opens the sidebar.
-
-## Subtitles
-
-**Import.** In the player, tap the subtitle (CC) button and pick a `.srt`, `.vtt`, `.ass` or `.ssa` file — or drop it straight onto the player. Encoding is detected automatically (UTF-8 / UTF-16 / GBK). The subtitle is remembered per title and re-attached the next time you open it.
-
-**Styling (Pro).** Settings → Subtitle style: font (Song / MiSans / Source Han Sans), size, white-on-black or black-on-white, outline width, background opacity and vertical position — with a live preview.
-
-**Live subtitles (Pro).** Speech is recognised on-device; the audio track never leaves the browser. Seven models are offered (four multilingual, three English-only), downloaded on first use and then cached for offline playback:
-
-| Model | Size | Languages | Best for |
-| --- | --- | --- | --- |
-| Whisper Tiny | 41.6 MB | ZH / EN / JA / YUE | Phones, older laptops |
-| Whisper Base | 76.0 MB | ZH / EN / JA / YUE | Most devices |
-| Whisper Small | 240.2 MB | ZH / EN / JA / YUE | Desktops; start here for Cantonese |
-| Whisper Medium | 742.8 MB | ZH / EN / JA / YUE | Desktops with plenty of RAM |
-| Whisper Tiny (English) | 41.0 MB | EN | English-only content |
-| Whisper Base (English) | 75.4 MB | EN | Mostly English |
-| Whisper Small (English) | 239.6 MB | EN | English long-form, accents |
-
-The app scores your device (CPU cores, memory, WebGPU, mobile) and marks the recommended model (Medium only on strong desktops). The spoken language can be set to auto / Chinese / English / Japanese / Cantonese: "auto" defaults to Chinese, so pick a language manually for foreign content; Cantonese is transcribed as Chinese and every Chinese result is converted to Simplified characters. English-only models ignore it. Download progress, speed and size are shown; the cache can be deleted at any time. "Pre-read lead" (1–10 s, default 6) sets how far ahead recognition runs (the window itself is a fixed 1.6 s, so the lead minus 1.6 s is the budget for inference): audio is sent as soon as the window fills, and a detected pause triggers recognition immediately. A "pre-recognition" pass also opens a second, silent decoding instance that reads ahead of the playhead, recognises it and caches the text by media time, so subtitles are already there when playback arrives; turn it off to fall back to real-time recognition.
-
-> The inference library is loaded from jsDelivr and the model weights from ModelScope; HuggingFace is not used. Live subtitles require HTTPS or localhost.
-
----
-
-## Auto-skip ads
-
-For fixed-template ads inserted into the video stream, three local signals are combined:
-
-- **Central three-color buttons**: blue / yellow / green pixel ratios, weight 0.40;
-- **Audio fingerprint**: 40-band log energy compared with a built-in template by cosine, weight 0.40;
-- **Red / gold palette**: full-frame color ratios, weight 0.20.
-
-Pixel-level checks run in a Web Worker; the main thread only samples frames, computes audio features and runs the state machine, so playback is not blocked. When an ad is skipped, the player shows `已跳过广告 00:12.4 → 00:27.4` with a **Cancel** button that seeks back and disables auto-skip for the current episode.
-
-On by default: **Settings → Playback → Auto-skip ads**.
-
-Limits: only the current template is covered; a redesign requires updating the reference values; casino-themed films may be misdetected; Safari native HLS may fall back to visual-only. See [docs/adskip.md](docs/adskip.md) for the full design, thresholds and template update procedure.
-
-## Encrypted backup
-
-Settings → **Data backup**:
-
-- **Export all data**: enter a key twice; produces `tvbox-backup-YYYYMMDD-HHmm.tvcbak`.
-- **Import backup**: pick a `.tvcbak` file and enter the export key.
-
-The backup covers favorites, settings, history, playback positions, profile (avatar / nickname), Watch Together switches, chat records.
-
-```text
-magic(8) "TVCBAK1\0" | version(1) | flags(1) | salt(16) | iv(12) | AES-GCM ciphertext
-```
-
-Pipeline: JSON → UTF-8 → **GZIP** → XOR → RC4 → **AES-GCM-256**. PBKDF2-SHA256 (200,000 iterations) derives 64 bytes for the AES / RC4 / XOR keys; AES-GCM additional data binds the header to prevent tampering.
-
-> The key is never stored, uploaded or logged. Losing it makes the backup unrecoverable. Backup files contain chat records and profile data — keep them safe. Export/import requires `CompressionStream` (GZIP) and WebCrypto over **HTTPS or localhost**.
-
-## Component library
-
-`dist/tvbox-web.js` is a self-contained component library covering the Pro playback stack (search, HLS player, Watch Together, encrypted backup, casting, episode/line switch, speed, ratio, themes, history, favourites, settings, keyboard shortcuts). It bundles **hls.js 1.7.3** and **mqtt.js 5.15.1** into the same file and exposes them as `TVBoxCenter.hls` / `TVBoxCenter.mqtt`.
-
-> The subtitle import / styling, live captions and home preloading added in v2.1.0 currently ship only in the Pro build (`index.html`). The component library and SDK are unchanged and stay at `@v2.0.1`.
+**嵌入自己的页面**：
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v2.0.1/dist/tvbox-web.min.js"></script>
 <div id="tvbox-app" style="height:100vh"></div>
+<script src="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v1.2.1/dist/tvbox-web.min.js"></script>
 <script>
-  TVBox.mount('#tvbox-app', { theme: 'purple' });
+  TVBox.mount('#tvbox-app', {
+    sources: [{ key:'ffzy', name:'非凡资源', api:'https://api.ffzyapi.com/api.php/provide/vod/' }]
+  });
 </script>
 ```
 
-In a Web Worker, `importScripts` the same file — only the vendor bundle is installed when `document` is absent:
-
-```js
-const worker = new Worker(URL.createObjectURL(new Blob([`
-  importScripts('https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v2.0.1/dist/tvbox-web.js');
-  const client = TVBoxCenter.mqtt.connect('wss://broker.emqx.io:8084/mqtt');
-`], { type: 'application/javascript' })));
-```
-
-## CORS proxy
-
-None of the 20 bundled sources sends `Access-Control-Allow-Origin` — that is the upstream's policy, so a browser cannot read their responses directly. Both Pro and Lite ship a built-in proxy chain with **no custom address field** (a wrong proxy breaks every data request, so only verified endpoints are kept):
-
-- **Built-in (default)**: sources not yet checked go straight through the proxy; only sources verified as "direct works" try direct first. Proxies are tried in order, with automatic failover.
-- **Off**: direct only — meant for a self-hosted same-origin reverse proxy. Bundled sources return nothing in this mode.
-
-### Source health check
-
-Settings → Data sources → **Check all sources**: each source is probed in the order direct → proxy 1 → proxy 2. If all three fail it is marked dead and disabled automatically. Results are stored locally and can be cleared with **Reset**. A source that answers directly is labelled "direct" and preferred for later requests.
-- **Off**: direct only, for endpoints that already send CORS headers.
-
-Quota of the built-in proxies: 500k requests / IP / day and 5 GB / IP / day, reset at UTC 00:00, 15s per-request timeout.
-
-Only API calls are proxied; m3u8 and ts segments still connect directly.
-
-## Data sources
-
-Sources are public Apple CMS (MacCMS v10) JSON endpoints using these parameters:
-
-| Param | Purpose |
-| --- | --- |
-| `ac=list` | List / search |
-| `ac=detail` | Detail |
-| `ac=suggest` | Suggestions |
-
-Endpoint URLs live in the `DEFAULT_SOURCES` array at the top of each file and can be swapped for any compatible endpoint:
-
-```js
-const DEFAULT_SOURCES = [
-  { key:"lzi", name:"LZI", api:"https://example.com/api.php/provide/vod/", type:1, enabled:true, search:true, cors:false }
-];
-```
-
-> No third-party endpoint's availability, legality or stability is guaranteed; endpoints may change or break at any time.
-
----
-
-## Project layout
+## 目录结构
 
 ```
-tvbox-web/
-├── index.html          Pro edition (default entry)
-├── promo.html          Single-file landing page
-├── dist/               CDN assets (API SDK)
-├── lite.html           Mini edition
-├── favicon.png         Site icon
-├── LICENSE             Full AGPL-3.0 text
-├── README.md           English docs (default)
-├── README.zh-CN.md     Chinese docs
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
-├── .editorconfig
-├── .gitignore
-└── .github/            Issue / PR templates
+index.html            正式版（单文件，含全部样式与脚本）
+lite.html             轻量版（固定 4 源，四语）
+promo.html            宣传页
+CHANGELOG.md          更新日志
+models/               广告识别模型（Pro / Omega / Alpha / Beta）
+  index.json          模型索引（前端按此渲染模型列表）
+  silver-adskip-1-Pro/
+    README.md         模型卡
+    DISCLAIMER.md     模型使用说明
+    fp32 / int8 / fp16  三档权重
+legal/                条款文档，八种语言
+  privacy.md          简体中文
+  en/ ja/ zh-TW/ ko/ fr/ de/ es/   其余七语
+dist/                 组件库构建产物（CDN 分发）
 ```
 
----
+模型说明：模型权重与索引已并入主仓库 `models/` 目录，原先独立的模型仓库已停止使用。前端从本仓库读取模型，模型卡与权重路径不变。
 
-## Browser support
+## 数据源
 
-| Browser | Support |
-| --- | --- |
-| Chrome / Edge (desktop & Android) | Full |
-| Safari (macOS / iOS) | Full, casting via AirPlay |
-| Firefox | Full, no Chromecast casting |
+内置源按以下口径逐个实测：同一接口分别搜索两个不同关键词，比对结果 ID 交集，重合超过六成判定为忽略关键词；同时检查片名、播放地址、年份是否完整。
 
-HLS playback uses `hls.js`; Safari's native HLS is used as fallback.
+源站没有统一的跨域头，浏览器取数依赖公开转发通道。源可用性检测在设置里，每个源独立显示结果。源站随时可能失效或更换域名，本仓库随版本调整列表，不承诺长期可用。
 
-Watch Together requires WebSocket and Web Worker. Encrypted backup requires `CompressionStream` (GZIP) and WebCrypto (Safari 16.4+), and must run over **HTTPS or localhost**.
+## 数据与隐私
 
----
+无账号、无服务端、无统计、无广告 SDK、无跨站追踪。收藏、历史、设置、模型缓存全部在本机。清除浏览器站点数据即删除，没有云端副本。
 
-## FAQ
+导出的备份包含全部可迁移设置与观看记录，使用你设置的密钥加密，请妥善保管，不要公开分享。
 
-**Watch Together keeps showing "connecting" / "failed"?**
-The public broker may be blocked by your network or rate-limited. Point `MQTT_CONFIG` at your own broker. Chat being unavailable never blocks playback.
+## 开源许可
 
-**No landscape mode when opening Watch Together?**
-Since v1.8.6, opening it in portrait requests real landscape first; if unavailable, the sidebar shares the rotated coordinate system, the video yields 320px, and the sidebar sits on the visual right. Make sure you are using the latest `index.html`.
+本项目以 [AGPL-3.0-or-later](LICENSE) 发布。你可以自由使用、修改、分发，但修改后通过网络提供服务时须公开源代码。
 
-**Import says "wrong key or corrupted backup"?**
-Make sure the key matches the export key exactly; unsupported versions, corrupted files and missing GZIP compression share the same message. Export a fresh backup with the current version and retry.
+界面中的第三方库（hls.js、mux.js、Iconify、mdui）遵循各自许可证，版权归各自作者。
 
-**No search results?**
-Usually an endpoint outage or a CORS limit. The built-in proxy is applied automatically; if it also fails, the source is down — switch sources or retry later.
+## 免责
 
-**Black screen / endless buffering?**
-The m3u8 source is often dead or the network is restricted — try another line or episode.
+本项目不含任何广告，也不生产、存储、分发影视内容。页面内容来自第三方公开采集接口，其合法性、可用性与内容由各运营方负责；片源内可能出现赌博、色情、充值等广告，与本项目无关，请勿相信、勿点击。
 
-**Where is data stored?**
-Entirely in browser `localStorage`, never uploaded. Clearing browser data also clears favorites and history.
+下载与录制仅供个人合法备份，不得传播或商用。详细条款见 [隐私政策](legal/privacy.md)、[免责声明](legal/disclaimer.md)、[用户协议](legal/terms.md)，均有八语版本。
 
-**How to add a source?**
-Edit the `DEFAULT_SOURCES` array (see above) and add a compatible endpoint.
+## 更新日志
 
----
-
-## Development
-
-This project stays deliberately **single-file and build-free**: no bundler, no module split — edit and refresh.
-
-- Design: Material Design 3 tokens
-- Icons: Iconify (lucide set)
-- Playback: hls.js 1.7.3
-- Realtime chat: mqtt.js 5.15.1
-- Encoding: UTF-8, inline CSS / JS
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing.
-
----
-
-## Credits
-
-- [hls.js](https://github.com/video-dev/hls.js)
-- [Iconify](https://iconify.design/) / [Lucide](https://lucide.dev/)
-- MiSans (Pro font)
-- Material Design 3
-
----
-
-## License
-
-Released under the **GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)**. See [LICENSE](LICENSE).
-
-```
-Copyright (C) 2026 silverbullet-liang
-```
-
-AGPL requires that anyone who runs a modified version of this program over a network must also release the complete source under AGPL.
-
-## Star History
-
-<a href="https://star-history.com/#silverbullet-liang/tvbox-web&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=silverbullet-liang/tvbox-web&type=Date&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=silverbullet-liang/tvbox-web&type=Date">
-    <img alt="Star History" src="https://api.star-history.com/svg?repos=silverbullet-liang/tvbox-web&type=Date">
-  </picture>
-</a>
+见 [CHANGELOG.md](CHANGELOG.md)。
