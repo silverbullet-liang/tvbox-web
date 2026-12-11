@@ -2,6 +2,12 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范。
 
+## [3.1.6] - 2026-12-11
+
+### 调整
+
+- 投屏降级顺序改为 Remote Playback → Presentation → AirPlay → Google Cast。Google Cast 依赖谷歌服务框架，移到最后，前面的方式可用时不再尝试它。
+
 ## [3.1.5] - 2026-12-11
 
 ### 变更
