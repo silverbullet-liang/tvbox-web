@@ -2,6 +2,13 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范。
 
+## [3.2.6] - 2026-12-12
+
+### 修复
+
+- **全屏播放**：点击全屏按钮与「打开自动全屏」时，现在会真正向浏览器发起原生全屏请求（标准 Fullscreen API，iOS Safari 走 `webkitEnterFullscreen`），解决移动端 App 内嵌浏览器里只切了页面布局、状态栏与地址栏却不隐藏、看起来没有全屏的问题。
+- 用户按系统返回键或手势退出原生全屏后，播放器状态同步退出全屏布局，不会卡在全屏态。
+
 ## [3.2.5] - 2026-12-12
 
 ### 新增
