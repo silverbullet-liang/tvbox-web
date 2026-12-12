@@ -70,7 +70,7 @@ promo.html            宣传页
 CHANGELOG.md          更新日志
 models/               广告识别模型（Pro / Omega / Alpha / Beta）
   index.json          模型索引（前端按此渲染模型列表）
-  silver-adskip-1-Pro/
+  silver-adskip-2-Pro-alpha/   当前在售模型（前端显示为 silver-adskip-2-Pro）
     README.md         模型卡
     DISCLAIMER.md     模型使用说明
     fp32 / int8 / fp16  三档权重
