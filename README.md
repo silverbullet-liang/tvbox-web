@@ -1,6 +1,15 @@
 # TVBox Web · 影视资源中心
 
-纯前端、单文件、零构建的影视聚合播放器。打开即用，不装东西，不依赖服务端。
+> 一个纯前端、单文件、零构建的影视聚合播放器——**打开网页就能看，不装软件、不要账号、不依赖服务端。**
+
+[![在线体验](https://img.shields.io/badge/▶_立即体验-在线版-2ea44f?style=for-the-badge)](https://silverbullet-liang.github.io/tvbox-web/)
+[![轻量版](https://img.shields.io/badge/轻量版-lite-1565C0?style=for-the-badge)](https://silverbullet-liang.github.io/tvbox-web/lite.html)
+[![宣传页](https://img.shields.io/badge/了解更多-宣传页-6750A4?style=for-the-badge)](https://silverbullet-liang.github.io/tvbox-web/promo.html)
+
+![纯前端](https://img.shields.io/badge/纯前端-无服务端-informational)
+![单文件](https://img.shields.io/badge/单文件-零构建-informational)
+![许可证](https://img.shields.io/badge/许可-AGPL--3.0-blue)
+![隐私](https://img.shields.io/badge/数据-只留在本机-success)
 
 - 主站：https://silverbullet-liang.github.io/tvbox-web/
 - 轻量版：https://silverbullet-liang.github.io/tvbox-web/lite.html
@@ -15,7 +24,7 @@
 
 **字幕**：导入 SRT / VTT / ASS，字号、描边、背景透明度、位置可调；支持浏览器内实时字幕。
 
-**广告跳过**：两档识别。规则版看画面色彩与音频特征，零下载；模型版在浏览器本地运行 `silver-adskip-1-Pro`，视频 / 音频 / 图片三路输入，音频分支误报率 2.4%，建议阈值 0.60。模型在本地推理，画面与声音不出本机。
+**广告跳过**：两档识别。规则版看画面色彩与音频特征，零下载；模型版在浏览器本地运行 `silver-adskip-2-Pro`，视频 / 音频 / 图片三路输入，音频分支误报率 3.2%，建议阈值 0.80，可识别博彩口播广告（检出率约 82%）。模型在本地推理，画面与声音不出本机。
 
 **语音识别**：浏览器内 Whisper，7 款模型（中 / 英 / 日 / 粤），按设备内存自动推荐，41 MB 起步。
 
