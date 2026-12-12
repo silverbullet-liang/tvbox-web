@@ -2,6 +2,12 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范。
 
+## [3.2.9] - 2026-12-12
+
+### 修复
+
+- **反复缓冲**：修复第二次缓冲结束后又反复缓冲、无穷无尽的问题。v3.2.7 加入的「缓冲超时强制 pause/play」兜底会打断 hls.js 的分片加载并再次触发 waiting，形成死循环，现已移除；缓冲恢复完全交给 hls.js 官方路径，兜底只保留收起遮罩，绝不再 pause/play/seek。
+
 ## [3.2.8] - 2026-12-12
 
 ### 修复
