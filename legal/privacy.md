@@ -1,4 +1,4 @@
-<!-- v:2026-12-08 -->
+<!-- v:2026-12-12 -->
 
 # 隐私政策
 
@@ -37,6 +37,7 @@
 |---|---|---|---|
 | 搜索与取数 | 你启用的数据源、你自行添加的接口 | 片名关键词、分页参数 | 你的 IP、浏览器标识、查询词 |
 | 跨域转发 | 公共 CORS 代理（默认 corsmirror，可切换到备用通道，也可在设置里关闭） | 目标地址与查询参数 | 你的 IP、目标地址、查询词 |
+| 豆瓣片名发现 | 豆瓣（rexxar 正在上映接口）、豆包 CORS 代理 | 分页参数，代理自动附加目标站 Referer | 你的 IP、豆瓣、代理服务可见请求地址；不含你的身份信息 |
 | 播放器与界面资源 | jsDelivr、gcore.jsdelivr、unpkg、cdnjs、Iconify、mdui | 静态资源请求 | 你的 IP、浏览器标识、请求路径 |
 | 模型与条款文件 | GitHub（silverbullet-liang/tvbox-web）、jsDelivr、gcore.jsdelivr、ghproxy | 模型权重、模型索引、条款文档请求 | 你的 IP、浏览器标识、请求路径 |
 | 一起看 | EMQX、HiveMQ 的公共 MQTT broker | 房间号与聊天消息 | 你的 IP、房间号、消息内容 |

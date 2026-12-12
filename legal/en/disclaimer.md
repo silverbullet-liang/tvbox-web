@@ -1,4 +1,4 @@
-<!-- v:2026-12-08 -->
+<!-- v:2026-12-12 -->
 
 # Disclaimer
 
@@ -17,6 +17,8 @@ Built-in sources are preset for convenience and their endpoints come from public
 If you believe content distributed by a source infringes your rights, contact that source's operator directly. This tool cannot delete, take down or modify anything on third-party servers, and does not know who uploaded it.
 
 Sources may become unavailable, change domains or change APIs at any time. Updates adjust the list, but long-term availability of any source is not promised.
+
+Douban Resources is a home-only source used solely for discovery: it reads titles of films currently in theatres from a non-public Douban endpoint, shows them on the home page only, and tapping a title jumps to search so other sources can find a playable copy. It provides no playback, no download and caches no media. The endpoint is not part of Douban's open platform and may change or stop at any time; if it does, simply disable the source, which does not affect anything else. Accuracy and legality of the titles are Douban's responsibility; this tool only displays and links. If you object to this use, turn off the Douban Resources switch and the page will stop requesting that endpoint.
 
 ## 3. Ads inside third-party streams
 

@@ -1,4 +1,4 @@
-<!-- v:2026-12-08 -->
+<!-- v:2026-12-12 -->
 
 # 개인정보 처리방침
 
@@ -37,6 +37,7 @@
 |---|---|---|---|
 | 검색 및 조회 | 활성화한 소스, 직접 추가한 API | 작품명 키워드, 페이지 번호 | IP, 브라우저 식별자, 검색어 |
 | CORS 전달 | 공개 CORS 프록시(기본 corsmirror, 예비 채널 있음, 설정에서 끌 수 있음) | 대상 URL과 쿼리 | IP, 대상 URL, 검색어 |
+| 더우반 제목 발견 | 더우반(rexxar 상영 중 인터페이스), 더우반 CORS 프록시 | 페이지 번호만; 프록시가 대상 사이트 Referer를 자동 첨부 | 사용자의 IP와 요청 주소가 더우반·프록시에 보입니다; 신원 정보 없음 |
 | 플레이어와 화면 자원 | jsDelivr, gcore.jsdelivr, unpkg, cdnjs, Iconify, mdui | 정적 자원 요청 | IP, 브라우저 식별자, 요청 경로 |
 | 모델과 약관 파일 | GitHub(silverbullet-liang/tvbox-web), jsDelivr, gcore.jsdelivr, ghproxy | 모델 가중치, 모델 색인, 약관 문서 요청 | IP, 브라우저 식별자, 요청 경로 |
 | 같이 보기 | EMQX·HiveMQ 공개 MQTT broker | 방 번호와 채팅 메시지 | IP, 방 번호, 메시지 내용 |

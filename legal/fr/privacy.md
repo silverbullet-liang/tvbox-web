@@ -1,4 +1,4 @@
-<!-- v:2026-12-08 -->
+<!-- v:2026-12-12 -->
 
 # Politique de confidentialité
 
@@ -37,6 +37,7 @@ Ces requêtes sont la base de la lecture agrégée et de l'inférence locale ; e
 |---|---|---|---|
 | Recherche et récupération | Sources activées, API ajoutées par vous | Mots-clés de titre, pagination | Votre IP, identifiant du navigateur, requête |
 | Relais CORS | Proxys CORS publics (corsmirror par défaut, canal de secours disponible, désactivable) | URL cible et paramètres | Votre IP, URL cible, requête |
+| Découverte de titres Douban | Douban (point d'accès rexxar en salle), proxy CORS Douban | Paramètres de pagination seulement ; le proxy ajoute le Référent du site cible | Votre IP et l'adresse demandée visibles par Douban et le proxy ; aucune donnée d'identité |
 | Ressources du lecteur et de l'interface | jsDelivr, gcore.jsdelivr, unpkg, cdnjs, Iconify, mdui | Requêtes de ressources statiques | Votre IP, identifiant du navigateur, chemin |
 | Modèles et documents juridiques | GitHub (silverbullet-liang/tvbox-web), jsDelivr, gcore.jsdelivr, ghproxy | Poids des modèles, index, documents juridiques | Votre IP, identifiant du navigateur, chemin |
 | Regarder ensemble | Brokers MQTT publics (EMQX, HiveMQ) | Identifiant de salle et messages | Votre IP, identifiant de salle, contenu |

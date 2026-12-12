@@ -1,4 +1,4 @@
-<!-- v:2026-12-08 -->
+<!-- v:2026-12-12 -->
 
 # Aviso legal
 
@@ -17,6 +17,8 @@ Las fuentes integradas se incluyen por comodidad y sus direcciones provienen de 
 Si el contenido de una fuente infringe sus derechos, contacte directamente con su operador. La herramienta no puede borrar, retirar ni modificar nada en servidores de terceros y no conoce a quienes subieron el contenido.
 
 Las fuentes pueden dejar de funcionar o cambiar de dominio o API. Las actualizaciones ajustan la lista, sin garantía de disponibilidad a largo plazo.
+
+Douban Resources es una fuente exclusiva de inicio usada solo para descubrir: lee títulos de películas actualmente en cartelera desde un endpoint no público de Douban, los muestra solo en el inicio y al pulsar un título salta a la búsqueda para que otras fuentes encuentren una copia reproducible. No ofrece reproducción ni descarga y no almacena ningún contenido. El endpoint no forma parte de la plataforma abierta de Douban y puede cambiar o dejar de funcionar en cualquier momento; si ocurre, basta con desactivar la fuente, sin afectar a lo demás. La exactitud y legalidad de los títulos son responsabilidad de Douban; esta herramienta solo muestra y enlaza. Si no desea este uso, desactive el interruptor Douban Resources y la página dejará de solicitar ese endpoint.
 
 ## 3. Publicidad en flujos de terceros
 

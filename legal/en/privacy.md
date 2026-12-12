@@ -1,4 +1,4 @@
-<!-- v:2026-12-08 -->
+<!-- v:2026-12-12 -->
 
 # Privacy Policy
 
@@ -11,6 +11,7 @@ This page explains what data stays on your device, which requests leave it, how 
 | Category | Location | Purpose | How to remove |
 |---|---|---|---|
 | Preferences | localStorage, keys starting with `tvbox_` | Theme, interface language, player defaults, enabled sources and availability results, ad-detection config and threshold, speech-model choice, subtitle style, CORS proxy mode, collapsed state of model sections, preload switch | Clear each item in Settings, or clear site data |
+| Douban title discovery | Douban (rexxar in-theatres endpoint), Douban CORS proxy | Pagination only; the proxy adds the target-site Referer automatically | Your IP and the requested address visible to Douban and the proxy; no identity data |
 | Terms acceptance | localStorage, key `tvbox_legal_agree` | Records the accepted version date and time so you are not asked on every visit; contains no identity information | Clear site data |
 | Favorites and viewing records | Browser database (IndexedDB) | Home page, resume playback, all favorites, playback position | Clear in Settings, or clear site data |
 | Avatar and nickname | Browser database (IndexedDB) | Display name and avatar in Watch Together; generated automatically by default | Change in Settings, or clear site data |

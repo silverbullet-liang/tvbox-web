@@ -1,4 +1,4 @@
-<!-- v:2026-12-08 -->
+<!-- v:2026-12-12 -->
 
 # Haftungsausschluss
 
@@ -17,6 +17,8 @@ Integrierte Quellen sind zur Bequemlichkeit voreingestellt; die Adressen stammen
 Wenn Inhalte einer Quelle Ihre Rechte verletzen, wenden Sie sich direkt an deren Betreiber. Das Werkzeug kann auf fremden Servern nichts löschen, sperren oder ändern und kennt die Uploader nicht.
 
 Quellen können jederzeit ausfallen, Domains oder APIs wechseln. Updates passen die Liste an, eine dauerhafte Verfügbarkeit wird nicht zugesagt.
+
+Douban Resources ist eine nur für die Startseite bestimmte Entdeckungsquelle: Sie liest Titel derzeit laufender Filme aus einer nicht öffentlichen Douban-Schnittstelle, zeigt sie nur auf der Startseite an, und ein Klick auf einen Titel führt zur Suche, damit andere Quellen eine abspielbare Fassung finden. Sie bietet weder Wiedergabe noch Download und speichert keine Medien. Die Schnittstelle gehört nicht zu Doubans offener Plattform und kann sich jederzeit ändern oder eingestellt werden; in diesem Fall genügt es, die Quelle zu deaktivieren, andere Funktionen bleiben unberührt. Richtigkeit und Rechtmäßigkeit der Titel liegen bei Douban; dieses Werkzeug zeigt nur an und verlinkt. Wenn Sie diese Nutzung nicht wünschen, schalten Sie Douban Resources in den Einstellungen aus – die Seite ruft die Schnittstelle dann nicht mehr ab.
 
 ## 3. Werbung in fremden Streams
 

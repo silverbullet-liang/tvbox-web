@@ -1,4 +1,4 @@
-<!-- v:2026-12-08 -->
+<!-- v:2026-12-12 -->
 
 # Avis de non-responsabilité
 
@@ -17,6 +17,8 @@ Les sources intégrées sont fournies pour la commodité, leurs adresses venant 
 Si un contenu diffusé par une source porte atteinte à vos droits, contactez directement son opérateur. L'outil ne peut ni supprimer, ni retirer, ni modifier quoi que ce soit sur des serveurs tiers, et ne connaît pas les auteurs des dépôts.
 
 Les sources peuvent devenir indisponibles, changer de domaine ou d'API. Les mises à jour ajustent la liste, sans garantie de disponibilité à long terme.
+
+Douban Resources est une source réservée à l'accueil, utilisée uniquement pour la découverte : elle lit les titres des films actuellement en salle depuis un point d'accès non public de Douban, les affiche sur l'accueil seulement, et un clic sur un titre mène à la recherche pour que d'autres sources trouvent une copie lisible. Elle n'offre ni lecture ni téléchargement et ne met aucun média en cache. Ce point d'accès ne fait pas partie de la plateforme ouverte de Douban et peut changer ou cesser à tout moment ; le désactiver suffit, sans effet sur les autres fonctions. L'exactitude et la légalité des titres relèvent de Douban ; cet outil se limite à l'affichage et au lien. Si cet usage vous convient pas, désactivez l'interrupteur Douban Resources : la page ne sollicitera plus ce point d'accès.
 
 ## 3. Publicités dans les flux tiers
 
