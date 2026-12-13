@@ -20,6 +20,7 @@ UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
 TIMEOUT = int(os.environ.get('CHECK_TIMEOUT', '15'))
 RETRY = 1
+HISTORY_KEEP = 336          # 7 天 × 48 次/天
 LAX = ssl.create_default_context()
 LAX.check_hostname = False
 LAX.verify_mode = ssl.CERT_NONE
@@ -191,11 +192,30 @@ def main():
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
 
+    # 历史：每次追加一条摘要，保留最近 HISTORY_KEEP 次，供页面画时间线与稳定性
+    hpath = os.path.join(os.path.dirname(a.out), 'history.json')
+    entries = []
+    if os.path.exists(hpath):
+        try:
+            entries = json.load(open(hpath, encoding='utf-8')).get('entries') or []
+        except Exception:
+            entries = []
+    entries.append({
+        't': payload['updated'], 'bj': payload['updated_bj'],
+        'total': len(checks), 'ok': cnt['ok'], 'empty': cnt['empty'], 'fail': cnt['fail'],
+        'ms': elapsed,
+        'f': {c['key']: c['err'] for c in checks if c['state'] == 'fail'},
+        'e': [c['key'] for c in checks if c['state'] == 'empty'],
+    })
+    entries = entries[-HISTORY_KEEP:]
+    with open(hpath, 'w', encoding='utf-8') as f:
+        json.dump({'updated': payload['updated'], 'entries': entries}, f, ensure_ascii=False, separators=(',', ':'))
+
     for c in checks:
         print('%-5s %-14s %6sms %3s条 %s' % (c['state'].upper(), c['name'], c['ms'], c['count'], c['err']))
     print('\n合计 %d：正常 %d / 无结果 %d / 失败 %d，耗时 %ss，关键词「%s」'
           % (len(checks), cnt['ok'], cnt['empty'], cnt['fail'], elapsed, a.kw))
-    print('written ->', a.out)
+    print('written ->', a.out, '| 历史 %d 条' % len(entries))
     sys.exit(0 if cnt['ok'] > 0 else 1)  # 全灭才算失败，避免单源抖动让 Actions 变红
 
 

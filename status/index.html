@@ -72,6 +72,29 @@ tr.failrow{background:color-mix(in srgb,var(--red) 6%,transparent)}
 .note{font-size:12px;color:var(--muted);word-break:break-all}
 tr.failrow .note{color:var(--red)}
 
+/* 历史 */
+.hist{margin-top:34px}
+.hbars{display:grid;grid-template-columns:repeat(48,minmax(2px,1fr));gap:3px;height:46px;margin-top:14px}
+.hbar{width:100%;border-radius:1px;background:var(--line);position:relative}
+.hbar.ok{background:var(--green)} .hbar.mix{background:var(--amber)} .hbar.bad{background:var(--red)}
+.hbar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;
+  transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:11.5px;line-height:1.5;
+  padding:6px 9px;white-space:pre;z-index:9;pointer-events:none;max-width:260px}
+.hlegend{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:9px}
+.spark{display:inline-flex;gap:1.5px;vertical-align:-2px}
+.spark i{display:block;width:4px;height:11px;background:var(--green);border-radius:.5px}
+.spark i.b{background:var(--red)} .spark i.m{background:var(--amber)} .spark i.n{background:var(--line)}
+.rate{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:7px}
+.rate.mob{display:none}
+.rate.low{color:var(--red)}
+.events{list-style:none;margin-top:6px}
+.events li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.events time{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap;flex:none}
+.events .k{font-weight:600}
+.events .r{color:var(--green)} .events .w{color:var(--red)}
+.events .why{color:var(--muted);font-size:12px}
+.empty-note{font-size:13px;color:var(--muted);padding:14px 0}
+
 /* 底部 */
 footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;
        color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 20px}
@@ -88,6 +111,8 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
   td.n{grid-column:2;text-align:right}
   td.note{grid-column:1/-1;order:9}
   tbody tr:hover{background:none}
+  th.sparkcol,td.sparkcol{display:none}
+  .rate.mob{display:inline}
 }
 </style>
 </head>
@@ -114,9 +139,20 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
     <button class="inline" id="reload" type="button">立即刷新</button>
   </div>
 
+  <section class="hist">
+    <h2>检测记录</h2>
+    <div class="hbars" id="hbars"></div>
+    <div class="hlegend"><span id="hfrom">—</span><span id="hto">—</span></div>
+  </section>
+
   <section>
     <h2>各源明细</h2>
     <div id="body" class="loading">正在读取检测结果…</div>
+  </section>
+
+  <section id="eventsWrap" hidden>
+    <h2>状态变化</h2>
+    <ul class="events" id="events"></ul>
   </section>
 
   <footer>
@@ -132,6 +168,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
   var $ = function(id){ return document.getElementById(id); };
   var STATE_TXT = { ok:'正常', empty:'无结果', fail:'失败' };
   var state = null, fetchedAt = 0;
+  var hist = null, nameOf = {};   // 历史检测记录、key→源名映射
 
   function rel(sec){
     if (sec < 45) return '刚刚';
@@ -145,6 +182,78 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
     });
   }
 
+  function recentOf(key, n){
+    if (!hist || !hist.entries || !hist.entries.length) return null;
+    var es = hist.entries.slice(-n), bad = 0, cells = [];
+    for (var i = 0; i < es.length; i++){
+      var e = es[i], cls = 'ok';
+      if (e.f && e.f[key]) { cls = 'b'; bad++; }
+      else if (e.e && e.e.indexOf(key) >= 0) cls = 'm';
+      cells.push(cls);
+    }
+    return {cells: cells, rate: Math.round((es.length - bad) / es.length * 100), n: es.length};
+  }
+
+  function sparkOf(key){
+    var r = recentOf(key, 24);
+    if (!r) return '<i class="n"></i>';
+    var out = r.cells.map(function(c){ return '<i class="' + c + '"></i>'; }).join('');
+    return '<span class="spark">' + out + '</span><span class="rate' +
+      (r.rate < 100 ? ' low' : '') + '">' + r.rate + '%</span>';
+  }
+
+  function mobRate(key){
+    var r = recentOf(key, 24);
+    if (!r || r.rate === 100) return '';
+    return '<span class="rate mob low">' + r.rate + '%</span>';
+  }
+
+  function paintEvents(){
+    var es = hist.entries, out = [], i, k;
+    for (i = 1; i < es.length; i++){
+      var pf = es[i-1].f || {}, cf = es[i].f || {};
+      for (k in cf) if (!pf[k]) out.push({t: es[i].bj, k: k, down: true, why: cf[k]});
+      for (k in pf) if (!cf[k]) out.push({t: es[i].bj, k: k, down: false, why: ''});
+    }
+    if (!out.length){ $('eventsWrap').hidden = true; return; }
+    $('eventsWrap').hidden = false;
+    $('events').innerHTML = out.slice(-8).reverse().map(function(e){
+      return '<li><time>' + esc(e.t.slice(5, 16)) + '</time>' +
+        '<span class="k">' + esc(nameOf[e.k] || e.k) + '</span>' +
+        '<span class="' + (e.down ? 'w' : 'r') + '">' + (e.down ? '不可用' : '已恢复') + '</span>' +
+        (e.why ? '<span class="why">' + esc(e.why) + '</span>' : '') + '</li>';
+    }).join('');
+  }
+
+  function paintHist(){
+    var box = $('hbars');
+    if (!hist || !hist.entries || !hist.entries.length){
+      box.innerHTML = '<div class="empty-note">历史记录将从下一次定时检测开始累积（每 30 分钟一次）。</div>';
+      return;
+    }
+    var es = hist.entries.slice(-48), start = 48 - es.length;
+    box.innerHTML = es.map(function(e, i){
+      var cls = e.fail ? 'bad' : (e.empty ? 'mix' : 'ok');
+      var tip = e.bj + '　' + e.ok + '/' + e.total + ' 正常';
+      if (e.fail) tip += '\n失败：' + Object.keys(e.f).map(function(k){
+        return (nameOf[k] || k) + (e.f[k] ? '（' + e.f[k] + '）' : '');
+      }).join('、');
+      if (e.empty) tip += '\n无结果：' + e.e.map(function(k){ return nameOf[k] || k; }).join('、');
+      return '<div class="hbar ' + cls + '" style="grid-column:' + (start + i + 1) +
+        '" data-tip="' + esc(tip) + '"></div>';
+    }).join('');
+    $('hfrom').textContent = es[0].bj;
+    $('hto').textContent = es[es.length - 1].bj + '（近 ' + es.length + ' 次）';
+    paintEvents();
+  }
+
+  function loadHist(){
+    fetch('history.json?t=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(h){ if (!h) return; hist = h; if (state) render(state); else paintHist(); })
+      .catch(function(){ paintHist(); });
+  }
+
   function paintAge(){
     if (!state) return;
     var t = Date.parse(state.updated);
@@ -156,6 +265,8 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
   function render(d){
     state = d; fetchedAt = Date.now();
     var s = d.summary || {total:0, ok:0, empty:0, fail:0};
+    nameOf = {};
+    (d.checks || []).forEach(function(c){ nameOf[c.key] = c.name; });
 
     // 汇总色阶：全绿不标红，有失败才染红
     var cells = $('summary').children;
@@ -180,8 +291,9 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
       return '<tr class="' + (st === 'fail' ? 'failrow' : '') + '">' +
         '<td class="st"><span class="dot ' + st + '"></span>' +
           '<span class="st-txt ' + st + '">' + STATE_TXT[st] + '</span></td>' +
-        '<td class="src"><b>' + esc(c.name) + '</b>' +
+        '<td class="src"><b>' + esc(c.name) + '</b>' + mobRate(c.key) +
           (c.enabled ? '' : '<span class="tag">未启用</span>') + '</td>' +
+        '<td class="sparkcol">' + sparkOf(c.key) + '</td>' +
         '<td class="n">' + ms + '</td>' +
         '<td class="n">' + cnt + '</td>' +
         '<td class="note">' + esc(note) + '</td>' +
@@ -190,8 +302,9 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
 
     var host = $('body');
     host.className = '';
-    host.innerHTML = '<table><thead><tr><th>状态</th><th>源</th><th style="text-align:right">延迟</th>' +
-      '<th style="text-align:right">条数</th><th>备注</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    host.innerHTML = '<table><thead><tr><th>状态</th><th>源</th><th class="sparkcol">近 24 次</th>' +
+      '<th style="text-align:right">延迟</th><th style="text-align:right">条数</th><th>备注</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    if (hist) paintHist();
   }
 
   function fail(msg){
@@ -217,6 +330,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
   }, 15000);
   setInterval(paintAge, 1000);
   load(false);
+  loadHist();
 })();
 </script>
 </body>
