@@ -14,11 +14,12 @@
 - 主站：https://silverbullet-liang.github.io/tvbox-web/
 - 轻量版：https://silverbullet-liang.github.io/tvbox-web/lite.html
 - 宣传页：https://silverbullet-liang.github.io/tvbox-web/promo.html
+- 源状态：https://silverbullet-liang.github.io/tvbox-web/status/
 - 许可证：AGPL-3.0-or-later
 
 ## 特性
 
-**聚合搜索**：内置 15 条实测可用的采集源并行搜索，单源返回即上屏，不等最慢的源；结果按源分栏，可切换线路。另有 5 条备用源默认关闭，可在设置里启用并检测。
+**聚合搜索**：内置 20 条实测可用的采集源并行搜索，单源返回即上屏，不等最慢的源；结果按源分栏，可切换线路。另有 3 条备用源默认关闭，可在设置里启用并检测。各源实时可用性见[源状态页](https://silverbullet-liang.github.io/tvbox-web/status/)。
 
 **播放**：倍速、画质、画幅、选集、全屏、画中画、投屏、手势控制、键盘快捷键、暗色主题、断点续播。
 

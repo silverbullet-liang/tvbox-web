@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>源状态 · TVBox Web</title>
+<meta name="description" content="TVBox Web 内置片源可用性实时检测面板，由 GitHub Actions 每 30 分钟自动检测。">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="../favicon.png">
+<style>
+:root{
+  --bg:#fff; --fg:#111; --muted:#6b6b6b; --line:#e4e4e4; --line-strong:#111;
+  --red:#d50000; --green:#0a7d33; --amber:#a86a00; --tint:#f6f6f4;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101010; --fg:#f2f2f2; --muted:#9a9a9a; --line:#2a2a2a; --line-strong:#f2f2f2;
+        --red:#ff4d4d; --green:#4ade80; --amber:#fbbf24; --tint:#181818;}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55;
+     font-feature-settings:"tnum" 1;padding:0 0 56px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+a:hover{border-color:var(--fg)}
+
+/* 顶部 */
+header{border-bottom:2px solid var(--line-strong);padding:32px 0 18px;margin-bottom:28px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(28px,7vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:8px 0 15px}
+.sub{font-size:14px;color:var(--muted);max-width:52ch}
+
+/* 汇总 */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);
+         border-bottom:1px solid var(--line);margin-bottom:10px}
+.cell{padding:16px 14px 15px;border-right:1px solid var(--line)}
+.cell:last-child{border-right:0}
+.cell b{display:block;font-size:clamp(22px,5.4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.cell span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.cell.ok b{color:var(--green)} .cell.bad b{color:var(--red)} .cell.warn b{color:var(--amber)}
+
+/* 元信息 */
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);
+      padding:12px 0 26px;border-bottom:1px solid var(--line)}
+.meta b{font-weight:600;color:var(--fg)}
+.meta .grow{flex:1 1 auto}
+button.inline{font:inherit;font-size:12.5px;font-weight:600;color:var(--fg);background:none;
+      border:1px solid var(--line);padding:5px 12px;cursor:pointer;letter-spacing:.02em}
+button.inline:hover{border-color:var(--fg)}
+button.inline[disabled]{opacity:.45;cursor:default}
+
+/* 表格 */
+section h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+           font-weight:700;margin:30px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+         font-weight:600;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+tbody td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:baseline}
+tbody tr:hover{background:var(--tint)}
+td.n{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+td.st{width:64px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px}
+.dot.ok{background:var(--green)} .dot.empty{background:var(--amber)} .dot.fail{background:var(--red)}
+.st-txt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-left:6px}
+.st-txt.ok{color:var(--green)} .st-txt.empty{color:var(--amber)} .st-txt.fail{color:var(--red)}
+.src b{font-weight:600}
+.src .tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);padding:1px 5px;margin-left:6px;
+          letter-spacing:.04em;vertical-align:1px}
+tr.failrow{background:color-mix(in srgb,var(--red) 6%,transparent)}
+.note{font-size:12px;color:var(--muted);word-break:break-all}
+tr.failrow .note{color:var(--red)}
+
+/* 底部 */
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;
+       color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 20px}
+.loading{padding:40px 0;color:var(--muted);font-size:14px}
+@media (max-width:560px){
+  .summary{grid-template-columns:repeat(2,1fr)}
+  .cell:nth-child(2){border-right:0}
+  .cell:nth-child(1),.cell:nth-child(2){border-bottom:1px solid var(--line)}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  tbody td{border:0;padding:0}
+  td.st{grid-column:1/-1;order:-1;width:auto;margin-bottom:4px}
+  td.src{grid-column:1;order:0}
+  td.n{grid-column:2;text-align:right}
+  td.note{grid-column:1/-1;order:9}
+  tbody tr:hover{background:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">TVBox Web · 源可用性</div>
+    <h1>片源状态</h1>
+    <p class="sub">内置采集源的实时可用性检测。云端检测由 GitHub Actions 定时执行，页面每 60 秒自动拉取最新结果。</p>
+  </header>
+
+  <div class="summary" id="summary" aria-live="polite">
+    <div class="cell"><b>—</b><span>源总数</span></div>
+    <div class="cell ok"><b>—</b><span>正常</span></div>
+    <div class="cell warn"><b>—</b><span>无结果</span></div>
+    <div class="cell bad"><b>—</b><span>失败</span></div>
+  </div>
+
+  <div class="meta">
+    <span>检测时间 <b id="when">加载中</b></span>
+    <span>关键词 <b id="kw">—</b></span>
+    <span>耗时 <b id="cost">—</b></span>
+    <span class="grow"></span>
+    <button class="inline" id="reload" type="button">立即刷新</button>
+  </div>
+
+  <section>
+    <h2>各源明细</h2>
+    <div id="body" class="loading">正在读取检测结果…</div>
+  </section>
+
+  <footer>
+    <span id="runner">检测节点 —</span>
+    <a href="https://github.com/silverbullet-liang/tvbox-web/actions/workflows/source-check.yml">检测记录</a>
+    <a href="../">返回播放器</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var STATE_TXT = { ok:'正常', empty:'无结果', fail:'失败' };
+  var state = null, fetchedAt = 0;
+
+  function rel(sec){
+    if (sec < 45) return '刚刚';
+    if (sec < 3600) return Math.round(sec/60) + ' 分钟前';
+    if (sec < 86400) return Math.round(sec/3600) + ' 小时前';
+    return Math.round(sec/86400) + ' 天前';
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function paintAge(){
+    if (!state) return;
+    var t = Date.parse(state.updated);
+    if (isNaN(t)) return;
+    var sec = Math.max(0, (Date.now() - t)/1000);
+    $('when').textContent = state.updated_bj + '（' + rel(sec) + '）';
+  }
+
+  function render(d){
+    state = d; fetchedAt = Date.now();
+    var s = d.summary || {total:0, ok:0, empty:0, fail:0};
+
+    // 汇总色阶：全绿不标红，有失败才染红
+    var cells = $('summary').children;
+    cells[0].firstElementChild.textContent = s.total;
+    cells[1].firstElementChild.textContent = s.ok;
+    cells[2].firstElementChild.textContent = s.empty;
+    cells[3].firstElementChild.textContent = s.fail;
+
+    $('kw').textContent = d.keyword || '—';
+    $('cost').textContent = (d.elapsed != null ? d.elapsed + ' 秒' : '—');
+    $('runner').textContent = '检测节点 ' + (d.runner || '—');
+    paintAge();
+
+    var rows = (d.checks || []).map(function(c){
+      var st = c.state || 'fail';
+      var note = c.err || '';
+      if (c.ssl_warn) note = (note ? note + ' · ' : '') + '证书过期';
+      if (!c.enabled) note = (note ? note + ' · ' : '') + '当前未启用';
+      if (c.retried) note = (note ? note + ' · ' : '') + '已复测';
+      var cnt = c.search === false ? '—' : (st === 'fail' ? '—' : c.count);
+      var ms = st === 'fail' ? '—' : c.ms + 'ms';
+      return '<tr class="' + (st === 'fail' ? 'failrow' : '') + '">' +
+        '<td class="st"><span class="dot ' + st + '"></span>' +
+          '<span class="st-txt ' + st + '">' + STATE_TXT[st] + '</span></td>' +
+        '<td class="src"><b>' + esc(c.name) + '</b>' +
+          (c.enabled ? '' : '<span class="tag">未启用</span>') + '</td>' +
+        '<td class="n">' + ms + '</td>' +
+        '<td class="n">' + cnt + '</td>' +
+        '<td class="note">' + esc(note) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    var host = $('body');
+    host.className = '';
+    host.innerHTML = '<table><thead><tr><th>状态</th><th>源</th><th style="text-align:right">延迟</th>' +
+      '<th style="text-align:right">条数</th><th>备注</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function fail(msg){
+    $('body').className = 'loading';
+    $('body').textContent = '读取 status.json 失败：' + msg + '。若刚部署，等待 Actions 首次跑完即可。';
+  }
+
+  function load(manual){
+    if (manual) $('reload').disabled = true;
+    fetch('status.json?t=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(render)
+      .catch(function(e){ if (!state) fail(e.message); })
+      .finally(function(){ $('reload').disabled = false; });
+  }
+
+  $('reload').addEventListener('click', function(){ load(true); });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && Date.now() - fetchedAt > 60000) load(false);
+  });
+  setInterval(function(){
+    if (!document.hidden && Date.now() - fetchedAt > 60000) load(false);
+  }, 15000);
+  setInterval(paintAge, 1000);
+  load(false);
+})();
+</script>
+</body>
+</html>

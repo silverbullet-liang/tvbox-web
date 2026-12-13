@@ -1,0 +1,63 @@
+name: Source Check
+
+# 定时检测内置片源可用性，结果写回 status/status.json，由 GitHub Pages 直接托管
+on:
+  schedule:
+    - cron: '17,47 * * * *'   # 每 30 分钟（错开整点，减少排队延迟）
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/check_sources.py'
+      - '.github/workflows/source-check.yml'
+      - 'status/index.html'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: source-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 检测各源
+        run: python3 tools/check_sources.py
+        continue-on-error: true
+
+      - name: 回写结果
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status/status.json
+          if git diff --cached --quiet; then
+            echo "结果无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore(status): 源检测 $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push
+
+      - name: 汇总
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = 'status/status.json'
+          if not os.path.exists(p):
+              raise SystemExit('未生成 status.json')
+          d = json.load(open(p, encoding='utf-8'))
+          s = d['summary']
+          print(f"正常 {s['ok']}/{s['total']}，无结果 {s['empty']}，失败 {s['fail']}，耗时 {d['elapsed']}s")
+          for c in d['checks']:
+              if c['state'] == 'fail':
+                  print(f"  ✗ {c['name']}: {c['err']}")
+          PY
