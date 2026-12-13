@@ -44,6 +44,7 @@
 | 음성 인식 모델 | 모델 파일이 있는 CDN | 모델 파일 요청 | IP, 브라우저 식별자 |
 | 소스 상태·DNS·인증서 검사 | 이 저장소의 GitHub Actions, Tencent DoH(doh.pub), Alibaba DoH(dns.alidns.com), Cloudflare DoH, Google DoH, 각 소스 | 도메인 이름, A 레코드 조회, TLS 핸드셰이크 | 조회한 도메인 이름과 GitHub 러너의 IP. 사용자의 IP는 포함되지 않습니다 |
 | 위험 표시 | 이 사이트(GitHub Pages) | 정적 JSON 요청 | 사용자의 IP, 브라우저 식별자 |
+| 온라인 자막 검색 | OpenSubtitles(rest.opensubtitles.org, dl.opensubtitles.org) | 작품명 키워드, 자막 파일 다운로드 요청 | 사용자의 IP, 브라우저 식별자, 검색한 작품명 |
 
 상태 페이지의 가용성·DNS·인증서 검사는 GitHub Actions 러너에서 정기적으로 실행되며 사용자의 브라우저에서는 동작하지 않습니다. 따라서 해당 리졸버나 각 소스에 사용자의 IP가 전달되지 않습니다. 플레이어는 결과를 읽기 위해 이 사이트의 정적 파일만 요청합니다.
 

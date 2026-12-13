@@ -44,6 +44,7 @@ Ces requêtes sont la base de la lecture agrégée et de l'inférence locale ; e
 | Modèles de reconnaissance vocale | CDN hébergeant les fichiers | Requêtes de fichiers de modèles | Votre IP, identifiant du navigateur |
 | État des sources, DNS et certificats | Les exécutions GitHub Actions de ce dépôt, Tencent DoH (doh.pub), Alibaba DoH (dns.alidns.com), Cloudflare DoH, Google DoH, les sources elles-mêmes | Noms de domaine, requêtes d'enregistrements A, poignées de main TLS | Les domaines interrogés et l'IP du runner GitHub, pas la vôtre |
 | Signalement des risques | Ce site (GitHub Pages) | Requête JSON statique | Votre IP, identifiant du navigateur |
+| Recherche de sous-titres en ligne | OpenSubtitles (rest.opensubtitles.org, dl.opensubtitles.org) | Mots-clés du titre, requêtes de téléchargement de sous-titres | Votre IP, identifiant du navigateur, le titre recherché |
 
 Les contrôles de disponibilité, de DNS et de certificats de la page d'état s'exécutent selon un calendrier sur les runners GitHub Actions, et non dans votre navigateur : votre IP n'est donc jamais transmise à ces résolveurs ni aux sources. Le lecteur ne demande que des fichiers statiques de ce site pour lire les résultats.
 

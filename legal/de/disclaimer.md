@@ -1,4 +1,4 @@
-<!-- v:2026-12-12 -->
+<!-- v:2026-12-13 -->
 
 # Haftungsausschluss
 
@@ -77,3 +77,7 @@ Auslegung und Streitigkeiten unterliegen dem Recht der Volksrepublik China. Stre
 ## 13. Kontakt
 
 Fragen, Anregungen und Rechtehinweise über persönliche Kanäle an den Autor. Veröffentlichen Sie keine konkreten rechtsverletzenden Links oder Ausschnitte in öffentlichen Bereichen.
+
+## Online-Untertitel
+
+Online-Untertitel werden über eine öffentliche Schnittstelle Dritter (OpenSubtitles) gesucht. Das Urheberrecht an den Untertiteln liegt bei den jeweiligen Autoren oder Untertitelgruppen. Dieses Werkzeug sendet nur auf Ihre Aktion Such- und Downloadanfragen; es speichert, hostet oder verändert keine Untertiteldateien. Heruntergeladene Untertitel werden ausschließlich lokal auf Ihrem Gerät zwischengespeichert und lassen sich im Player jederzeit löschen. Verwenden Sie Untertitel nicht kommerziell und unterstützen Sie legale Veröffentlichungen.

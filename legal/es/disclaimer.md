@@ -1,4 +1,4 @@
-<!-- v:2026-12-12 -->
+<!-- v:2026-12-13 -->
 
 # Aviso legal
 
@@ -77,3 +77,7 @@ La interpretación y las disputas se rigen por la ley de la República Popular C
 ## 13. Contacto
 
 Preguntas, sugerencias y avisos de derechos por canales personales. No publique enlaces o fragmentos concretos infractores en zonas públicas.
+
+## Subtítulos en línea
+
+Los subtítulos en línea se localizan mediante una interfaz pública de terceros (OpenSubtitles). Los derechos de autor de cada subtítulo pertenecen a su autor o grupo de subtitulado. Esta herramienta solo envía solicitudes de búsqueda y descarga cuando tú lo indicas; no almacena, aloja ni modifica ningún archivo de subtítulos. Los subtítulos descargados se guardan solo en tu dispositivo y puedes borrarlos en cualquier momento desde el reproductor. No uses los subtítulos con fines comerciales y apoya las versiones legales.

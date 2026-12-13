@@ -44,6 +44,7 @@
 | 音声認識モデル | モデルファイルのある CDN | モデルファイルの取得 | IP、ブラウザー識別子 |
 | ソースの状態・DNS・証明書の検査 | 本リポジトリの GitHub Actions、Tencent DoH（doh.pub）、Alibaba DoH（dns.alidns.com）、Cloudflare DoH、Google DoH、各ソース | ドメイン名、A レコードの問い合わせ、TLS ハンドシェイク | 問い合わせたドメイン名と GitHub ランナーの IP。あなたの IP は含まれません |
 | リスク表示 | 本サイト（GitHub Pages） | 静的 JSON の取得 | あなたの IP、ブラウザー識別子 |
+| オンライン字幕検索 | OpenSubtitles（rest.opensubtitles.org、dl.opensubtitles.org） | 作品名のキーワード、字幕ファイルのダウンロード要求 | あなたの IP、ブラウザー識別子、検索した作品名 |
 
 ステータスページの可用性・DNS・証明書の検査は GitHub Actions のランナー上で定期的に実行され、あなたのブラウザーでは動作しません。したがって、これらのリゾルバーや各ソースにあなたの IP が渡ることはありません。プレイヤーは結果を読むために本サイトの静的ファイルだけを取得します。
 

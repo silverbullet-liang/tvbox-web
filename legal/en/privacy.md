@@ -44,6 +44,7 @@ These requests are the basis of aggregated playback and local inference, and can
 | Speech-recognition models | CDN hosting the model files | Model file requests | Your IP, browser identifier |
 | Source status, DNS and certificate checks | This repo's GitHub Actions runs, Tencent DoH (doh.pub), Alibaba DoH (dns.alidns.com), Cloudflare DoH, Google DoH, the sources themselves | Domain names, A-record queries, TLS handshakes | The queried domains and the GitHub runner's IP — not yours |
 | Risk badges | This site (GitHub Pages) | Static JSON request | Your IP, browser identifier |
+| Online subtitle search | OpenSubtitles (rest.opensubtitles.org, dl.opensubtitles.org) | Title keywords, subtitle file download requests | Your IP, browser identifier, the title you searched |
 
 Availability, DNS and certificate checks on the status page run on GitHub Actions runners on a schedule, not in your browser, so they never expose your IP to those resolvers or to the sources. The player only requests static files from this site to read the results.
 

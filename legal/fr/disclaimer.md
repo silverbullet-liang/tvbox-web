@@ -1,4 +1,4 @@
-<!-- v:2026-12-12 -->
+<!-- v:2026-12-13 -->
 
 # Avis de non-responsabilité
 
@@ -77,3 +77,7 @@ L'interprétation et les litiges relèvent du droit de la République populaire 
 ## 13. Contact
 
 Questions, suggestions et notifications de droits : contactez l'auteur par canal personnel. N'affichez pas de liens ou extraits précis en infraction dans les espaces publics.
+
+## Sous-titres en ligne
+
+Les sous-titres en ligne sont recherchés via une interface publique tierce (OpenSubtitles). Le droit d'auteur de chaque sous-titre appartient à son auteur ou à son groupe de sous-titrage. Cet outil n'envoie des requêtes de recherche et de téléchargement que sur votre action ; il ne stocke, n'héberge ni ne modifie aucun fichier de sous-titres. Les sous-titres téléchargés sont mis en cache uniquement sur votre appareil et peuvent être effacés à tout moment dans le lecteur. N'utilisez pas les sous-titres à des fins commerciales et privilégiez les versions légales.
