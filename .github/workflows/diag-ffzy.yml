@@ -1,0 +1,30 @@
+name: Diag FFZY
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: runner ip
+        run: |
+          echo -n "runner-ip: "; curl -sS -m 10 https://api.ipify.org; echo
+      - name: probe 5x
+        run: |
+          U='http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=%E5%BA%86%E4%BD%99%E5%B9%B4&pg=1'
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+          for i in 1 2 3 4 5; do
+            echo "--- try $i"
+            curl -sS -m 15 -o /tmp/b.txt -D /tmp/h.txt -w 'code=%{http_code} t=%{time_total}s\n' -A "$UA" "$U" || echo "curl-fail"
+            sed -n '1,10p' /tmp/h.txt
+            echo -n "body: "; head -c 160 /tmp/b.txt; echo
+            sleep 2
+          done
+      - name: with referer / https
+        run: |
+          U='http://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=%E5%BA%86%E4%BD%99%E5%B9%B4&pg=1'
+          curl -sS -m 15 -o /dev/null -w 'referer-code=%{http_code}\n' -A 'Mozilla/5.0' -e 'http://ffzy.tv/' "$U" || true
+          curl -sS -m 15 -o /dev/null -w 'https-code=%{http_code}\n' -k 'https://ffzy.tv/api.php/provide/vod/?ac=videolist&wd=test' || true
+          curl -sS -m 15 -o /dev/null -w 'root-code=%{http_code}\n' -A 'Mozilla/5.0' 'http://ffzy.tv/' || true
