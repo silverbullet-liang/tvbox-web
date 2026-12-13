@@ -74,6 +74,7 @@ tr.failrow .note{color:var(--red)}
 
 /* DNS */
 .dnssum{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.hint{font-size:12.5px;color:var(--muted);margin:-4px 0 12px;max-width:76ch}
 .dnssum b{color:var(--fg);font-weight:700}
 .dnsv{font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
 .d-ok{color:var(--green)} .d-split{color:var(--amber)} .d-bad{color:var(--red)} .d-na{color:var(--muted)}
@@ -187,6 +188,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
 
   <section>
     <h2>各源明细</h2>
+    <p class="hint">「源站拒绝 403」多是检测节点的 IP 段被源站挡下（常见于只放行国内或拒绝云厂商网段的站点），不代表源本身失效；可按 DNS、证书两项复核。</p>
     <div id="body" class="loading">正在读取检测结果…</div>
   </section>
 

@@ -95,6 +95,8 @@ def http_get(url, extra=None, timeout=TIMEOUT):
 
 def classify(e):
     if isinstance(e, urllib.error.HTTPError):
+        if e.code == 403:
+            return '源站拒绝 403'
         return 'HTTP %s' % e.code
     if isinstance(e, (socket.timeout, TimeoutError)):
         return 'timeout'
