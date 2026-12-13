@@ -1,4 +1,4 @@
-<!-- v:2026-12-12 -->
+<!-- v:2026-12-13 -->
 
 # 개인정보 처리방침
 
@@ -42,6 +42,10 @@
 | 모델과 약관 파일 | GitHub(silverbullet-liang/tvbox-web), jsDelivr, gcore.jsdelivr, ghproxy | 모델 가중치, 모델 색인, 약관 문서 요청 | IP, 브라우저 식별자, 요청 경로 |
 | 같이 보기 | EMQX·HiveMQ 공개 MQTT broker | 방 번호와 채팅 메시지 | IP, 방 번호, 메시지 내용 |
 | 음성 인식 모델 | 모델 파일이 있는 CDN | 모델 파일 요청 | IP, 브라우저 식별자 |
+| 소스 상태·DNS·인증서 검사 | 이 저장소의 GitHub Actions, Tencent DoH(doh.pub), Alibaba DoH(dns.alidns.com), Cloudflare DoH, Google DoH, 각 소스 | 도메인 이름, A 레코드 조회, TLS 핸드셰이크 | 조회한 도메인 이름과 GitHub 러너의 IP. 사용자의 IP는 포함되지 않습니다 |
+| 위험 표시 | 이 사이트(GitHub Pages) | 정적 JSON 요청 | 사용자의 IP, 브라우저 식별자 |
+
+상태 페이지의 가용성·DNS·인증서 검사는 GitHub Actions 러너에서 정기적으로 실행되며 사용자의 브라우저에서는 동작하지 않습니다. 따라서 해당 리졸버나 각 소스에 사용자의 IP가 전달되지 않습니다. 플레이어는 결과를 읽기 위해 이 사이트의 정적 파일만 요청합니다.
 
 같이 보기 방 번호는 공유 링크에 포함되어 링크를 가진 사람은 누구나 입장할 수 있고, 방 안의 메시지는 broker 운영자가 기술적으로 볼 수 있습니다. 낯선 사람에게 보이기 싫다면 링크를 공개하지 마세요.
 

@@ -204,6 +204,54 @@ def probe_dns(host, eps=None):
     return {'domain': host, 'verdict': verdict, 'cn': cn, 'intl': intl, 'err': errs, 'note': ''}
 
 
+def days_left(not_after):
+    try:
+        return int((ssl.cert_time_to_seconds(not_after) - time.time()) // 86400)
+    except Exception:
+        return None
+
+
+def cert_name(cert):
+    for part in cert.get('issuer', ()):
+        for k, v in part:
+            if k == 'commonName':
+                return v
+    return ''
+
+
+def probe_ssl(host, scheme, timeout=10):
+    """https 源做真实 TLS 握手；http 源直接判为明文，不装成"证书正常"。"""
+    if not host:
+        return {'verdict': 'unreachable', 'days': None, 'issuer': '', 'expire': ''}
+    if scheme != 'https':
+        return {'verdict': 'no-tls', 'days': None, 'issuer': '', 'expire': '',
+                'note': '明文 http 传输'}
+    ctx = ssl.create_default_context()
+    try:
+        with socket.create_connection((host, 443), timeout=timeout) as sock:
+            with ctx.wrap_socket(sock, server_hostname=host) as ss:
+                cert = ss.getpeercert() or {}
+        days = days_left(cert.get('notAfter', ''))
+        return {'verdict': 'ok' if (days is None or days > 15) else 'expire_soon',
+                'days': days, 'issuer': cert_name(cert), 'expire': cert.get('notAfter', ''), 'note': ''}
+    except ssl.SSLCertVerificationError:
+        # 验证失败：再不校验地握一次手，取证书判断是过期还是域名/链的问题
+        try:
+            with socket.create_connection((host, 443), timeout=timeout) as sock:
+                with LAX.wrap_socket(sock, server_hostname=host) as ss:
+                    cert = ss.getpeercert() or {}
+            days = days_left(cert.get('notAfter', ''))
+            v = 'expired' if (days is not None and days <= 0) else 'invalid'
+            return {'verdict': v, 'days': days, 'issuer': cert_name(cert),
+                    'expire': cert.get('notAfter', ''), 'note': '证书校验未通过'}
+        except Exception:
+            return {'verdict': 'invalid', 'days': None, 'issuer': '', 'expire': '',
+                    'note': '证书校验未通过'}
+    except Exception as e:
+        return {'verdict': 'unreachable', 'days': None, 'issuer': '', 'expire': '',
+                'note': classify(e)}
+
+
 def check(src, kw, timeout=TIMEOUT):
     fn = (lambda s, t: probe_douban(s, t)) if (src.get('jsonp') or src.get('homeOnly')) else (lambda s, t: probe_search(s, kw, t))
     res = None
@@ -273,6 +321,22 @@ def main():
             c['dns'] = (dns.get(c['host']) or {}).get('verdict', '')
     except Exception as e:
         print('DNS 检测异常：%s' % classify(e))
+
+    # SSL 证书检测：https 源做 TLS 握手，http 源标为明文
+    ssl_res = {}
+    try:
+        items = {}
+        for c in checks:
+            u = urllib.parse.urlsplit(c['api'])
+            if u.hostname:
+                items[u.hostname] = (u.hostname, u.scheme)
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            for (h, sch), r in zip(items.values(), ex.map(lambda kv: probe_ssl(*kv), items.values())):
+                ssl_res[h] = r
+        for c in checks:
+            c['ssl'] = (ssl_res.get(c['host']) or {}).get('verdict', '')
+    except Exception as e:
+        print('SSL 检测异常：%s' % classify(e))
     elapsed = round(time.perf_counter() - t0, 1)
 
     order = {'ok': 0, 'empty': 1, 'fail': 2}
@@ -290,6 +354,7 @@ def main():
         'repo': os.environ.get('GITHUB_REPOSITORY', 'silverbullet-liang/tvbox-web'),
         'summary': {'total': len(checks), 'ok': cnt['ok'], 'empty': cnt['empty'], 'fail': cnt['fail']},
         'dns': dns,
+        'ssl': ssl_res,
         'checks': checks,
     }
     os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
@@ -324,6 +389,13 @@ def main():
         r = dns[h]
         print('  %-10s %-28s 国内=%s 境外=%s %s' % (r['verdict'], h, ','.join(r['cn']) or '-',
               ','.join(r['intl']) or '-', r.get('err') or ''))
+    risk = [h for h, r in ssl_res.items() if r.get('verdict') in ('expired', 'invalid', 'unreachable')]
+    warn = [h for h, r in ssl_res.items() if r.get('verdict') in ('expire_soon', 'no-tls')]
+    print('SSL：%d 个域名，高危 %d、提示 %d' % (len(ssl_res), len(risk), len(warn)))
+    for h in risk + warn:
+        r = ssl_res[h]
+        print('  %-12s %-28s %s %s' % (r['verdict'], h,
+              (str(r['days']) + ' 天') if r.get('days') is not None else '', r.get('note') or ''))
     print('\n合计 %d：正常 %d / 无结果 %d / 失败 %d，耗时 %ss，关键词「%s」'
           % (len(checks), cnt['ok'], cnt['empty'], cnt['fail'], elapsed, a.kw))
     print('written ->', a.out, '| 历史 %d 条' % len(entries))

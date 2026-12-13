@@ -1,4 +1,4 @@
-<!-- v:2026-12-12 -->
+<!-- v:2026-12-13 -->
 
 # Política de privacidad
 
@@ -42,6 +42,10 @@ Son la base de la reproducción agregada y la inferencia local, y no pueden comp
 | Modelos y documentos legales | GitHub (silverbullet-liang/tvbox-web), jsDelivr, gcore.jsdelivr, ghproxy | Pesos de modelos, índice, documentos legales | Su IP, identificador del navegador, ruta |
 | Ver juntos | Brokers MQTT públicos (EMQX, HiveMQ) | ID de sala y mensajes | Su IP, ID de sala, contenido |
 | Modelos de reconocimiento de voz | CDN que aloja los archivos | Solicitudes de archivos de modelo | Su IP, identificador del navegador |
+| Estado de las fuentes, DNS y certificados | Las ejecuciones de GitHub Actions de este repositorio, Tencent DoH (doh.pub), Alibaba DoH (dns.alidns.com), Cloudflare DoH, Google DoH, las propias fuentes | Nombres de dominio, consultas de registros A, handshakes TLS | Los dominios consultados y la IP del runner de GitHub, no la suya |
+| Avisos de riesgo | Este sitio (GitHub Pages) | Solicitud de JSON estático | Su IP, identificador del navegador |
+
+Las comprobaciones de disponibilidad, DNS y certificados de la página de estado se ejecutan de forma programada en los runners de GitHub Actions, no en su navegador, por lo que nunca exponen su IP a esos resolutores ni a las fuentes. El reproductor solo solicita archivos estáticos de este sitio para leer los resultados.
 
 El ID de sala de Ver juntos está en el enlace compartido; cualquiera con el enlace puede entrar y los mensajes son técnicamente visibles para el operador del broker. No comparta el enlace públicamente si no quiere que desconocidos lean.
 

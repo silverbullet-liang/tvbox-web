@@ -1,4 +1,4 @@
-<!-- v:2026-12-12 -->
+<!-- v:2026-12-13 -->
 
 # Datenschutzerklärung
 
@@ -42,6 +42,10 @@ Diese Anfragen sind die Grundlage der aggregierten Wiedergabe und der lokalen In
 | Modelle und Rechtsdokumente | GitHub (silverbullet-liang/tvbox-web), jsDelivr, gcore.jsdelivr, ghproxy | Modellgewichte, Index, Rechtsdokumente | Ihre IP, Browser-Kennung, Pfad |
 | Gemeinsam ansehen | Öffentliche MQTT-Broker (EMQX, HiveMQ) | Raum-ID und Nachrichten | Ihre IP, Raum-ID, Nachrichteninhalt |
 | Spracherkennungsmodelle | CDN der Modelldateien | Anfragen für Modelldateien | Ihre IP, Browser-Kennung |
+| Quellenstatus, DNS- und Zertifikatsprüfung | GitHub-Actions-Läufe dieses Repos, Tencent DoH (doh.pub), Alibaba DoH (dns.alidns.com), Cloudflare DoH, Google DoH, die Quellen selbst | Domainnamen, A-Record-Abfragen, TLS-Handshakes | Die abgefragten Domains und die IP des GitHub-Runners – nicht Ihre |
+| Risiko-Kennzeichnung | Diese Seite (GitHub Pages) | Statische JSON-Anfrage | Ihre IP, Browserkennung |
+
+Verfügbarkeits-, DNS- und Zertifikatsprüfungen auf der Statusseite laufen planmäßig auf GitHub-Actions-Runnern und nicht in Ihrem Browser; Ihre IP wird daher nie an diese Resolver oder an die Quellen weitergegeben. Der Player ruft zum Lesen der Ergebnisse nur statische Dateien dieser Seite ab.
 
 Die Raum-ID von „Gemeinsam ansehen“ steht im Freigabelink; wer den Link hat, kann den Raum betreten, und Nachrichten sind für den Broker-Betreiber technisch sichtbar. Teilen Sie den Link nicht öffentlich, wenn Fremde nicht mitlesen sollen.
 

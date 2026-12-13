@@ -1,4 +1,4 @@
-<!-- v:2026-12-12 -->
+<!-- v:2026-12-13 -->
 
 # Politique de confidentialité
 
@@ -42,6 +42,10 @@ Ces requêtes sont la base de la lecture agrégée et de l'inférence locale ; e
 | Modèles et documents juridiques | GitHub (silverbullet-liang/tvbox-web), jsDelivr, gcore.jsdelivr, ghproxy | Poids des modèles, index, documents juridiques | Votre IP, identifiant du navigateur, chemin |
 | Regarder ensemble | Brokers MQTT publics (EMQX, HiveMQ) | Identifiant de salle et messages | Votre IP, identifiant de salle, contenu |
 | Modèles de reconnaissance vocale | CDN hébergeant les fichiers | Requêtes de fichiers de modèles | Votre IP, identifiant du navigateur |
+| État des sources, DNS et certificats | Les exécutions GitHub Actions de ce dépôt, Tencent DoH (doh.pub), Alibaba DoH (dns.alidns.com), Cloudflare DoH, Google DoH, les sources elles-mêmes | Noms de domaine, requêtes d'enregistrements A, poignées de main TLS | Les domaines interrogés et l'IP du runner GitHub, pas la vôtre |
+| Signalement des risques | Ce site (GitHub Pages) | Requête JSON statique | Votre IP, identifiant du navigateur |
+
+Les contrôles de disponibilité, de DNS et de certificats de la page d'état s'exécutent selon un calendrier sur les runners GitHub Actions, et non dans votre navigateur : votre IP n'est donc jamais transmise à ces résolveurs ni aux sources. Le lecteur ne demande que des fichiers statiques de ce site pour lire les résultats.
 
 L'identifiant de salle de Regarder ensemble figure dans le lien de partage ; toute personne ayant le lien peut entrer, et les messages sont techniquement visibles par l'exploitant du broker. Ne partagez pas publiquement le lien si vous ne voulez pas être lu par des inconnus.
 

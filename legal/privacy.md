@@ -1,4 +1,4 @@
-<!-- v:2026-12-12 -->
+<!-- v:2026-12-13 -->
 
 # 隐私政策
 
@@ -42,6 +42,10 @@
 | 模型与条款文件 | GitHub（silverbullet-liang/tvbox-web）、jsDelivr、gcore.jsdelivr、ghproxy | 模型权重、模型索引、条款文档请求 | 你的 IP、浏览器标识、请求路径 |
 | 一起看 | EMQX、HiveMQ 的公共 MQTT broker | 房间号与聊天消息 | 你的 IP、房间号、消息内容 |
 | 语音识别模型 | 模型文件所在的 CDN | 模型文件请求 | 你的 IP、浏览器标识 |
+| 源状态、DNS 与证书检测 | 本站 GitHub Actions 任务、腾讯 DoH（doh.pub）、阿里 DoH（dns.alidns.com）、Cloudflare DoH、Google DoH、各源站 | 域名、A 记录查询、TLS 握手 | 被查询的域名与 GitHub 节点的 IP；不含你的 IP |
+| 高危提示 | 本站（GitHub Pages） | 静态 JSON 请求 | 你的 IP、浏览器标识 |
+
+源状态页上的可用性、DNS 解析与证书检测都在 GitHub Actions 的服务器上定时执行，不在你的浏览器里运行，因此不会向这些解析服务或源站暴露你的 IP；播放器读取检测结果时也只请求本站的静态文件。
 
 一起看的房间号包含在分享链接里，拿到链接的人都能进入该房间，房间内的消息对 broker 运营方在技术上可见。如果你不希望消息被陌生人看到，不要公开分享房间链接。
 

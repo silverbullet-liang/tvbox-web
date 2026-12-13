@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DNS 解析 · TVBox Web</title>
+<meta name="description" content="各源域名的国内外 DoH 交叉解析结果，用于识别解析异常与国内外分流。">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="../assets/status.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">TVBox Web · 源可用性</div>
+    <h1>DNS 解析</h1>
+    <p class="sub">把每个源域名分别交给国内与境外的匿名 DoH 接口解析，比对返回的 A 记录，识别解析异常与国内外分流。</p>
+  </header>
+
+  <div class="summary" id="summary">
+    <div class="cell"><b>—</b><span>域名</span></div>
+    <div class="cell ok"><b>—</b><span>一致</span></div>
+    <div class="cell warn"><b>—</b><span>分流</span></div>
+    <div class="cell bad"><b>—</b><span>异常</span></div>
+  </div>
+
+  <div class="meta">
+    <span>检测时间 <b id="when">加载中</b></span>
+    <span>节点 <b id="runner">—</b></span>
+    <span>无应答 <b id="na">—</b></span>
+  </div>
+
+  <p class="note-box">
+    <b>怎么判读：</b>「一致」表示国内外解析结果有重叠；「分流」表示两边返回完全不同的地址（CDN 按地域调度，属正常）；
+    「异常」表示返回了 <b>0.0.0.0</b>、回环地址、198.18/15 保留段、组播段或已知污染样本 IP；
+    「无应答」是检测节点到该 DoH 接口连不通，<b>不代表源本身故障</b>。
+    DoH 走 HTTPS，不经过你本地的递归解析器，所以这里反映的是「域名在国内外 DNS 体系里的解析状况」，<b>不是</b>你所在宽带的劫持情况。
+    检测全部在 GitHub Actions 节点上执行，不会向第三方暴露你的 IP。
+  </p>
+
+  <section>
+    <h2>解析明细</h2>
+    <div id="body" class="empty">正在读取检测结果…</div>
+  </section>
+
+  <footer>
+    <a href="../status/">← 返回状态页</a>
+    <a href="../">播放器</a>
+    <a href="https://github.com/silverbullet-liang/tvbox-web/actions/workflows/source-check.yml">检测记录</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var TXT = {ok:'一致', split:'国内外分流', anomaly:'解析异常',
+             cn_fail:'国内无应答', intl_fail:'境外无应答', ip:'直连 IP'};
+  var CLS = {ok:'v-ok', split:'v-warn', anomaly:'v-bad', cn_fail:'v-na', intl_fail:'v-na', ip:'v-na'};
+  var ORD = {anomaly:0, split:1, cn_fail:2, intl_fail:3, ok:4, ip:5};
+  var state = null;
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function render(d){
+    state = d;
+    var dns = d.dns || {};
+    var names = {};
+    (d.checks || []).forEach(function(c){ if (c.host) names[c.host] = c.name; });
+    var list = Object.keys(dns).map(function(h){ return dns[h]; })
+      .sort(function(a, b){ return (ORD[a.verdict] ?? 9) - (ORD[b.verdict] ?? 9); });
+
+    var cnt = {};
+    list.forEach(function(x){ cnt[x.verdict] = (cnt[x.verdict] || 0) + 1; });
+    var cells = $('summary').children;
+    cells[0].firstElementChild.textContent = list.length;
+    cells[1].firstElementChild.textContent = cnt.ok || 0;
+    cells[2].firstElementChild.textContent = cnt.split || 0;
+    cells[3].firstElementChild.textContent = cnt.anomaly || 0;
+    $('when').textContent = d.updated_bj || '—';
+    $('runner').textContent = d.runner || '—';
+    $('na').textContent = (cnt.cn_fail || 0) + (cnt.intl_fail || 0) + (cnt.ip || 0);
+
+    if (!list.length){
+      $('body').className = 'empty';
+      $('body').textContent = '本次检测未包含 DNS 数据。';
+      return;
+    }
+    var ips = function(a){
+      if (!a || !a.length) return '—';
+      return esc(a.slice(0, 3).join(', ')) + (a.length > 3 ? ' …' : '');
+    };
+    $('body').className = '';
+    $('body').innerHTML = '<table><thead><tr><th>源</th><th>域名</th><th>国内解析</th>' +
+      '<th>境外解析</th><th>判定</th></tr></thead><tbody>' +
+      list.map(function(x){
+        var v = x.verdict || 'ok';
+        var why = x.err && Object.keys(x.err).length
+          ? Object.keys(x.err).map(function(k){ return k + ': ' + x.err[k]; }).join(' / ') : '';
+        return '<tr class="' + (v === 'anomaly' ? 'failrow' : '') + '">' +
+          '<td class="src"><b>' + esc(names[x.domain] || x.domain) + '</b></td>' +
+          '<td class="ip">' + esc(x.domain) + '</td>' +
+          '<td class="ip">' + ips(x.cn) + '</td>' +
+          '<td class="ip">' + ips(x.intl) + '</td>' +
+          '<td class="v ' + (CLS[v] || 'v-na') + '" title="' + esc(why) + '">' +
+            (TXT[v] || v) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  fetch('../status/status.json?t=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(render)
+    .catch(function(e){
+      $('body').className = 'empty';
+      $('body').textContent = '读取 status.json 失败：' + e.message;
+    });
+})();
+</script>
+</body>
+</html>
