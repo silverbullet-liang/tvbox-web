@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   check:
+    # 打 tag 时也会产生 push 事件，那种情况不检测也不回写（tag 是只读的）
+    if: github.ref_type == 'branch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -43,12 +45,13 @@ jobs:
             exit 0
           fi
           MSG="chore(status): 源检测 $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
+          BRANCH="${{ github.event.repository.default_branch }}"
           # 并发触发时远端可能已被另一次运行推进：把 HEAD 对齐远端后重新提交，本地产物为准
           for i in 1 2 3 4; do
-            git fetch --quiet --depth=1 origin "$GITHUB_REF_NAME"
+            git fetch --quiet --depth=1 origin "$BRANCH"
             git reset --soft FETCH_HEAD
             git commit -q -m "$MSG"
-            if git push --quiet origin "HEAD:$GITHUB_REF_NAME"; then
+            if git push --quiet origin "HEAD:$BRANCH"; then
               echo "已回写 ($i)"
               exit 0
             fi
