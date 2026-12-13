@@ -72,6 +72,14 @@ tr.failrow{background:color-mix(in srgb,var(--red) 6%,transparent)}
 .note{font-size:12px;color:var(--muted);word-break:break-all}
 tr.failrow .note{color:var(--red)}
 
+/* DNS */
+.dnssum{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.dnssum b{color:var(--fg);font-weight:700}
+.dnsv{font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.d-ok{color:var(--green)} .d-split{color:var(--amber)} .d-bad{color:var(--red)} .d-na{color:var(--muted)}
+td.ip{font-family:var(--mono);font-size:11.5px;color:var(--muted);word-break:break-all;max-width:190px}
+.hint{font-size:12.5px;color:var(--muted);margin:-2px 0 14px;max-width:70ch}
+
 /* 历史 */
 .hist{margin-top:34px}
 .hbars{display:grid;grid-template-columns:repeat(48,minmax(2px,1fr));gap:3px;height:46px;margin-top:14px}
@@ -113,6 +121,8 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
   tbody tr:hover{background:none}
   th.sparkcol,td.sparkcol{display:none}
   .rate.mob{display:inline}
+  td.ip.dm{display:none}
+  td.ip{max-width:none;font-size:11px}
 }
 </style>
 </head>
@@ -138,6 +148,13 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
     <span class="grow"></span>
     <button class="inline" id="reload" type="button">立即刷新</button>
   </div>
+
+  <section>
+    <h2>DNS 解析</h2>
+    <p class="hint">各源域名分别向国内（腾讯、阿里）与境外（Cloudflare、Google）的匿名 DoH 接口解析 A 记录并比对。DoH 走 HTTPS，不经本地递归解析器，可用于识别解析异常与国内外分流；「无应答」指检测节点到该接口不通，不代表源本身故障。</p>
+    <div class="dnssum" id="dnssum">—</div>
+    <div id="dnsbody" class="loading">正在读取…</div>
+  </section>
 
   <section class="hist">
     <h2>检测记录</h2>
@@ -254,6 +271,53 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
       .catch(function(){ paintHist(); });
   }
 
+  var DNS_TXT = {ok:'一致', split:'国内外分流', anomaly:'解析异常',
+                 cn_fail:'国内无应答', intl_fail:'境外无应答', ip:'直连 IP'};
+  var DNS_CLS = {ok:'d-ok', split:'d-split', anomaly:'d-bad', cn_fail:'d-na', intl_fail:'d-na', ip:'d-na'};
+  var DNS_ORD = {anomaly: 0, split: 1, cn_fail: 2, intl_fail: 3, ok: 4, ip: 5};
+
+  function paintDns(){
+    var box = $('dnsbody'), sum = $('dnssum'), d = state && state.dns;
+    if (!d || !Object.keys(d).length){
+      box.className = 'loading';
+      box.textContent = '本次检测未包含 DNS 数据。';
+      sum.textContent = '';
+      return;
+    }
+    var hostName = {};
+    (state.checks || []).forEach(function(c){ if (c.host) hostName[c.host] = c.name; });
+    var list = Object.keys(d).map(function(h){ return d[h]; })
+      .sort(function(a, b){ return (DNS_ORD[a.verdict] ?? 9) - (DNS_ORD[b.verdict] ?? 9); });
+
+    var cnt = {};
+    list.forEach(function(x){ cnt[x.verdict] = (cnt[x.verdict] || 0) + 1; });
+    sum.innerHTML = '共 <b>' + list.length + '</b> 个域名：一致 <b>' + (cnt.ok || 0) +
+      '</b>、分流 <b>' + (cnt.split || 0) + '</b>、异常 <b>' + (cnt.anomaly || 0) +
+      '</b>、无应答 <b>' + ((cnt.cn_fail || 0) + (cnt.intl_fail || 0)) + '</b>';
+
+    box.className = '';
+    box.innerHTML = '<table><thead><tr><th>源</th><th>域名</th>' +
+      '<th>国内解析</th><th>境外解析</th><th>判定</th></tr></thead><tbody>' +
+      list.map(function(x){
+        var v = x.verdict || 'ok', cls = DNS_CLS[v] || 'd-na';
+        var ips = function(a){
+          if (!a || !a.length) return '—';
+          return esc(a.slice(0, 3).join(', ')) + (a.length > 3 ? ' …' : '');
+        };
+        var title = '';
+        if (x.err && Object.keys(x.err).length){
+          title = Object.keys(x.err).map(function(k){ return k + ': ' + x.err[k]; }).join(' / ');
+        }
+        return '<tr class="' + (v === 'anomaly' ? 'failrow' : '') + '">' +
+          '<td class="src"><b>' + esc(hostName[x.domain] || x.domain) + '</b></td>' +
+          '<td class="ip dm">' + esc(x.domain) + '</td>' +
+          '<td class="ip">' + ips(x.cn) + '</td>' +
+          '<td class="ip">' + ips(x.intl) + '</td>' +
+          '<td><span class="dnsv ' + cls + '" title="' + esc(title) + '">' +
+            (DNS_TXT[v] || v) + '</span></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
   function paintAge(){
     if (!state) return;
     var t = Date.parse(state.updated);
@@ -305,6 +369,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
     host.innerHTML = '<table><thead><tr><th>状态</th><th>源</th><th class="sparkcol">近 24 次</th>' +
       '<th style="text-align:right">延迟</th><th style="text-align:right">条数</th><th>备注</th></tr></thead><tbody>' + rows + '</tbody></table>';
     if (hist) paintHist();
+    paintDns();
   }
 
   function fail(msg){

@@ -21,6 +21,30 @@ UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
 TIMEOUT = int(os.environ.get('CHECK_TIMEOUT', '15'))
 RETRY = 1
 HISTORY_KEEP = 336          # 7 天 × 48 次/天
+
+# DNS 解析检测：国内两家 + 境外两家，均为匿名 DoH（免注册、免 Key）
+DOH_CN = [('腾讯 DoH', 'https://doh.pub/dns-query'),
+          ('阿里 DoH', 'https://dns.alidns.com/resolve')]
+DOH_INTL = [('Cloudflare', 'https://cloudflare-dns.com/dns-query'),
+            ('Google', 'https://dns.google/resolve')]
+# 典型污染 / 劫持特征：本机回环、保留测试段、组播段，以及公开披露的 DNS 污染样本
+BAD_IPS = {'0.0.0.0', '127.0.0.1', '255.255.255.255',
+           '243.185.187.39', '59.24.3.173', '203.98.7.65', '8.7.198.45', '37.61.54.158',
+           '46.82.174.68', '78.16.49.15', '93.46.8.89', '159.106.121.75', '187.250.71.119'}
+
+
+def ip_bad(ip):
+    if ip in BAD_IPS:
+        return True
+    n = ip.split('.')
+    if len(n) != 4:
+        return False
+    try:
+        n = [int(x) for x in n]
+    except ValueError:
+        return False
+    return (n[0] in (0, 127) or n[0] >= 224
+            or (n[0] == 198 and n[1] in (18, 19)))   # 198.18.0.0/15 压测保留段
 LAX = ssl.create_default_context()
 LAX.check_hostname = False
 LAX.verify_mode = ssl.CERT_NONE
@@ -124,6 +148,62 @@ def probe_douban(src, timeout=TIMEOUT):
             'err': '' if n else '0 条结果', 'ssl_warn': sslw}
 
 
+def doh_a(base, host, timeout=8):
+    # 查 A 记录，返回 (Status, [ip])。DoH 走 HTTPS，不经本地递归解析器
+    url = base + '?' + urllib.parse.urlencode({'name': host, 'type': 'A'})
+    raw, _, _ = http_get(url, {'Accept': 'application/dns-json'}, timeout=timeout)
+    d = json.loads(raw.decode('utf-8', 'replace'))
+    ips = [a.get('data') for a in (d.get('Answer') or []) if a.get('type') == 1]
+    return d.get('Status'), [x for x in ips if x]
+
+
+def doh_alive(base, host, timeout=6):
+    try:
+        doh_a(base, host, timeout)
+        return True
+    except Exception:
+        return False
+
+
+def probe_dns(host, eps=None):
+    # 对单个域名同时问国内外 DoH，比较解析结果
+    if re.fullmatch(r'[0-9.]+', host or ''):
+        return {'domain': host, 'verdict': 'ip', 'cn': [], 'intl': [], 'err': {},
+                'note': '直连 IP，不依赖 DNS'}
+    jobs = eps if eps else [(n, b, 'cn') for n, b in DOH_CN] + [(n, b, 'intl') for n, b in DOH_INTL]
+    cn, intl, errs = [], [], {}
+
+    def one(item):
+        name, base, grp = item
+        try:
+            st, ips = doh_a(base, host)
+            if st == 3:
+                errs[name] = 'NXDOMAIN'          # 域名不存在
+            elif not ips:
+                errs[name] = '无 A 记录'
+            return grp, ips
+        except Exception as e:
+            errs[name] = classify(e)
+            return grp, []
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for grp, ips in ex.map(one, jobs):
+            (cn if grp == 'cn' else intl).extend(ips)
+
+    cn, intl = sorted(set(cn)), sorted(set(intl))
+    if any(ip_bad(ip) for ip in cn + intl):
+        verdict = 'anomaly'
+    elif not cn:
+        verdict = 'cn_fail'
+    elif not intl:
+        verdict = 'intl_fail'
+    elif set(cn) & set(intl):
+        verdict = 'ok'
+    else:
+        verdict = 'split'
+    return {'domain': host, 'verdict': verdict, 'cn': cn, 'intl': intl, 'err': errs, 'note': ''}
+
+
 def check(src, kw, timeout=TIMEOUT):
     fn = (lambda s, t: probe_douban(s, t)) if (src.get('jsonp') or src.get('homeOnly')) else (lambda s, t: probe_search(s, kw, t))
     res = None
@@ -170,6 +250,29 @@ def main():
             for r in ex.map(lambda c: check(srcmap[c['key']], a.kw, TIMEOUT + 15), bad):
                 r['retried'] = True
                 checks[next(i for i, x in enumerate(checks) if x['key'] == r['key'])] = r
+    # DNS 解析检测：按域名去重后并发问国内外 DoH
+    for c in checks:
+        c['host'] = urllib.parse.urlsplit(c['api']).hostname or ''
+    hosts = sorted({c['host'] for c in checks if c['host']})
+    dns = {}
+    try:
+        # 端点探活：境外 runner 问得到国内 DoH，境内网络问不到境外 DoH，先剔掉不可达的
+        probe_host = hosts[0] if hosts else 'example.com'
+        alive = []
+        for name, base in DOH_CN:
+            if doh_alive(base, probe_host):
+                alive.append((name, base, 'cn'))
+        for name, base in DOH_INTL:
+            if doh_alive(base, probe_host):
+                alive.append((name, base, 'intl'))
+        print('DNS 可用端点：%s' % (', '.join(n for n, _, _ in alive) or '无'))
+        with ThreadPoolExecutor(max_workers=16) as ex:
+            for h, r in zip(hosts, ex.map(lambda x: probe_dns(x, alive), hosts)):
+                dns[h] = r
+        for c in checks:
+            c['dns'] = (dns.get(c['host']) or {}).get('verdict', '')
+    except Exception as e:
+        print('DNS 检测异常：%s' % classify(e))
     elapsed = round(time.perf_counter() - t0, 1)
 
     order = {'ok': 0, 'empty': 1, 'fail': 2}
@@ -186,6 +289,7 @@ def main():
         'run_id': os.environ.get('GITHUB_RUN_ID', ''),
         'repo': os.environ.get('GITHUB_REPOSITORY', 'silverbullet-liang/tvbox-web'),
         'summary': {'total': len(checks), 'ok': cnt['ok'], 'empty': cnt['empty'], 'fail': cnt['fail']},
+        'dns': dns,
         'checks': checks,
     }
     os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
@@ -213,6 +317,13 @@ def main():
 
     for c in checks:
         print('%-5s %-14s %6sms %3s条 %s' % (c['state'].upper(), c['name'], c['ms'], c['count'], c['err']))
+    bad_dns = [h for h, r in dns.items() if r.get('verdict') not in ('ok', 'ip')]
+    print('DNS：%d 个域名，需关注 %d 个%s' % (len(dns), len(bad_dns),
+          ('（' + '、'.join(bad_dns) + '）') if bad_dns else ''))
+    for h in bad_dns:
+        r = dns[h]
+        print('  %-10s %-28s 国内=%s 境外=%s %s' % (r['verdict'], h, ','.join(r['cn']) or '-',
+              ','.join(r['intl']) or '-', r.get('err') or ''))
     print('\n合计 %d：正常 %d / 无结果 %d / 失败 %d，耗时 %ss，关键词「%s」'
           % (len(checks), cnt['ok'], cnt['empty'], cnt['fail'], elapsed, a.kw))
     print('written ->', a.out, '| 历史 %d 条' % len(entries))
