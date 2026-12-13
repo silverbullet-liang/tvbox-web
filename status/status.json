@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-13T01:15:45Z",
- "updated_bj": "2026-12-13 09:15:45",
+ "updated": "2026-12-13T01:17:53Z",
+ "updated_bj": "2026-12-13 09:17:53",
  "keyword": "庆余年",
- "elapsed": 5.0,
- "runner": "GitHub Actions 1000000661",
- "run_id": "49050115268",
+ "elapsed": 2.8,
+ "runner": "GitHub Actions 1000000666",
+ "run_id": "49050308237",
  "repo": "silverbullet-liang/tvbox-web",
  "summary": {
   "total": 21,
-  "ok": 20,
+  "ok": 21,
   "empty": 0,
-  "fail": 1
+  "fail": 0
  },
  "checks": [
   {
@@ -23,7 +23,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 661,
+   "ms": 769,
    "err": "",
    "ssl_warn": false
   },
@@ -37,7 +37,7 @@
    "state": "ok",
    "ok": true,
    "count": 5,
-   "ms": 1052,
+   "ms": 1228,
    "err": "",
    "ssl_warn": false
   },
@@ -51,7 +51,7 @@
    "state": "ok",
    "ok": true,
    "count": 7,
-   "ms": 598,
+   "ms": 573,
    "err": "",
    "ssl_warn": false
   },
@@ -65,7 +65,21 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 1272,
+   "ms": 1331,
+   "err": "",
+   "ssl_warn": false
+  },
+  {
+   "key": "ffzytv",
+   "name": "非凡影视TV",
+   "cat": "general",
+   "api": "http://ffzy.tv/api.php/provide/vod/",
+   "enabled": true,
+   "search": true,
+   "state": "ok",
+   "ok": true,
+   "count": 8,
+   "ms": 303,
    "err": "",
    "ssl_warn": false
   },
@@ -79,7 +93,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 277,
+   "ms": 248,
    "err": "",
    "ssl_warn": false
   },
@@ -93,7 +107,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 390,
+   "ms": 200,
    "err": "",
    "ssl_warn": false
   },
@@ -107,7 +121,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 1605,
+   "ms": 1408,
    "err": "",
    "ssl_warn": false
   },
@@ -121,7 +135,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 172,
+   "ms": 132,
    "err": "",
    "ssl_warn": false
   },
@@ -135,7 +149,7 @@
    "state": "ok",
    "ok": true,
    "count": 12,
-   "ms": 2777,
+   "ms": 2772,
    "err": "",
    "ssl_warn": false
   },
@@ -149,7 +163,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 256,
+   "ms": 334,
    "err": "",
    "ssl_warn": false
   },
@@ -163,7 +177,7 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 1219,
+   "ms": 1192,
    "err": "",
    "ssl_warn": false
   },
@@ -177,7 +191,7 @@
    "state": "ok",
    "ok": true,
    "count": 1,
-   "ms": 1151,
+   "ms": 1011,
    "err": "",
    "ssl_warn": false
   },
@@ -191,7 +205,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 833,
+   "ms": 107,
    "err": "",
    "ssl_warn": false
   },
@@ -205,7 +219,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 303,
+   "ms": 343,
    "err": "",
    "ssl_warn": false
   },
@@ -219,7 +233,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 297,
+   "ms": 115,
    "err": "",
    "ssl_warn": false
   },
@@ -233,7 +247,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 853,
+   "ms": 281,
    "err": "",
    "ssl_warn": false
   },
@@ -247,7 +261,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 3486,
+   "ms": 2132,
    "err": "",
    "ssl_warn": false
   },
@@ -261,7 +275,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 434,
+   "ms": 241,
    "err": "",
    "ssl_warn": false
   },
@@ -275,7 +289,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 372,
+   "ms": 361,
    "err": "",
    "ssl_warn": false
   },
@@ -289,24 +303,9 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 254,
+   "ms": 302,
    "err": "",
    "ssl_warn": false
-  },
-  {
-   "key": "ffzytv",
-   "name": "非凡影视TV",
-   "cat": "general",
-   "api": "http://ffzy.tv/api.php/provide/vod/",
-   "enabled": true,
-   "search": true,
-   "state": "fail",
-   "ok": false,
-   "count": 0,
-   "ms": 0,
-   "err": "HTTP 403",
-   "ssl_warn": false,
-   "retried": true
   }
  ]
 }
