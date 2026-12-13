@@ -42,9 +42,20 @@ jobs:
             echo "结果无变化，跳过提交"
             exit 0
           fi
-          git commit -m "chore(status): 源检测 $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-          git push
+          MSG="chore(status): 源检测 $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
+          # 并发触发时远端可能已被另一次运行推进：把 HEAD 对齐远端后重新提交，本地产物为准
+          for i in 1 2 3 4; do
+            git fetch --quiet --depth=1 origin "$GITHUB_REF_NAME"
+            git reset --soft FETCH_HEAD
+            git commit -q -m "$MSG"
+            if git push --quiet origin "HEAD:$GITHUB_REF_NAME"; then
+              echo "已回写 ($i)"
+              exit 0
+            fi
+            echo "推送被拒，重试 $i"
+            sleep 5
+          done
+          echo "多次重试仍失败"; exit 1
 
       - name: 汇总
         if: always()
