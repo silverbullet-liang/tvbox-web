@@ -204,6 +204,11 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding:30px 0 44px}
 .cl-body strong{color:var(--fg);font-weight:800}
 .cl-body p{margin:6px 0}
 .cl-skel{color:var(--fg-3);font-size:13px}
+/* Star 历史：直接嵌官方 SVG，只换线色、去水印 */
+.starchart{margin:0 24px 22px;border:1px solid var(--line);border-radius:var(--radius-s);
+  background:#fff;overflow:hidden}
+.sc-mount svg{width:100%;height:auto;display:block}
+@media(max-width:600px){.starchart{margin:0 16px 18px}}
 .card .lk{color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
@@ -306,7 +311,7 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding:30px 0 44px}
         <div class="card">
           <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
           <h3>影视资源多</h3>
-          <p>20 条逐个实测可用的采集源并行搜索，命中即聚合、可切换线路；另有 3 条备用线路，在设置里按需开启。</p>
+          <p><span id="srcTotal">20</span> 条逐个实测可用的采集源并行搜索，命中即聚合、可切换线路；另有 <span id="srcBackup">3</span> 条备用线路，在设置里按需开启。部分源站不允许跨域，请求会自动经豆包 CORS 代理转发（路径式，保留原有查询参数）。</p>
         </div>
         <div class="card">
           <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div>
@@ -326,7 +331,7 @@ footer{border-top:1px solid var(--line);margin-top:20px;padding:30px 0 44px}
         <div class="card">
           <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l8 7-8 7V5z"/><path d="M13 5l8 7-8 7V5z"/></svg></div>
           <h3>自动跳过广告</h3>
-          <p>两档识别：规则版看画面色彩与音频指纹，零下载；模型版在浏览器里本地跑 <b>silver-adskip-1-Pro</b>，视频 / 音频 / 图片三路输入，音频分支误报率 2.4%，官方建议阈值 0.60。Worker 预判不阻塞播放，跳过时显示起止时间，可随时取消。</p>
+          <p>两档识别：规则版看画面色彩与音频指纹，零下载；模型版在浏览器里本地跑 <b id="adModel">silver-adskip-1-mini-omega</b>，视频 / 音频 / 图片三路输入，共 <b id="adModelCount">3</b> 款可离线运行，建议阈值 <b id="adThr">0.8</b>。Worker 预判不阻塞播放，跳过时显示起止时间，可随时取消。</p>
         </div>
         <div class="card">
           <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg></div>
@@ -389,7 +394,7 @@ python3 -m http.server 8000
             <h4>嵌入你自己的页面（CDN）</h4>
             <p>引入组件库并挂载，即得一整套影视中心（含 Pro 全部功能）：</p>
             <pre>&lt;div id="tvbox-app" style="height:100vh"&gt;&lt;/div&gt;
-&lt;script src="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.4.9/dist/tvbox-web.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.4.10/dist/tvbox-web.min.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   TVBox.mount('#tvbox-app', {
     sources: [{ key:'ffzy', name:'非凡资源', api:'https://api.ffzyapi.com/api.php/provide/vod/' }]
@@ -409,9 +414,9 @@ python3 -m http.server 8000
         <div><h2>CDN 资源</h2><p>标准 jsDelivr 地址，锁定版本或跟随 main</p></div>
       </div>
       <div class="cdn">
-        <div class="row"><span class="lbl">组件库（压缩）</span><code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.4.9/dist/tvbox-web.min.js</code></div>
+        <div class="row"><span class="lbl">组件库（压缩）</span><code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.4.10/dist/tvbox-web.min.js</code></div>
         <div class="row"><span class="lbl">组件库（源码）</span><code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@main/dist/tvbox-web.js</code></div>
-        <div class="row"><span class="lbl">接口 SDK</span><code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.4.9/dist/tvbox-sdk.min.js</code></div>
+        <div class="row"><span class="lbl">接口 SDK</span><code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.4.10/dist/tvbox-sdk.min.js</code></div>
         <div class="row"><span class="lbl">raw 直链</span><code class="js-cdn">https://raw.githubusercontent.com/silverbullet-liang/tvbox-web/main/dist/tvbox-web.min.js</code></div>
       </div>
     </div>
@@ -434,8 +439,8 @@ python3 -m http.server 8000
         </div>
         <div class="rmeta">
           <div class="c"><div class="k">许可 LICENSE</div><div class="v">AGPL-3.0-or-later</div></div>
-          <div class="c"><div class="k">最新版本</div><div class="v" id="latestVer">v3.4.9</div></div>
-          <div class="c"><div class="k">内置版本</div><div class="v">Pro（v3.4.9）/ Mini（v3.1.5）</div></div>
+          <div class="c"><div class="k">最新版本</div><div class="v" id="latestVer">v3.4.10</div></div>
+          <div class="c"><div class="k">内置版本</div><div class="v">Pro（<span id="proVer">v3.4.10</span>）/ Mini</div></div>
           <div class="c"><div class="k">GitHub Stars</div><div class="v" id="starCount">-</div></div>
           <div class="c"><div class="k">开源地址</div><div class="v mono">github.com/silverbullet-liang/tvbox-web</div></div>
         </div>
@@ -443,6 +448,9 @@ python3 -m http.server 8000
           <span class="hl">纯前端</span><span class="hl">单文件</span><span class="hl">零构建</span>
           <span>多源聚合</span><span>HLS 播放</span><span>字幕</span><span>本地识别</span><span>投屏</span>
           <span>公开 CDN</span><span>AGPL-3.0</span><span>无广告</span>
+        </div>
+        <div class="starchart" id="starChart" hidden>
+          <div class="sc-mount" id="scMount" role="img" aria-label="Star 历史折线图"></div>
         </div>
       </div>
     </div>
@@ -487,14 +495,74 @@ python3 -m http.server 8000
   fetch(API + '/releases/latest').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || !d.tag_name) return;
     setText('latestVer', d.tag_name);
+    setText('proVer', d.tag_name);
     var codes = document.querySelectorAll('.js-cdn, pre');
     for (var i = 0; i < codes.length; i++) {
       codes[i].innerHTML = codes[i].innerHTML.replace(/@v\d+\.\d+\.\d+/g, '@' + d.tag_name);
     }
   }).catch(function () {});
   fetch(API).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (d && typeof d.stargazers_count === 'number') setText('starCount', d.stargazers_count);
+    if (d && typeof d.stargazers_count === 'number') {
+      setText('starCount', d.stargazers_count);
+      var note = document.getElementById('scNote');
+      if (note) note.textContent = '累计 ' + d.stargazers_count + ' 个';
+    }
   }).catch(function () {});
+
+  /* 源数量：直接读状态页的检测结果，文案不再手改 */
+  fetch('status/status.json', {cache:'no-store'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || !d.checks) return;
+    var list = d.checks.filter(function (c) { return c.search !== false; });
+    var on = list.filter(function (c) { return c.enabled; }).length;
+    setText('srcTotal', list.length);
+    setText('srcBackup', Math.max(0, list.length - on));
+  }).catch(function () {});
+
+  /* 广告识别：解析播放器模型清单，取「浏览器可运行 + 版本最高」的那一款 */
+  fetch('index.html', {cache:'force-cache'}).then(function (r) { return r.ok ? r.text() : null; }).then(function (txt) {
+    if (!txt) return;
+    var re = /\{id:"(silver-adskip[^"]*)"/g, m, list = [], seen = {};
+    while ((m = re.exec(txt))) {
+      if (seen[m[1]]) continue;
+      seen[m[1]] = 1;
+      var c = txt.substr(m.index, 320);
+      var field = function (k) {
+        var x = new RegExp(k + ':\\s*"?([^",}]+)"?').exec(c);
+        return x ? x[1] : '';
+      };
+      list.push({name: field('name'), frontend: field('frontend') === 'true',
+                 version: field('version'), thr: field('threshold')});
+    }
+    if (!list.length) return;
+    var avail = list.filter(function (x) { return x.frontend; });
+    var pick = avail.slice().sort(function (a, b) {
+      return (parseFloat(b.version) || 0) - (parseFloat(a.version) || 0);
+    })[0];
+    if (pick) { setText('adModel', pick.name); setText('adThr', pick.thr); }
+    setText('adModelCount', avail.length || list.length);
+  }).catch(function () {});
+
+  /* Star 历史：直接嵌官方 SVG，只补 viewBox、换线色、去水印 */
+  (function () {
+    var host = document.getElementById('starChart'), mount = document.getElementById('scMount');
+    if (!host || !mount) return;
+    fetch('https://api.star-history.com/svg?repos=silverbullet-liang/tvbox-web&type=Date')
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (svg) {
+        if (!svg || svg.indexOf('<svg') < 0) return;
+        var accent = (getComputedStyle(document.documentElement).getPropertyValue('--primary') || '').trim() || '#6750A4';
+        // 官方 SVG 没有 viewBox，补上才能随容器等比缩放（否则只显示左上角）
+        svg = svg.replace(/<svg([^>]*)>/, function (all, attrs) {
+          return /viewBox/.test(attrs) ? all :
+            '<svg viewBox="0 0 800 533.333" preserveAspectRatio="xMidYMid meet"' + attrs + '>';
+        });
+        svg = svg.replace(/#dd4528/gi, accent);
+        svg = svg.replace(/<text[^>]*translate\(650 463\.333\)[\s\S]*?<\/text>/, '');
+        svg = svg.replace(/<image width="20" height="20"[^>]*\/>/, '');
+        mount.innerHTML = svg;
+        host.hidden = false;
+      }).catch(function () {});
+  })();
 
   /* 更新日志：GitHub Contents API 实时获取 CHANGELOG.md，只渲染最新一个版本 */
   var CL_KEY = 'tvbox:changelog:v1', CL_TTL = 5 * 60 * 1000;
