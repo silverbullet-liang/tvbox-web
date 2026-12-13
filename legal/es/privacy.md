@@ -36,7 +36,7 @@ Son la base de la reproducción agregada y la inferencia local, y no pueden comp
 | Uso | Destinatario | Contenido enviado | Visible para el destinatario |
 |---|---|---|---|
 | Búsqueda y obtención | Fuentes activas, API añadidas por usted | Palabras clave, paginación | Su IP, identificador del navegador, consulta |
-| Retransmisión CORS | Proxies CORS públicos (corsmirror por defecto, canal de respaldo, se puede desactivar) | URL de destino y parámetros | Su IP, URL de destino, consulta |
+| Retransmisión CORS | Proxies CORS públicos (doubaoapps por defecto, canal de respaldo, se puede desactivar) | URL de destino y parámetros | Su IP, URL de destino, consulta |
 | Descubrimiento de títulos Douban | Douban (endpoint rexxar de películas en cartelera), proxy CORS Douban | Solo paginación; el proxy añade automáticamente el Referer del sitio de destino | Tu IP y la dirección solicitada visibles para Douban y el proxy; sin datos de identidad |
 | Recursos del reproductor e interfaz | jsDelivr, gcore.jsdelivr, unpkg, cdnjs, Iconify, mdui | Solicitudes de recursos estáticos | Su IP, identificador del navegador, ruta |
 | Modelos y documentos legales | GitHub (silverbullet-liang/tvbox-web), jsDelivr, gcore.jsdelivr, ghproxy | Pesos de modelos, índice, documentos legales | Su IP, identificador del navegador, ruta |

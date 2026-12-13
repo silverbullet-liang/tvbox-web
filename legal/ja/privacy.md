@@ -36,7 +36,7 @@
 | 用途 | 宛先 | 送信内容 | 宛先から見えるもの |
 |---|---|---|---|
 | 検索と取得 | 有効にしたソース、自身で追加した API | 作品名のキーワード、ページ番号 | IP、ブラウザー識別子、検索語 |
-| CORS 転送 | 公開 CORS プロキシ（既定は corsmirror、予備チャンネルあり、設定で無効化可） | 対象 URL とクエリ | IP、対象 URL、検索語 |
+| CORS 転送 | 公開 CORS プロキシ（既定は doubaoapps、予備チャンネルあり、設定で無効化可） | 対象 URL とクエリ | IP、対象 URL、検索語 |
 | 豆瓣の作品名発見 | 豆瓣（rexxar 公開中インターフェース）、豆包 CORS プロキシ | ページ番号のみ。プロキシが対象サイトの Referer を自動付与 | あなたの IP と要求先が豆瓣・プロキシに見えます。身分情報は含みません |
 | プレイヤーと画面の資材 | jsDelivr、gcore.jsdelivr、unpkg、cdnjs、Iconify、mdui | 静的リソースの取得 | IP、ブラウザー識別子、取得パス |
 | モデルと規約ファイル | GitHub（silverbullet-liang/tvbox-web）、jsDelivr、gcore.jsdelivr、ghproxy | モデルの重み、モデル索引、規約文書の取得 | IP、ブラウザー識別子、取得パス |

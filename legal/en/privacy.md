@@ -37,7 +37,7 @@ These requests are the basis of aggregated playback and local inference, and can
 | Purpose | Recipient | Sent content | Visible to the recipient |
 |---|---|---|---|
 | Search and fetch | Sources you enable, endpoints you add yourself | Title keywords, pagination | Your IP, browser identifier, query |
-| CORS forwarding | Public CORS proxies (corsmirror by default, with a backup channel; can be disabled in Settings) | Target URL and query | Your IP, target URL, query |
+| CORS forwarding | A CORS proxy (doubaoapps, path-style forwarding; can be disabled in Settings) | Target URL and query | Your IP, target URL, query |
 | Player and UI assets | jsDelivr, gcore.jsdelivr, unpkg, cdnjs, Iconify, mdui | Static asset requests | Your IP, browser identifier, request path |
 | Models and legal files | GitHub (silverbullet-liang/tvbox-web), jsDelivr, gcore.jsdelivr, ghproxy | Model weights, model index, legal document requests | Your IP, browser identifier, request path |
 | Watch Together | Public MQTT brokers (EMQX, HiveMQ) | Room ID and chat messages | Your IP, room ID, message content |

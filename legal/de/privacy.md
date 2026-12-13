@@ -36,7 +36,7 @@ Diese Anfragen sind die Grundlage der aggregierten Wiedergabe und der lokalen In
 | Zweck | Empfänger | Gesendete Inhalte | Sichtbar für den Empfänger |
 |---|---|---|---|
 | Suche und Abruf | Aktivierte Quellen, selbst hinzugefügte APIs | Titelschlüsselwörter, Seitenzahl | Ihre IP, Browser-Kennung, Suchbegriff |
-| CORS-Weiterleitung | Öffentliche CORS-Proxys (standardmäßig corsmirror, Ersatzkanal vorhanden, deaktivierbar) | Ziel-URL und Parameter | Ihre IP, Ziel-URL, Suchbegriff |
+| CORS-Weiterleitung | CORS-Proxy (doubaoapps, pfadbasiertes Weiterleiten; in den Einstellungen deaktivierbar) | Ziel-URL und Parameter | Ihre IP, Ziel-URL, Suchbegriff |
 | Douban-Titelentdeckung | Douban (rexxar-Schnittstelle für laufende Filme), Douban-CORS-Proxy | Nur Seitenzahlen; der Proxy setzt automatisch die Referer der Zielseite | Ihre IP und die angeforderte Adresse für Douban und den Proxy sichtbar; keine Identitätsdaten |
 | Player- und Oberflächenressourcen | jsDelivr, gcore.jsdelivr, unpkg, cdnjs, Iconify, mdui | Anfragen für statische Ressourcen | Ihre IP, Browser-Kennung, Pfad |
 | Modelle und Rechtsdokumente | GitHub (silverbullet-liang/tvbox-web), jsDelivr, gcore.jsdelivr, ghproxy | Modellgewichte, Index, Rechtsdokumente | Ihre IP, Browser-Kennung, Pfad |
