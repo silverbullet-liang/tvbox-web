@@ -32,9 +32,9 @@
 
   <p class="note-box">
     <b>怎么判读：</b>「有效」为证书链校验通过且剩余 15 天以上；「即将到期」剩余 15 天以内；
-    「已过期」「证书无效」（域名不匹配或证书链不受信任）与「不可达」（443 端口连不上）都算 <b>高危</b>；
-    「明文 http」表示该源根本没有 HTTPS，数据以明文传输。
-    高危源会在播放器的源列表里自动标上「高危」提示。检测在 GitHub Actions 节点执行，不涉及你的 IP。
+    「已过期」「证书无效」（域名不匹配或证书链不受信任）、「不可达」（443 端口连不上）与「无 HTTPS」（实测 443 拿不到可用证书，只能明文传输）都算 <b>高危</b>。
+    高危源会在播放器的源列表里标上红色「高危」并<b>自动关闭</b>，直到检测结果显示证书恢复正常才自动重新启用。
+    检测在 GitHub Actions 节点执行，不涉及你的 IP。
   </p>
 
   <section>
@@ -54,11 +54,11 @@
   'use strict';
   var $ = function(id){ return document.getElementById(id); };
   var TXT = {ok:'有效', expire_soon:'即将到期', expired:'已过期', invalid:'证书无效',
-             unreachable:'不可达', 'no-tls':'明文 http'};
+             unreachable:'不可达', 'no-tls':'无 HTTPS'};
   var CLS = {ok:'v-ok', expire_soon:'v-warn', expired:'v-bad', invalid:'v-bad',
-             unreachable:'v-bad', 'no-tls':'v-na'};
+             unreachable:'v-bad', 'no-tls':'v-bad'};
   var ORD = {expired:0, invalid:1, unreachable:2, expire_soon:3, 'no-tls':4, ok:5};
-  var RISK = {expired:1, invalid:1, unreachable:1};
+  var RISK = {expired:1, invalid:1, unreachable:1, 'no-tls':1};
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){

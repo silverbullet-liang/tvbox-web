@@ -1,4 +1,4 @@
-<!-- v:2026-12-13 -->
+<!-- v:2026-12-13b -->
 
 # Politique de confidentialité
 
@@ -46,6 +46,8 @@ Ces requêtes sont la base de la lecture agrégée et de l'inférence locale ; e
 | Signalement des risques | Ce site (GitHub Pages) | Requête JSON statique | Votre IP, identifiant du navigateur |
 
 Les contrôles de disponibilité, de DNS et de certificats de la page d'état s'exécutent selon un calendrier sur les runners GitHub Actions, et non dans votre navigateur : votre IP n'est donc jamais transmise à ces résolveurs ni aux sources. Le lecteur ne demande que des fichiers statiques de ce site pour lire les résultats.
+
+Les sources dont le certificat a expiré ou est invalide, qui ne permettent pas d'établir HTTPS ou qui ne prennent pas en charge HTTPS sont signalées comme à haut risque et désactivées par défaut. La raison est simple : les requêtes vers ces sources circulent en clair ou sans vérification d'identité, si bien que les Wi-Fi publics, les liens opérateur et les points d'accès malveillants peuvent lire voire modifier vos termes de recherche et vos requêtes. C'est aussi une mesure concrète de confidentialité : tant qu'une source est à haut risque, aucune requête n'est faite en votre nom. Dès que les résultats redeviennent normaux, elle est réactivée automatiquement ; vous pouvez toujours l'activer manuellement dans les réglages, à vos risques.
 
 L'identifiant de salle de Regarder ensemble figure dans le lien de partage ; toute personne ayant le lien peut entrer, et les messages sont techniquement visibles par l'exploitant du broker. Ne partagez pas publiquement le lien si vous ne voulez pas être lu par des inconnus.
 

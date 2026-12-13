@@ -174,7 +174,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
       </a>
       <a class="entry" href="../ssl/">
         <div class="et"><span class="en">SSL 证书</span><span class="ev" id="sslSum">—</span></div>
-        <p>真实 TLS 握手读取证书，标出过期、无效、不可达与明文源</p>
+        <p>真实 TLS 握手读取证书，标出过期、无效、不可达与无 HTTPS 的源</p>
         <span class="ego">查看明细 →</span>
       </a>
     </div>
@@ -308,7 +308,7 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-si
       var arr = Object.keys(sl).map(function(h){ return sl[h]; });
       var good = arr.filter(function(x){ return x.verdict === 'ok'; }).length;
       var risk = arr.filter(function(x){
-        return ['expired', 'invalid', 'unreachable'].indexOf(x.verdict) >= 0;
+        return ['expired', 'invalid', 'unreachable', 'no-tls'].indexOf(x.verdict) >= 0;
       }).length;
       $('sslSum').textContent = good + '/' + arr.length + (risk ? ' · 高危 ' + risk : '');
     }

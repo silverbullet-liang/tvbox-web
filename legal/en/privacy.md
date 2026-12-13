@@ -1,4 +1,4 @@
-<!-- v:2026-12-13 -->
+<!-- v:2026-12-13b -->
 
 # Privacy Policy
 
@@ -46,6 +46,8 @@ These requests are the basis of aggregated playback and local inference, and can
 | Risk badges | This site (GitHub Pages) | Static JSON request | Your IP, browser identifier |
 
 Availability, DNS and certificate checks on the status page run on GitHub Actions runners on a schedule, not in your browser, so they never expose your IP to those resolvers or to the sources. The player only requests static files from this site to read the results.
+
+Sources whose certificate has expired or is invalid, that cannot establish HTTPS, or that do not support HTTPS at all are marked high-risk and disabled by default. The reason is simple: requests to such sources travel in plaintext or without identity verification, so public Wi-Fi, carrier links and malicious hotspots can read or even tamper with your search terms and requests. This is also a concrete privacy safeguard — while a source is high-risk, no request is made to it on your behalf. Once results return to normal it is re-enabled automatically; you can still turn it on manually in Settings and judge the risk yourself.
 
 A Watch Together room ID is contained in the share link; anyone with the link can enter the room, and messages are technically visible to the broker operator. If you do not want strangers to see your messages, do not share the room link publicly.
 

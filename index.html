@@ -1511,9 +1511,9 @@ const DEFAULT_SOURCES=[
   { key:"huya", cat:"general", name:"虎牙资源", api:"https://www.huyaapi.com/api.php/provide/vod/", type:1, enabled:true, search:true, cors:false },
   { key:"subo", cat:"general", name:"速播采集", api:"https://subocj.com/api.php/provide/vod/", type:1, enabled:true, search:true, cors:false },
   { key:"muzi", cat:"general", name:"木子资源", api:"https://mujiziyuan00.com/api.php/provide/vod/", type:1, enabled:true, search:true, cors:false },
-  { key:"ffzytv", cat:"general", name:"非凡影视TV", api:"http://ffzy.tv/api.php/provide/vod/", type:1, enabled:true, search:true, cors:false },
+  { key:"ffzytv", cat:"general", name:"非凡影视TV", api:"https://ffzy.tv/api.php/provide/vod/", type:1, enabled:true, search:true, cors:false },
   { key:"bfzy2", cat:"general", name:"暴风备用线", api:"https://bfzy2.tv/api.php/provide/vod/", type:1, enabled:true, search:true, cors:false },
-  { key:"jacloud", cat:"general", name:"JAC资源", api:"http://154.219.117.232:9981/jacloudapi.php/provide/vod/", type:1, enabled:true, search:true, cors:false },
+  { key:"jacloud", cat:"general", name:"JAC资源", api:"http://154.219.117.232:9981/jacloudapi.php/provide/vod/", type:1, enabled:false, search:true, cors:false },
   /* 豆瓣资源：仅作首页发现源。标签“首页”，只出现在开关与首页推荐源选择；不参与搜索，
      点击其推荐片会带着片名跳到搜索页，由其它启用源去搜。
      数据来自豆瓣 rexxar 的 movie_showing（正在上映）集合，用 JSONP 绕过跨域；
@@ -1531,6 +1531,8 @@ const HOME_PREVIEW_COUNT=10;
 const DEFAULT_PLAYER_SETTINGS={playMode:"loop",rememberPos:true,longPressSpeed:true,autoFs:false,gesture:true,skipStart:0,skipEnd:0,defSpeed:1,defRatio:"auto",adSkip:true,homeRec:true,homeSrc:"douban",corsMode:"auto",corsProxy:""};
 let sources=[],favorites=[],history=[],currentPage="home",currentTheme="purple";
 let srcStatus={};let srcSSL={};   // srcSSL: 来自 status.json 的证书检测结果
+let sslGate={};   // 因证书高危被自动关闭的源
+let sslOptOut={}; // 用户执意要用的高危源（不再自动关它）
 let histLimit=HIST_LIMIT_DEFAULT;
 let playerSettings={...DEFAULT_PLAYER_SETTINGS};
 let positionCache={};
@@ -2082,13 +2084,36 @@ function mapLimit(arr,limit,fn){
 }
 /* ---------- 源可用性：直连 → 代理1 → 代理2，全挂即判不可用 ---------- */
 function srcHostOf(u){try{return new URL(u,location.href).hostname}catch(e){var m=/^[a-z]+:\/\/([^\/:?#]+)/i.exec(u||"");return m?m[1]:""}}
+var SSL_RISK=["expired","invalid","unreachable","no-tls"];
+function sslIsRisk(k){var r=srcSSL[k];return !!(r&&SSL_RISK.indexOf(r.verdict)>=0)}
+function loadSslGate(){try{sslGate=JSON.parse(safeGet("tvbox_ssl_gate","{}"))||{}}catch(e){sslGate={}}
+  try{sslOptOut=JSON.parse(safeGet("tvbox_ssl_optout","{}"))||{}}catch(e){sslOptOut={}}}
+function saveSslGate(){safeSet("tvbox_ssl_gate",JSON.stringify(sslGate));safeSet("tvbox_ssl_optout",JSON.stringify(sslOptOut))}
+function applySslGate(){
+  var changed=false,closed=[],opened=[];
+  sources.forEach(function(src){
+    var r=srcSSL[src.key];if(!r)return;
+    if(SSL_RISK.indexOf(r.verdict)>=0){
+      if(src.enabled&&!sslOptOut[src.key]){src.enabled=false;sslGate[src.key]=1;changed=true;closed.push(src.name);}
+    }else if(sslGate[src.key]){
+      if(!src.enabled){src.enabled=true;opened.push(src.name);}
+      delete sslGate[src.key];changed=true;
+    }
+  });
+  if(changed){
+    saveSrc();saveSslGate();updSrcCount();
+    if(document.getElementById("sourceList")){try{renderSettings();}catch(e){}}
+    if(closed.length)toast("证书高危，已关闭："+closed.join("、"));
+    else if(opened.length)toast("证书恢复，已重新启用："+opened.join("、"));
+  }
+}
 function loadSrcSSL(){
   try{
     fetch("status/status.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){
       if(!d||!d.ssl)return;
       var hit=false;
       sources.forEach(function(src){var h=srcHostOf(src.api),r=h&&d.ssl[h];if(r){srcSSL[src.key]=r;hit=true;}});
-      if(hit){var sl=document.getElementById("sourceList");if(sl&&sl.children.length){try{renderSettings();}catch(e){}}}
+      if(hit){applySslGate();var sl=document.getElementById("sourceList");if(sl&&sl.children.length){try{renderSettings();}catch(e){}}}
     }).catch(function(){});
   }catch(e){}
 }
@@ -2913,14 +2938,16 @@ function renderSettings(){
   sources.forEach((src,idx)=>{
     const item=document.createElement("div");item.className="st-item";item.dataset.key=src.key;
     const st=srcStatus[src.key],stText=st?(st.ch==="fail"?"不可用":((st.ch==="direct"||st.ch==="jsonp")?"直连":"代理")):"未检测";
-    const _ss=srcSSL[src.key],_sv=_ss&&_ss.verdict,_risk=_sv&&["expired","invalid","unreachable"].indexOf(_sv)>=0;
+    const _ss=srcSSL[src.key],_sv=_ss&&_ss.verdict,_risk=_sv&&SSL_RISK.indexOf(_sv)>=0;
     const riskHtml=_risk?`<span class="src-risk" title="${esc(tr("证书高危")+(_ss.note||_sv))}">${esc(tr("高危"))}</span>`:'';
 
     const rmBtn=src.custom?'<button class="src-remove" data-rm="'+esc(src.name)+'" style="margin-left:8px;color:var(--err,#c62828);cursor:pointer;border:0;background:none;font-size:12px">移除</button>':'';
     item.innerHTML=`<div class="left" style="flex:1;min-width:0">${iconTag('rss',22)}<div style="flex:1;min-width:0;overflow:hidden"><div class="t" style="display:flex;align-items:center;flex-wrap:wrap">${esc(tr(src.name))}${riskHtml}<span class="src-cat" data-cat="${src.cat||'general'}">${esc(tr(srcCatText(src.cat)))}</span><i class="src-dot" data-st="${st?(st.ch==="fail"?"bad":"ok"):"unknown"}"></i><span class="src-st">${stText}</span>${rmBtn}</div><div class="s" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(src.api)}</div></div></div><div class="sw ${src.enabled?'on':''}" data-idx="${idx}"><mdui-switch></mdui-switch></div>`;
     list.appendChild(item);
   });
-  syncSwitches(list);list.querySelectorAll(".sw").forEach(sw=>{sw.addEventListener("click",()=>{const idx=parseInt(sw.dataset.idx);sources[idx].enabled=!sources[idx].enabled;setSw(sw,sources[idx].enabled);saveSrc();updSrcCount();rebuildFilters();toast(`${sources[idx].name} 已${sources[idx].enabled?"启用":"禁用"}`)})});
+  syncSwitches(list);list.querySelectorAll(".sw").forEach(sw=>{sw.addEventListener("click",()=>{const idx=parseInt(sw.dataset.idx);sources[idx].enabled=!sources[idx].enabled;
+      if(sources[idx].enabled&&sslIsRisk(sources[idx].key)){sslOptOut[sources[idx].key]=1;delete sslGate[sources[idx].key];saveSslGate();}
+      if(!sources[idx].enabled&&sslGate[sources[idx].key]){delete sslGate[sources[idx].key];saveSslGate();}setSw(sw,sources[idx].enabled);saveSrc();updSrcCount();rebuildFilters();toast(`${sources[idx].name} 已${sources[idx].enabled?"启用":"禁用"}`)})});
   const pb=document.getElementById("srcProbe"),pr=document.getElementById("srcProbeReset");
   if(pb)pb.onclick=probeAllSources;
   if(pr)pr.onclick=()=>{if(!Object.keys(srcStatus).length){toast("暂无检测记录");return}srcStatus={};saveSrcStatus();renderSettings();toast("检测状态已重置")};
@@ -6637,7 +6664,7 @@ async function apiMode(p){
   }catch(e){result.ok=false;result.error=String((e&&e.message)||e);}
   document.open();document.write(JSON.stringify(result));document.close();
 }
-loadStorage();loadSearchHist();loadSrcStatus();loadSrcSSL();applyTheme(currentTheme);loadUiFont();initSearch();initMiniDrag();renderHome();updSrcCount();setupCast();wtInit();bkInit();adSkipInit();
+loadStorage();loadSearchHist();loadSrcStatus();loadSslGate();loadSrcSSL();applyTheme(currentTheme);loadUiFont();initSearch();initMiniDrag();renderHome();updSrcCount();setupCast();wtInit();bkInit();adSkipInit();
 /* 必须在页面完全加载后再处理：api=1 会用 document.write 替换整份文档，
    若在解析阶段调用会截断后续 HTML，导致输出被后续的页面脚本/结构覆盖。 */
 if(document.readyState==="complete")applyUrlParams();

@@ -1,4 +1,4 @@
-<!-- v:2026-12-13 -->
+<!-- v:2026-12-13b -->
 
 # Datenschutzerklärung
 
@@ -46,6 +46,8 @@ Diese Anfragen sind die Grundlage der aggregierten Wiedergabe und der lokalen In
 | Risiko-Kennzeichnung | Diese Seite (GitHub Pages) | Statische JSON-Anfrage | Ihre IP, Browserkennung |
 
 Verfügbarkeits-, DNS- und Zertifikatsprüfungen auf der Statusseite laufen planmäßig auf GitHub-Actions-Runnern und nicht in Ihrem Browser; Ihre IP wird daher nie an diese Resolver oder an die Quellen weitergegeben. Der Player ruft zum Lesen der Ergebnisse nur statische Dateien dieser Seite ab.
+
+Quellen mit abgelaufenem oder ungültigem Zertifikat, ohne mögliche HTTPS-Verbindung oder ganz ohne HTTPS werden als risikoreich markiert und standardmäßig deaktiviert. Der Grund ist einfach: Anfragen an solche Quellen laufen im Klartext oder ohne Identitätsprüfung, sodass öffentliche WLANs, Betreibernetze und bösartige Hotspots Ihre Suchbegriffe und Anfragen mitlesen oder verändern können. Das ist zugleich eine konkrete Datenschutzmaßnahme – solange eine Quelle als risikoreich gilt, wird sie nicht in Ihrem Namen kontaktiert. Normalisieren sich die Prüfergebnisse, wird sie automatisch wieder aktiviert; in den Einstellungen können Sie sie weiterhin manuell einschalten – auf eigenes Risiko.
 
 Die Raum-ID von „Gemeinsam ansehen“ steht im Freigabelink; wer den Link hat, kann den Raum betreten, und Nachrichten sind für den Broker-Betreiber technisch sichtbar. Teilen Sie den Link nicht öffentlich, wenn Fremde nicht mitlesen sollen.
 

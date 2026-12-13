@@ -221,21 +221,16 @@ def cert_name(cert):
     return ''
 
 
-def probe_ssl(host, scheme, timeout=10):
-    """https 源做真实 TLS 握手；http 源直接判为明文，不装成"证书正常"。"""
-    if not host:
-        return {'verdict': 'unreachable', 'days': None, 'issuer': '', 'expire': ''}
-    if scheme != 'https':
-        return {'verdict': 'no-tls', 'days': None, 'issuer': '', 'expire': '',
-                'note': '明文 http 传输'}
+def tls_probe(host, timeout=10):
+    """只做一件事：连 443、握手、读证书。不关心源地址写的是 http 还是 https。"""
     ctx = ssl.create_default_context()
     try:
         with socket.create_connection((host, 443), timeout=timeout) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as ss:
                 cert = ss.getpeercert() or {}
         days = days_left(cert.get('notAfter', ''))
-        return {'verdict': 'ok' if (days is None or days > 15) else 'expire_soon',
-                'days': days, 'issuer': cert_name(cert), 'expire': cert.get('notAfter', ''), 'note': ''}
+        return ('ok' if (days is None or days > 15) else 'expire_soon',
+                days, cert_name(cert), cert.get('notAfter', ''), '')
     except ssl.SSLCertVerificationError:
         # 验证失败：再不校验地握一次手，取证书判断是过期还是域名/链的问题
         try:
@@ -244,14 +239,26 @@ def probe_ssl(host, scheme, timeout=10):
                     cert = ss.getpeercert() or {}
             days = days_left(cert.get('notAfter', ''))
             v = 'expired' if (days is not None and days <= 0) else 'invalid'
-            return {'verdict': v, 'days': days, 'issuer': cert_name(cert),
-                    'expire': cert.get('notAfter', ''), 'note': '证书校验未通过'}
+            return (v, days, cert_name(cert), cert.get('notAfter', ''), '证书校验未通过')
         except Exception:
-            return {'verdict': 'invalid', 'days': None, 'issuer': '', 'expire': '',
-                    'note': '证书校验未通过'}
+            return ('invalid', None, '', '', '证书校验未通过')
     except Exception as e:
-        return {'verdict': 'unreachable', 'days': None, 'issuer': '', 'expire': '',
-                'note': classify(e)}
+        return ('unreachable', None, '', '', classify(e))
+
+
+def probe_ssl(host, scheme, timeout=10):
+    """无论源地址写的是 http 还是 https，都实测 443 现在有没有可用证书。
+    只有「确实拿不到可用证书」才判 no-tls（明文），不按 scheme 硬编码。"""
+    if not host:
+        return {'verdict': 'unreachable', 'days': None, 'issuer': '', 'expire': '', 'note': ''}
+    v, days, issuer, expire, note = tls_probe(host, timeout)
+    if scheme != 'https':
+        if v in ('ok', 'expire_soon'):
+            return {'verdict': v, 'days': days, 'issuer': issuer, 'expire': expire,
+                    'note': '该站已支持 HTTPS（源地址仍写 http）'}
+        return {'verdict': 'no-tls', 'days': None, 'issuer': '', 'expire': '',
+                'note': '实测 443 无可用证书，只能明文传输'}
+    return {'verdict': v, 'days': days, 'issuer': issuer, 'expire': expire, 'note': note}
 
 
 def check(src, kw, timeout=TIMEOUT):
@@ -391,8 +398,9 @@ def main():
         r = dns[h]
         print('  %-10s %-28s 国内=%s 境外=%s %s' % (r['verdict'], h, ','.join(r['cn']) or '-',
               ','.join(r['intl']) or '-', r.get('err') or ''))
-    risk = [h for h, r in ssl_res.items() if r.get('verdict') in ('expired', 'invalid', 'unreachable')]
-    warn = [h for h, r in ssl_res.items() if r.get('verdict') in ('expire_soon', 'no-tls')]
+    risk = [h for h, r in ssl_res.items()
+            if r.get('verdict') in ('expired', 'invalid', 'unreachable', 'no-tls')]
+    warn = [h for h, r in ssl_res.items() if r.get('verdict') == 'expire_soon']
     print('SSL：%d 个域名，高危 %d、提示 %d' % (len(ssl_res), len(risk), len(warn)))
     for h in risk + warn:
         r = ssl_res[h]

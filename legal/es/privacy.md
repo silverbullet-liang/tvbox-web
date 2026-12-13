@@ -1,4 +1,4 @@
-<!-- v:2026-12-13 -->
+<!-- v:2026-12-13b -->
 
 # Política de privacidad
 
@@ -46,6 +46,8 @@ Son la base de la reproducción agregada y la inferencia local, y no pueden comp
 | Avisos de riesgo | Este sitio (GitHub Pages) | Solicitud de JSON estático | Su IP, identificador del navegador |
 
 Las comprobaciones de disponibilidad, DNS y certificados de la página de estado se ejecutan de forma programada en los runners de GitHub Actions, no en su navegador, por lo que nunca exponen su IP a esos resolutores ni a las fuentes. El reproductor solo solicita archivos estáticos de este sitio para leer los resultados.
+
+Las fuentes cuyo certificado ha caducado o no es válido, que no permiten establecer HTTPS o que no admiten HTTPS se marcan como de alto riesgo y se desactivan de forma predeterminada. La razón es sencilla: las solicitudes a esas fuentes viajan en texto plano o sin verificación de identidad, por lo que las redes Wi-Fi públicas, los enlaces del operador y los puntos de acceso maliciosos pueden leer o incluso alterar sus términos de búsqueda y solicitudes. Es también una medida concreta de privacidad: mientras una fuente es de alto riesgo, no se contacta con ella en su nombre. Cuando los resultados vuelvan a la normalidad se reactivará automáticamente; aún puede activarla manualmente en Ajustes, bajo su criterio.
 
 El ID de sala de Ver juntos está en el enlace compartido; cualquiera con el enlace puede entrar y los mensajes son técnicamente visibles para el operador del broker. No comparta el enlace públicamente si no quiere que desconocidos lean.
 

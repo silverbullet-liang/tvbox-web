@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-13T02:20:29Z",
- "updated_bj": "2026-12-13 10:20:29",
+ "updated": "2026-12-13T02:31:37Z",
+ "updated_bj": "2026-12-13 10:31:37",
  "keyword": "庆余年",
- "elapsed": 20.8,
- "runner": "GitHub Actions 1000000700",
- "run_id": "49055779048",
+ "elapsed": 44.4,
+ "runner": "local",
+ "run_id": "",
  "repo": "silverbullet-liang/tvbox-web",
  "summary": {
   "total": 21,
@@ -23,32 +23,28 @@
   },
   "360zy.com": {
    "domain": "360zy.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
-    "66.11.117.122",
-    "66.212.59.204"
+    "66.212.59.203",
+    "66.212.59.206"
    ],
-   "intl": [
-    "66.11.117.122"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "360zyzz.com": {
    "domain": "360zyzz.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "38.145.220.28"
    ],
-   "intl": [
-    "38.145.220.28"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "api.dyttcj.com": {
    "domain": "api.dyttcj.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "23.225.145.237",
     "23.225.145.238",
@@ -57,113 +53,86 @@
     "23.225.148.117",
     "23.225.148.118"
    ],
-   "intl": [
-    "23.225.145.237",
-    "23.225.145.238",
-    "23.225.147.245",
-    "23.225.147.246",
-    "23.225.148.117",
-    "23.225.148.118"
-   ],
+   "intl": [],
    "err": {
-    "腾讯 DoH": "timeout"
+    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
    },
    "note": ""
   },
   "api.ffzyapi.com": {
    "domain": "api.ffzyapi.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "23.225.145.237",
     "23.225.145.238",
     "23.225.147.245",
     "23.225.147.246",
-    "23.225.148.117",
     "23.225.148.118"
    ],
-   "intl": [
-    "23.225.145.237",
-    "23.225.145.238",
-    "23.225.147.245",
-    "23.225.148.117",
-    "23.225.148.118"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "api.guangsuapi.com": {
    "domain": "api.guangsuapi.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.41.102",
     "172.67.164.47"
    ],
-   "intl": [
-    "104.21.41.102",
-    "172.67.164.47"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "api.ukuapi88.com": {
    "domain": "api.ukuapi88.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.61.254",
     "172.67.217.119"
    ],
-   "intl": [
-    "104.21.61.254",
-    "172.67.217.119"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "api.wujinapi.com": {
    "domain": "api.wujinapi.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.40.208",
     "172.67.157.10"
    ],
-   "intl": [
-    "104.21.40.208",
-    "172.67.157.10"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "bfzy2.tv": {
    "domain": "bfzy2.tv",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.90.59",
     "172.67.153.138"
    ],
-   "intl": [
-    "104.21.90.59",
-    "172.67.153.138"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "caiji.moduapi.cc": {
    "domain": "caiji.moduapi.cc",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.26.50",
     "172.67.135.101"
    ],
-   "intl": [
-    "104.21.26.50",
-    "172.67.135.101"
-   ],
-   "err": {},
+   "intl": [],
+   "err": {
+    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
+   },
    "note": ""
   },
   "ffzy.tv": {
    "domain": "ffzy.tv",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "172.247.13.250",
     "172.247.13.251",
@@ -172,159 +141,119 @@
     "91.110.207.5",
     "91.110.207.6"
    ],
-   "intl": [
-    "172.247.13.250",
-    "172.247.13.251",
-    "172.247.73.242",
-    "172.247.73.243",
-    "91.110.207.5",
-    "91.110.207.6"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "hhzyapi.com": {
    "domain": "hhzyapi.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.94.214",
     "172.67.140.83"
    ],
-   "intl": [
-    "104.21.94.214",
-    "172.67.140.83"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "jyzyapi.com": {
    "domain": "jyzyapi.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.91.211",
     "172.67.180.116"
    ],
-   "intl": [
-    "104.21.91.211",
-    "172.67.180.116"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "m.douban.com": {
    "domain": "m.douban.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "120.53.130.158",
     "140.143.177.206",
     "81.70.124.99"
    ],
-   "intl": [
-    "120.53.130.158",
-    "140.143.177.206",
-    "81.70.124.99"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "maoyanzy.com": {
    "domain": "maoyanzy.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.4.157",
     "172.67.132.59"
    ],
-   "intl": [
-    "104.21.4.157",
-    "172.67.132.59"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "mujiziyuan00.com": {
    "domain": "mujiziyuan00.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "85.149.128.131",
     "85.149.129.131"
    ],
-   "intl": [
-    "85.149.128.131",
-    "85.149.129.131"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "subocj.com": {
    "domain": "subocj.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.54.58",
     "172.67.168.25"
    ],
-   "intl": [
-    "104.21.54.58",
-    "172.67.168.25"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "www.hongniuzy2.com": {
    "domain": "www.hongniuzy2.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.60.130",
     "172.67.196.215"
    ],
-   "intl": [
-    "104.21.60.130",
-    "172.67.196.215"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "www.huyaapi.com": {
    "domain": "www.huyaapi.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.69.25",
     "172.67.203.45"
    ],
-   "intl": [
-    "104.21.69.25",
-    "172.67.203.45"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "www.lovedan.net": {
    "domain": "www.lovedan.net",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.37.97",
     "172.67.206.221"
    ],
-   "intl": [
-    "104.21.37.97",
-    "172.67.206.221"
-   ],
+   "intl": [],
    "err": {},
    "note": ""
   },
   "www.mdzyapi.com": {
    "domain": "www.mdzyapi.com",
-   "verdict": "ok",
+   "verdict": "intl_fail",
    "cn": [
     "104.21.61.161",
     "172.67.212.38"
    ],
-   "intl": [
-    "104.21.61.161",
-    "172.67.212.38"
-   ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "intl": [],
+   "err": {},
    "note": ""
   }
  },
@@ -449,11 +378,11 @@
    "note": ""
   },
   "ffzy.tv": {
-   "verdict": "no-tls",
-   "days": null,
-   "issuer": "",
-   "expire": "",
-   "note": "明文 http 传输"
+   "verdict": "ok",
+   "days": 23,
+   "issuer": "YR2",
+   "expire": "Jan  5 15:45:04 2027 GMT",
+   "note": "该站已支持 HTTPS（源地址仍写 http）"
   },
   "bfzy2.tv": {
    "verdict": "ok",
@@ -467,7 +396,7 @@
    "days": null,
    "issuer": "",
    "expire": "",
-   "note": "明文 http 传输"
+   "note": "实测 443 无可用证书，只能明文传输"
   },
   "m.douban.com": {
    "verdict": "ok",
@@ -488,11 +417,11 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 686,
+   "ms": 1643,
    "err": "",
    "ssl_warn": false,
    "host": "bfzy2.tv",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -505,11 +434,11 @@
    "state": "ok",
    "ok": true,
    "count": 5,
-   "ms": 1016,
+   "ms": 198,
    "err": "",
    "ssl_warn": false,
    "host": "m.douban.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -522,11 +451,11 @@
    "state": "ok",
    "ok": true,
    "count": 7,
-   "ms": 444,
+   "ms": 1652,
    "err": "",
    "ssl_warn": false,
    "host": "api.dyttcj.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -539,11 +468,11 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 1243,
+   "ms": 1132,
    "err": "",
    "ssl_warn": false,
    "host": "api.ffzyapi.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -556,12 +485,12 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 343,
+   "ms": 1994,
    "err": "",
    "ssl_warn": false,
    "host": "ffzy.tv",
-   "dns": "ok",
-   "ssl": "no-tls"
+   "dns": "intl_fail",
+   "ssl": "ok"
   },
   {
    "key": "hnzy",
@@ -573,11 +502,11 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 270,
+   "ms": 1260,
    "err": "",
    "ssl_warn": false,
    "host": "www.hongniuzy2.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -590,11 +519,11 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 213,
+   "ms": 955,
    "err": "",
    "ssl_warn": false,
    "host": "www.huyaapi.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -607,7 +536,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 3309,
+   "ms": 12368,
    "err": "",
    "ssl_warn": false,
    "host": "154.219.117.232",
@@ -624,11 +553,11 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 102,
+   "ms": 3920,
    "err": "",
    "ssl_warn": false,
    "host": "jyzyapi.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -641,11 +570,11 @@
    "state": "ok",
    "ok": true,
    "count": 12,
-   "ms": 9396,
+   "ms": 7207,
    "err": "",
    "ssl_warn": false,
    "host": "www.lovedan.net",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -658,11 +587,11 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 282,
+   "ms": 1374,
    "err": "",
    "ssl_warn": false,
    "host": "www.mdzyapi.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -675,11 +604,11 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 1179,
+   "ms": 3756,
    "err": "",
    "ssl_warn": false,
    "host": "mujiziyuan00.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -692,11 +621,11 @@
    "state": "ok",
    "ok": true,
    "count": 1,
-   "ms": 1113,
+   "ms": 2604,
    "err": "",
    "ssl_warn": false,
    "host": "maoyanzy.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -709,11 +638,11 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 830,
+   "ms": 1878,
    "err": "",
    "ssl_warn": false,
    "host": "subocj.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -726,11 +655,11 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 323,
+   "ms": 4255,
    "err": "",
    "ssl_warn": false,
    "host": "api.ukuapi88.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -743,11 +672,11 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 380,
+   "ms": 4998,
    "err": "",
    "ssl_warn": false,
    "host": "api.wujinapi.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -760,11 +689,11 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 844,
+   "ms": 3541,
    "err": "",
    "ssl_warn": false,
    "host": "360zyzz.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -777,11 +706,11 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 810,
+   "ms": 7491,
    "err": "",
    "ssl_warn": false,
    "host": "360zy.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -794,11 +723,11 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 231,
+   "ms": 1090,
    "err": "",
    "ssl_warn": false,
    "host": "api.guangsuapi.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -811,11 +740,11 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 344,
+   "ms": 2344,
    "err": "",
    "ssl_warn": false,
    "host": "hhzyapi.com",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   },
   {
@@ -828,11 +757,11 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 343,
+   "ms": 3860,
    "err": "",
    "ssl_warn": false,
    "host": "caiji.moduapi.cc",
-   "dns": "ok",
+   "dns": "intl_fail",
    "ssl": "ok"
   }
  ]
