@@ -45,6 +45,7 @@ Son la base de la reproducción agregada y la inferencia local, y no pueden comp
 | Estado de las fuentes, DNS y certificados | Las ejecuciones de GitHub Actions de este repositorio, Tencent DoH (doh.pub), Alibaba DoH (dns.alidns.com), Cloudflare DoH, Google DoH, las propias fuentes | Nombres de dominio, consultas de registros A, handshakes TLS | Los dominios consultados y la IP del runner de GitHub, no la suya |
 | Avisos de riesgo | Este sitio (GitHub Pages) | Solicitud de JSON estático | Su IP, identificador del navegador |
 | Búsqueda de subtítulos en línea | OpenSubtitles (rest.opensubtitles.org, dl.opensubtitles.org) | Palabras clave del título, solicitudes de descarga de subtítulos | Su IP, identificador del navegador, el título consultado |
+| Búsqueda de subtítulos en línea (Zimuku) | Zimuku (zimuku.org), proxy CORS de Doubao, OCR.Space (API anónima) | Palabras clave del título, solicitudes de descarga de subtítulos; la imagen del CAPTCHA se envía a OCR.Space para reconocerla (si falla, se procesa localmente en el dispositivo, sin subir nada) | Su IP, identificador del navegador, el título consultado; Zimuku y el proxy ven la dirección de la solicitud, OCR.Space ve la imagen del CAPTCHA |
 
 Las comprobaciones de disponibilidad, DNS y certificados de la página de estado se ejecutan de forma programada en los runners de GitHub Actions, no en su navegador, por lo que nunca exponen su IP a esos resolutores ni a las fuentes. El reproductor solo solicita archivos estáticos de este sitio para leer los resultados.
 

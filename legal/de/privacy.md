@@ -45,6 +45,7 @@ Diese Anfragen sind die Grundlage der aggregierten Wiedergabe und der lokalen In
 | Quellenstatus, DNS- und Zertifikatsprüfung | GitHub-Actions-Läufe dieses Repos, Tencent DoH (doh.pub), Alibaba DoH (dns.alidns.com), Cloudflare DoH, Google DoH, die Quellen selbst | Domainnamen, A-Record-Abfragen, TLS-Handshakes | Die abgefragten Domains und die IP des GitHub-Runners – nicht Ihre |
 | Risiko-Kennzeichnung | Diese Seite (GitHub Pages) | Statische JSON-Anfrage | Ihre IP, Browserkennung |
 | Online-Untertitelsuche | OpenSubtitles (rest.opensubtitles.org, dl.opensubtitles.org) | Titelsuchbegriffe, Anfragen zum Herunterladen von Untertiteln | Ihre IP, Browserkennung, der gesuchte Titel |
+| Online-Untertitelsuche (Zimuku) | Zimuku (zimuku.org), Doubao-CORS-Proxy, OCR.Space (anonyme API) | Titelsuchbegriffe, Anfragen zum Herunterladen von Untertiteln; das CAPTCHA-Bild wird zur Erkennung an OCR.Space gesendet (bei Fehlschlag lokal auf dem Gerät, nichts wird hochgeladen) | Ihre IP, Browserkennung, der gesuchte Titel; Zimuku und der Proxy sehen die Anfrageadresse, OCR.Space sieht das CAPTCHA-Bild |
 
 Verfügbarkeits-, DNS- und Zertifikatsprüfungen auf der Statusseite laufen planmäßig auf GitHub-Actions-Runnern und nicht in Ihrem Browser; Ihre IP wird daher nie an diese Resolver oder an die Quellen weitergegeben. Der Player ruft zum Lesen der Ergebnisse nur statische Dateien dieser Seite ab.
 

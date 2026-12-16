@@ -80,4 +80,4 @@ Preguntas, sugerencias y avisos de derechos por canales personales. No publique 
 
 ## Subtítulos en línea
 
-Los subtítulos en línea se localizan mediante una interfaz pública de terceros (OpenSubtitles). Los derechos de autor de cada subtítulo pertenecen a su autor o grupo de subtitulado. Esta herramienta solo envía solicitudes de búsqueda y descarga cuando tú lo indicas; no almacena, aloja ni modifica ningún archivo de subtítulos. Los subtítulos descargados se guardan solo en tu dispositivo y puedes borrarlos en cualquier momento desde el reproductor. No uses los subtítulos con fines comerciales y apoya las versiones legales.
+Los subtítulos en línea se localizan mediante interfaces públicas de terceros (OpenSubtitles, Zimuku). Los derechos de autor de cada subtítulo pertenecen a su autor o grupo de subtitulado. Esta herramienta solo envía solicitudes de búsqueda y descarga cuando tú lo indicas; no almacena, aloja ni modifica ningún archivo de subtítulos. Los subtítulos descargados se guardan solo en tu dispositivo y puedes borrarlos en cualquier momento desde el reproductor. No uses los subtítulos con fines comerciales y apoya las versiones legales.

@@ -288,6 +288,7 @@ body.player-open mdui-navigation-bar,body.player-open .bottom-nav{display:none !
 .sub-chip{padding:5px 11px;border-radius:999px;border:1px solid var(--ol,#ddd);font-size:12px;
   cursor:pointer;color:var(--on-sf-v,#666);background:none;user-select:none}
 .sub-chip.on{border-color:var(--p,#6750A4);color:var(--p,#6750A4);font-weight:600}
+.sub-chip-src{border-style:dashed}
 .sub-results{max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;
   overscroll-behavior:contain}
 .sub-res{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;
@@ -3343,9 +3344,248 @@ function subClear(){
   subCues=[];subMeta=null;subLiveCues=[];subRender(true);subPaintPanel();
   toast("已移除字幕");
 }
+/* ===== 在线字幕：字幕库 zimuku（中文源） =====
+   流程：过云锁验证页（BMP 验证码 → OCR.Space 首选 / 本地 ONNX 回退）→ 搜索 → 详情 → dld → download → ZIP 内字幕。
+   全部经豆包 CORS 代理；会话靠代理 Cookie Jar 记忆，失败重试。 */
+const ZM_PROXY="https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/";
+const ZM_HOST="https://zimuku.org";
+const ZM_MODEL_URL="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@main/models/digits.onnx";
+const ZM_ORT_URL="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.all.min.js";
+let zmSession=null,zmOrtLoading=null;
+function zmHex(s){let v="";for(let i=0;i<s.length;i++)v+=s.charCodeAt(i).toString(16);return v;}
+function zmUrl(path,extra){
+  let u=ZM_PROXY+ZM_HOST+path,qs=[];
+  if(extra)qs.push(extra);
+  return qs.length?u+(path.indexOf("?")>=0?"&":"?")+qs.join("&"):u;
+}
+async function zmGet(path,timeout){
+  const ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},timeout||25000);
+  try{const r=await fetch(zmUrl(path),{signal:ctl.signal,headers:{Accept:"text/html,*/*"}});
+    return {ok:r.ok,status:r.status,text:await r.text()};
+  }catch(e){return {ok:false,err:e&&e.message};}finally{clearTimeout(t);}
+}
+function zmIsWall(html){return /security_verify_img|verifyimg/.test(html||"");}
+function zmLoadScript(src){
+  return new Promise(function(res,rej){
+    if(window.ort){res(window.ort);return;}
+    const s=document.createElement("script");s.src=src;
+    s.onload=function(){res(window.ort);};s.onerror=function(){rej(new Error("onnxruntime-web 加载失败"));}
+    document.head.appendChild(s);
+  });
+}
+async function zmOrt(){
+  if(zmSession)return zmSession;
+  if(zmOrtLoading)return zmOrtLoading;
+  zmOrtLoading=(async function(){
+    const ort=await zmLoadScript(ZM_ORT_URL);
+    if(ort&&ort.env&&ort.env.wasm){
+      ort.env.wasm.numThreads=1;
+      ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/";
+    }
+    const sess=await Promise.race([
+      ort.InferenceSession.create(ZM_MODEL_URL,{executionProviders:["wasm"]}),
+      new Promise(function(_,rej){setTimeout(function(){rej(new Error("本地模型加载超时"));},15000);})
+    ]);
+    zmSession=sess;return sess;
+  })();
+  try{return await zmOrtLoading;}catch(e){zmOrtLoading=null;throw e;}
+}
+/* BMP(data:image/bmp;base64) → 本地 ONNX 识别 5 位数字（与训练预处理一致） */
+async function zmOcrLocal(b64){
+  const blob=await(await fetch("data:image/bmp;base64,"+b64)).blob();
+  const bmp=await createImageBitmap(blob);
+  const c=document.createElement("canvas");c.width=bmp.width*4;c.height=bmp.height*4;
+  const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(bmp,0,0,c.width,c.height);
+  const W=c.width,H=c.height,img=g.getImageData(0,0,W,H).data;
+  const gray=function(x,y){const i=(y*W+x)*4;return img[i]*0.299+img[i+1]*0.587+img[i+2]*0.114;};
+  const cols=[];for(let x=0;x<W;x++){let n=0;for(let y=0;y<H;y++)if(gray(x,y)<140)n++;cols.push(n);}
+  const segs=[];let st=-1;
+  for(let x=0;x<W;x++){if(cols[x]>0&&st<0)st=x;if(cols[x]===0&&st>=0){segs.push([st,x-1]);st=-1;}}
+  if(st>=0)segs.push([st,W-1]);
+  if(segs.length!==5)return "";
+  const sess=await zmOrt(),ort=window.ort,out="";
+  const data=new Float32Array(784);
+  for(let si=0;si<5;si++){
+    const a=segs[si][0],b=segs[si][1];data.fill(0);
+    let xs=[],ys=[];
+    for(let x=a;x<=b;x++)for(let y=0;y<H;y++)if(gray(x,y)<140){xs.push(x);ys.push(y);}
+    if(!xs.length)return "";
+    const x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+    const cw=x1-x0+1,ch=y1-y0+1,scale=20/Math.max(ch,cw);
+    const nw=Math.max(1,Math.round(cw*scale)),nh=Math.max(1,Math.round(ch*scale));
+    const tmp=document.createElement("canvas");tmp.width=nw;tmp.height=nh;
+    const tg=tmp.getContext("2d",{willReadFrequently:true});
+    tg.fillStyle="#fff";tg.fillRect(0,0,nw,nh);
+    const s=document.createElement("canvas");s.width=cw;s.height=ch;
+    const sg=s.getContext("2d",{willReadFrequently:true}),sd=sg.createImageData(cw,ch);
+    for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){
+      const v=gray(x0+x,y0+y)<140?0:255,k=(y*cw+x)*4;
+      sd.data[k]=sd.data[k+1]=sd.data[k+2]=v;sd.data[k+3]=255;
+    }
+    sg.putImageData(sd,0,0);
+    tg.imageSmoothingEnabled=true;tg.drawImage(s,0,0,nw,nh);
+    const nd=tg.getImageData(0,0,nw,nh).data;
+    const ox=Math.floor((28-nw)/2),oy=Math.floor((28-nh)/2);
+    for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){
+      const v=(nd[(y*nw+x)*4])/255;data[(oy+y)*28+ox+x]=v;
+    }
+    const tensor=new ort.Tensor("float32",data,[1,784]);
+    const res=await sess.run({X:tensor});
+    const pr=res.out&&res.out.data;if(!pr)return "";
+    let bi=0;for(let i=1;i<10;i++)if(pr[i]>pr[bi])bi=i;
+    out+=String(bi);
+  }
+  return out;
+}
+/* OCR.Space 首选（匿名 key）；失败/限流回退本地 ONNX */
+const ZM_OCR_ANON_KEY="helloworld";
+async function zmOcr(b64){
+  try{
+    const blob=await(await fetch("data:image/bmp;base64,"+b64)).blob();
+    const bb=await blob.arrayBuffer();let bin="";const u8=new Uint8Array(bb);
+    for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+    const fd=new FormData();
+    fd.append("base64Image","data:image/bmp;base64,"+btoa(bin));
+    fd.append("language","eng");fd.append("OCREngine","2");fd.append("scale","true");
+    const r=await fetch("https://api.ocr.space/parse/image",{method:"POST",headers:{apikey:ZM_OCR_ANON_KEY},body:fd});
+    const d=await r.json();
+    const t=((d.ParsedResults||[])[0]||{}).ParsedText||"";
+    const digits=t.replace(/\D/g,"");
+    if(digits.length===5)return digits;
+  }catch(e){}
+  return zmOcrLocal(b64);
+}
+/* 过云锁验证墙：重试若干次（Cookie Jar 多实例不稳定） */
+async function zmPassWall(rounds){
+  for(let i=0;i<(rounds||6);i++){
+    let r=await zmGet("/",30000);
+    if(!r.ok||!zmIsWall(r.text)){
+      if(r.text&&/字幕库/.test(r.text))return true;
+      continue;
+    }
+    const m=/src="data:image\/bmp;base64,([^"]+)"/.exec(r.text);
+    if(!m)continue;
+    let code="";
+    try{code=await zmOcr(m[1]);}catch(e){}
+    /* 自动识别连续失败 3 次 → 人工输入兜底（把验证码转成 PNG 弹窗展示） */
+    if(!/^\d{5}$/.test(code)&&i>=2){
+      try{
+        const dataUrl="data:image/bmp;base64,"+m[1];
+        const w=window.open(dataUrl,"_blank","width=420,height=160");
+        if(!w)toast("请允许弹窗查看验证码");
+        const inCode=prompt("字幕库验证码（5 位数字，见弹窗图片）：","");
+        if(/^\d{5}$/.test(inCode||""))code=inCode;
+      }catch(e){}
+    }
+    if(!/^\d{5}$/.test(code))continue;
+    await zmGet("/?security_verify_img="+zmHex(code),30000);
+    r=await zmGet("/",30000);
+    if(r.ok&&/字幕库/.test(r.text)&&!zmIsWall(r.text))return true;
+  }
+  return false;
+}
+function zmParseSearch(html){
+  const out=[],blocks=html.split(/<div class="item prel clearfix">/).slice(1);
+  blocks.forEach(function(b){
+    const work=(/<b>([\s\S]*?)<\/b>/.exec(b)||[])[1];
+    const workName=work?work.replace(/<[^>]+>/g,"").trim():"";
+    const subs=/href="([^"]*\/detail\/\d+\.html)"/g;let m,seen={};
+    while((m=subs.exec(b))){
+      const href=m[1];if(seen[href])continue;seen[href]=1;
+      const title=(/title="([^"]*)"/.exec(b.slice(m.index,m.index+400))||[])[1]||"";
+      const row=b.slice(m.index,b.indexOf("</a>",m.index)+4);
+      const nm=(/<b>([\s\S]*?)<\/b>/.exec(row)||[])[1]||title;
+      out.push({_src:"zimuku",href:href,name:(nm||workName||"字幕").replace(/<[^>]+>/g,"").trim(),work:workName});
+    }
+  });
+  return out;
+}
+async function zmSearch(kw){
+  let r=await zmGet("/search?q="+encodeURIComponent(kw)+"&chost=zimuku.org",35000);
+  if(r.ok&&zmIsWall(r.text)){
+    if(!await zmPassWall())throw new Error("验证未通过，请重试");
+    r=await zmGet("/search?q="+encodeURIComponent(kw)+"&chost=zimuku.org",35000);
+  }
+  if(!r.ok)throw new Error("HTTP "+(r.status||"?"));
+  if(zmIsWall(r.text))throw new Error("验证未通过，请重试");
+  const list=zmParseSearch(r.text);
+  const kws=String(kw).toLowerCase().split(/[\s·:：,，\-_./]+/).filter(function(w){return w.length>=2;});
+  const score=function(x){const n=(x.name+" "+x.work).toLowerCase();let c=0;kws.forEach(function(k){if(n.indexOf(k)>=0)c++;});return c;};
+  const rel=kws.length?list.filter(function(x){return score(x)>0;}):list;
+  rel.sort(function(a,b){return score(b)-score(a);});
+  return rel.slice(0,60);
+}
+async function zmDld(href){
+  let path=String(href||"");
+  if(path.indexOf("//")===0)path=path.replace(/^\/\/[^/]+/,"");      // //zimuku.org/detail/x → /detail/x
+  else if(path.indexOf("http")===0){try{path=new URL(path).pathname;}catch(e){}}
+  const d=await zmGet(path,30000);
+  if(!d.ok)throw new Error("详情 HTTP "+d.status);
+  const m=/href="([^"]*\/dld\/\d+\.html)"/.exec(d.text);
+  if(!m)throw new Error("没有下载地址");
+  let u=m[1];if(u.indexOf("//")===0)u="https:"+u;else if(u.charAt(0)==="/")u=ZM_HOST+u;
+  const p=await zmGet(u.replace(ZM_HOST,""),30000);
+  if(!p.ok)throw new Error("下载页 HTTP "+p.status);
+  const links=[],re=/href="(\/download\/[^"]+)"/g;let mm;
+  while((mm=re.exec(p.text)))links.push(mm[1].replace(/&amp;/g,"&"));
+  if(!links.length)throw new Error("没有下载链接");
+  return links[0];
+}
+/* 轻量 ZIP：从 local header 找 srt/ass/ssa，支持 stored(0)/deflate(8) */
+async function zmUnzip(buf){
+  const v=new DataView(buf),u8=new Uint8Array(buf);
+  if(u8[0]!==0x50||u8[1]!==0x4b)throw new Error("不是 zip 文件");
+  let off=0;
+  for(let guard=0;guard<500&&off+30<=buf.byteLength;guard++){
+    if(v.getUint32(off,true)!==0x04034b50)break;
+    const method=v.getUint16(off+8,true),csize=v.getUint32(off+18,true);
+    const nlen=v.getUint16(off+26,true),elen=v.getUint16(off+28,true);
+    const name=new TextDecoder("utf-8").decode(u8.subarray(off+30,off+30+nlen));
+    const dataOff=off+30+nlen+elen;
+    if(/\.(srt|ass|ssa|vtt)$/i.test(name)){
+      let raw=u8.subarray(dataOff,dataOff+csize);
+      if(method===8){
+        if(typeof DecompressionStream==="undefined")throw new Error("浏览器不支持 deflate-raw 解压");
+        const ds=new DecompressionStream("deflate-raw");
+        raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer());
+      }
+      return {name:name,data:raw};
+    }
+    off=dataOff+csize;
+  }
+  throw new Error("zip 里没有字幕文件");
+}
+async function zmFetchFile(path){
+  const r=await fetch(zmUrl(path),{redirect:"follow"});
+  if(!r.ok)throw new Error("下载 HTTP "+r.status);
+  return new Uint8Array(await r.arrayBuffer());
+}
+async function zmApply(x,el){
+  if(el)el.style.opacity=".5";
+  try{
+    const key="zm:"+(x.href||x.name);
+    if(subRestore(key)){subRender(true);subPaintPanel();toast("已应用缓存的字幕");return;}
+    const dlPath=await zmDld(x.href);
+    const bytes=await zmFetchFile(dlPath);
+    const file=await zmUnzip(bytes.buffer);
+    const ext=/\.ass$|\.ssa$/i.test(file.name)?"ass":"srt";
+    const text=subDecode(file.data.buffer);
+    const cues=subParseAuto(ext,text);
+    if(!cues.length)throw new Error("解析不出字幕条目");
+    subCues=cues.sort(function(a,b){return a.s-b.s;});
+    subMeta={name:file.name,count:cues.length};
+    subStore(key,subMeta.name,subCues);
+    subRender(true);subPaintPanel();
+    toast("已应用字幕 "+cues.length+" 条（"+file.name+"）");
+  }catch(e){
+    failToast("字幕","字幕下载/应用失败","详情="+((e&&e.message)||e));
+  }finally{if(el)el.style.opacity="";}
+}
+
 /* ===== 在线字幕：OpenSubtitles 公开检索接口 ===== */
 const OS_API="https://rest.opensubtitles.org/search";
 const SUB_CHANS=[{id:"chi",label:"中文字幕"},{id:"zht",label:"繁体中文字幕"},{id:"eng",label:"英文字幕"}];
+const SUB_SOURCES=[{id:"zimuku",label:"字幕库(中文)"},{id:"os",label:"OpenSubtitles"}];
 try{subOffset=parseFloat(safeGet("tvbox_sub_offset","0"))||0;}catch(e){subOffset=0;}
 function subOffsetText(){return (subOffset>0?"+":"")+subOffset.toFixed(1)+"s";}
 function subSetOffset(v){
@@ -3357,6 +3597,10 @@ function subSetOffset(v){
 function subChansOn(){
   const c=playerSettings.subChannels;
   return (c&&c.length)?c:SUB_CHANS.map(function(x){return x.id;});
+}
+function subSourcesOn(){
+  const c=playerSettings.subSources;
+  return (c&&c.length)?c:SUB_SOURCES.map(function(x){return x.id;});
 }
 function subGuessEp(){
   const nm=(typeof playerEpName!=="undefined"?playerEpName:"")||"";
@@ -3375,10 +3619,16 @@ function subOnlineRender(list){
   box.innerHTML="";
   list.forEach(function(x){
     const d=document.createElement("div");d.className="sub-res";
-    const lg=(x.SubLanguageID||"").toUpperCase();
-    const dl=x.SubDownloadsCnt?("↓"+Number(x.SubDownloadsCnt).toLocaleString()):"";
-    d.innerHTML='<span class="n">'+esc(x.SubFileName||"字幕")+'</span><span class="m">'+lg+(dl?" · "+dl:"")+'</span>';
-    d.addEventListener("click",function(){subOnlineApply(x,d);});
+    if(x._src==="zimuku"){
+      const wm=x.work?('<span class="m">'+esc(x.work)+'</span>'):"";
+      d.innerHTML='<span class="n">'+esc(x.name||"字幕")+'</span>'+wm+'<span class="m">字幕库</span>';
+      d.addEventListener("click",function(){zmApply(x,d);});
+    }else{
+      const lg=(x.SubLanguageID||"").toUpperCase();
+      const dl=x.SubDownloadsCnt?("↓"+Number(x.SubDownloadsCnt).toLocaleString()):"";
+      d.innerHTML='<span class="n">'+esc(x.SubFileName||"字幕")+'</span><span class="m">'+lg+(dl?" · "+dl:"")+'</span>';
+      d.addEventListener("click",function(){subOnlineApply(x,d);});
+    }
     box.appendChild(d);
   });
 }
@@ -3386,6 +3636,17 @@ async function subOnlineFind(kw){
   const box=document.getElementById("subResults");if(!box)return;
   kw=(kw||"").trim();
   if(!kw){toast("先填影视名称");return;}
+  const srcs=subSourcesOn();
+  if(srcs.indexOf("zimuku")>=0){
+    box.innerHTML='<div class="sub-res"><span class="n">字幕库检索中（首次需过验证，稍候）…</span></div>';
+    let zl=[];
+    try{zl=await zmSearch(kw);}catch(e){}
+    if(srcs.indexOf("os")<0){
+      if(!zl.length){box.innerHTML='<div class="sub-res"><span class="n">字幕库没有找到，换个片名或去掉季集再试</span></div>';return;}
+      subOnlineRender(zl);return;
+    }
+    var zmList=zl;
+  }
   const chans=subChansOn(),ge=subGuessEp();
   box.innerHTML='<div class="sub-res"><span class="n">搜索中…</span></div>';
   const base=OS_API+"/query-"+encodeURIComponent(kw).replace(/%20/g,"_")+
@@ -3435,6 +3696,10 @@ async function subOnlineFind(kw){
       '没有找到匹配的字幕，换个片名或去掉季集再试')+'</span></div>';
     return;
   }
+  if(typeof zmList!=="undefined"&&zmList&&zmList.length){
+    const osItems=rel.slice(0,60).map(function(x){x._src="os";return x;});
+    subOnlineRender(zmList.concat(osItems));return;
+  }
   subOnlineRender(rel.slice(0,80));
 }
 async function subOnlineApply(x,el){
@@ -3475,6 +3740,19 @@ function subPaintChans(){
       if(i>=0){if(cur.length<=1){toast("至少保留一个接口");return;}cur.splice(i,1);}
       else cur.push(c.id);
       playerSettings.subChannels=cur;savePlayerSettings();subPaintChans();
+    });
+    box.appendChild(b);
+  });
+  const onS=subSourcesOn();
+  SUB_SOURCES.forEach(function(src){
+    const b=document.createElement("button");
+    b.type="button";b.className="sub-chip sub-chip-src"+(onS.indexOf(src.id)>=0?" on":"");
+    b.textContent=src.label;
+    b.addEventListener("click",function(){
+      const cur=subSourcesOn().slice(),i=cur.indexOf(src.id);
+      if(i>=0){if(cur.length<=1){toast("至少保留一个搜索接口");return;}cur.splice(i,1);}
+      else cur.push(src.id);
+      playerSettings.subSources=cur;savePlayerSettings();subPaintChans();
     });
     box.appendChild(b);
   });

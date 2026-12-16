@@ -80,4 +80,4 @@ For questions, suggestions and copyright notices, contact the author through per
 
 ## Online subtitles
 
-Online subtitles are located through a third-party public interface (OpenSubtitles). Copyright in each subtitle belongs to its author or subtitle group. This tool only sends search and download requests on your action; it does not store, host or modify any subtitle file. Downloaded subtitles are cached only on your device and can be cleared at any time in the player. Do not use subtitles commercially, and please support legitimate releases.
+Online subtitles are located through third-party public interfaces (OpenSubtitles, Zimuku). Copyright in each subtitle belongs to its author or subtitle group. This tool only sends search and download requests on your action; it does not store, host or modify any subtitle file. Downloaded subtitles are cached only on your device and can be cleared at any time in the player. Do not use subtitles commercially, and please support legitimate releases.

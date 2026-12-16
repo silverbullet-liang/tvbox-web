@@ -45,6 +45,7 @@
 | 來源狀態、DNS 與憑證檢測 | 本站 GitHub Actions 任務、騰訊 DoH（doh.pub）、阿里 DoH（dns.alidns.com）、Cloudflare DoH、Google DoH、各來源站 | 網域、A 記錄查詢、TLS 握手 | 被查詢的網域與 GitHub 節點的 IP；不含你的 IP |
 | 高危提示 | 本站（GitHub Pages） | 靜態 JSON 請求 | 你的 IP、瀏覽器識別碼 |
 | 線上字幕檢索 | OpenSubtitles（rest.opensubtitles.org、dl.opensubtitles.org） | 影視名稱關鍵詞、字幕檔案下載請求 | 你的 IP、瀏覽器識別碼、查詢的片名 |
+| 線上字幕檢索（字幕庫） | 字幕庫（zimuku.org）、豆包 CORS 代理、OCR.Space（匿名介面） | 影視名稱關鍵詞、字幕檔案下載請求；驗證碼圖片會傳送給 OCR.Space 辨識（辨識失敗時改在本地模型完成，不上傳） | 你的 IP、瀏覽器識別碼、查詢的片名；字幕庫與代理可見請求位址，OCR.Space 可見驗證碼圖片 |
 
 來源狀態頁上的可用性、DNS 解析與憑證檢測都在 GitHub Actions 的伺服器上定時執行，不在你的瀏覽器裡執行，因此不會向這些解析服務或來源站暴露你的 IP；播放器讀取檢測結果時也只請求本站的靜態檔案。
 

@@ -45,6 +45,7 @@
 | 소스 상태·DNS·인증서 검사 | 이 저장소의 GitHub Actions, Tencent DoH(doh.pub), Alibaba DoH(dns.alidns.com), Cloudflare DoH, Google DoH, 각 소스 | 도메인 이름, A 레코드 조회, TLS 핸드셰이크 | 조회한 도메인 이름과 GitHub 러너의 IP. 사용자의 IP는 포함되지 않습니다 |
 | 위험 표시 | 이 사이트(GitHub Pages) | 정적 JSON 요청 | 사용자의 IP, 브라우저 식별자 |
 | 온라인 자막 검색 | OpenSubtitles(rest.opensubtitles.org, dl.opensubtitles.org) | 작품명 키워드, 자막 파일 다운로드 요청 | 사용자의 IP, 브라우저 식별자, 검색한 작품명 |
+| 온라인 자막 검색 (Zimuku) | Zimuku(zimuku.org), Doubao CORS 프록시, OCR.Space(익명 API) | 작품명 키워드, 자막 파일 다운로드 요청; CAPTCHA 이미지는 인식을 위해 OCR.Space로 전송됩니다(실패 시 기기 내 로컬 모델로 처리하며 업로드하지 않음) | 사용자의 IP, 브라우저 식별자, 검색한 작품명; Zimuku와 프록시는 요청 주소를, OCR.Space는 CAPTCHA 이미지를 볼 수 있습니다 |
 
 상태 페이지의 가용성·DNS·인증서 검사는 GitHub Actions 러너에서 정기적으로 실행되며 사용자의 브라우저에서는 동작하지 않습니다. 따라서 해당 리졸버나 각 소스에 사용자의 IP가 전달되지 않습니다. 플레이어는 결과를 읽기 위해 이 사이트의 정적 파일만 요청합니다.
 
