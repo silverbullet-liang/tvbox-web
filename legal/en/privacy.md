@@ -45,7 +45,7 @@ These requests are the basis of aggregated playback and local inference, and can
 | Source status, DNS and certificate checks | This repo's GitHub Actions runs, Tencent DoH (doh.pub), Alibaba DoH (dns.alidns.com), Cloudflare DoH, Google DoH, the sources themselves | Domain names, A-record queries, TLS handshakes | The queried domains and the GitHub runner's IP — not yours |
 | Risk badges | This site (GitHub Pages) | Static JSON request | Your IP, browser identifier |
 | Online subtitle search | OpenSubtitles (rest.opensubtitles.org, dl.opensubtitles.org) | Title keywords, subtitle file download requests | Your IP, browser identifier, the title you searched |
-| Online subtitle search (Zimuku) | Zimuku (zimuku.org), Doubao CORS proxy, OCR.Space (anonymous API) | Title keywords, subtitle file download requests; the CAPTCHA image is sent to OCR.Space for recognition (on failure the on-device model handles it locally, nothing uploaded) | Your IP, browser identifier, the title you searched; Zimuku and the proxy see the request address, OCR.Space sees the CAPTCHA image |
+| Online subtitle search (Zimuku) | Zimuku (zimuku.org), Doubao CORS proxy | Title keywords, subtitle file download requests | Your IP, browser identifier, the title you searched; Zimuku and the proxy see the request address |
 
 Availability, DNS and certificate checks on the status page run on GitHub Actions runners on a schedule, not in your browser, so they never expose your IP to those resolvers or to the sources. The player only requests static files from this site to read the results.
 

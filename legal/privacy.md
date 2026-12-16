@@ -45,7 +45,7 @@
 | 源状态、DNS 与证书检测 | 本站 GitHub Actions 任务、腾讯 DoH（doh.pub）、阿里 DoH（dns.alidns.com）、Cloudflare DoH、Google DoH、各源站 | 域名、A 记录查询、TLS 握手 | 被查询的域名与 GitHub 节点的 IP；不含你的 IP |
 | 高危提示 | 本站（GitHub Pages） | 静态 JSON 请求 | 你的 IP、浏览器标识 |
 | 在线字幕检索 | OpenSubtitles（rest.opensubtitles.org、dl.opensubtitles.org） | 影视名称关键词、字幕文件下载请求 | 你的 IP、浏览器标识、查询的片名 |
-| 在线字幕检索（字幕库） | 字幕库（zimuku.org）、豆包 CORS 代理、OCR.Space（匿名接口） | 影视名称关键词、字幕文件下载请求；验证码图片会发送给 OCR.Space 识别（识别失败时改在本地模型完成，不上传） | 你的 IP、浏览器标识、查询的片名；字幕库与代理可见请求地址，OCR.Space 可见验证码图片 |
+| 在线字幕检索（字幕库） | 字幕库（zimuku.org）、豆包 CORS 代理 | 影视名称关键词、字幕文件下载请求 | 你的 IP、浏览器标识、查询的片名；字幕库与代理可见请求地址 |
 
 源状态页上的可用性、DNS 解析与证书检测都在 GitHub Actions 的服务器上定时执行，不在你的浏览器里运行，因此不会向这些解析服务或源站暴露你的 IP；播放器读取检测结果时也只请求本站的静态文件。
 
