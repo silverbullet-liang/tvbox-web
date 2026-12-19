@@ -2,6 +2,19 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范。
 
+## [3.4.20] - 2026-12-19
+
+### 新增
+
+- **极简内嵌播放器**：地址加 `embed=1` 即进入内嵌模式，打开自动播放，界面只保留进度条与播放/暂停；支持 `src`（源 key 或采集接口 URL）+ `id`（影视 ID）、`playurl`、`ep`、`playfrom`、`pos`、`speed`、`quality`、`bitrate`、`playmode`、`ratio`、`sub`（字幕链接）、`subapi`（搜索字幕接口）、`subq`（搜索内容）、`subn`（第几个结果）、`substyle`（字幕样式）、`suboffset` 等参数。多字幕文件自动取第一个，不弹选择框。
+- **专属加载动画**：播放缓冲改为「信号锁定」动效（五根音柱错峰生长 + 扫描光带），不再使用旋转加载圈；支持系统减少动态效果设置。
+- **界面状态实时同步到地址栏**：切换首页/搜索/设置/播放器时 `view` 与 `src`、`id`、`ep`、`playfrom` 自动更新，刷新或分享链接可还原当前界面；`api=1` 与 `embed=1` 模式不改写地址。
+- **接口文档更新**：`docs/url-api-and-sources.md` 补全内嵌播放器、全部参数表与状态同步说明。
+
+### 变更
+
+- 字幕库验证码识别模型（int8 量化 MLP，约 69KB）从 `index.html` 内联改为仓库文件 `models/digits.int8.json`，页面启动时异步加载并预热，本地不可用时自动回退仓库 CDN；HTML 体积减少约 67KB。
+
 ## [3.4.19] - 2026-12-18
 
 ### 修复

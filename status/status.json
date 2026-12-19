@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-19T05:17:00Z",
- "updated_bj": "2026-12-19 13:17:00",
+ "updated": "2026-12-18T08:51:16Z",
+ "updated_bj": "2026-12-18 16:51:16",
  "keyword": "庆余年",
- "elapsed": 11.5,
- "runner": "GitHub Actions 1000000917",
- "run_id": "50447927222",
+ "elapsed": 13.1,
+ "runner": "GitHub Actions 1000000877",
+ "run_id": "50260504165",
  "repo": "silverbullet-liang/tvbox-web",
  "summary": {
   "total": 21,
@@ -30,9 +30,7 @@
    "intl": [
     "66.11.117.122"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "360zyzz.com": {
@@ -44,9 +42,7 @@
    "intl": [
     "38.145.220.28"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "api.dyttcj.com": {
@@ -75,7 +71,7 @@
    "domain": "api.ffzyapi.com",
    "verdict": "ok",
    "cn": [
-    "23.225.145.237",
+    "23.225.145.238",
     "23.225.147.245",
     "23.225.147.246",
     "23.225.148.117",
@@ -89,9 +85,7 @@
     "23.225.148.117",
     "23.225.148.118"
    ],
-   "err": {
-    "阿里 DoH": "无 A 记录"
-   },
+   "err": {},
    "note": ""
   },
   "api.guangsuapi.com": {
@@ -105,9 +99,7 @@
     "104.21.41.102",
     "172.67.164.47"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "api.ukuapi88.com": {
@@ -121,9 +113,7 @@
     "104.21.61.254",
     "172.67.217.119"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "api.wujinapi.com": {
@@ -137,9 +127,7 @@
     "104.21.40.208",
     "172.67.157.10"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "bfzy2.tv": {
@@ -167,9 +155,7 @@
     "104.21.26.50",
     "172.67.135.101"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "ffzy.tv": {
@@ -191,9 +177,7 @@
     "91.110.207.5",
     "91.110.207.6"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "hhzyapi.com": {
@@ -237,9 +221,7 @@
     "140.143.177.206",
     "81.70.124.99"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "maoyanzy.com": {
@@ -267,9 +249,7 @@
     "85.149.128.131",
     "85.149.129.131"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "subocj.com": {
@@ -283,9 +263,7 @@
     "104.21.54.58",
     "172.67.168.25"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "www.hongniuzy2.com": {
@@ -355,14 +333,14 @@
   },
   "www.hongniuzy2.com": {
    "verdict": "ok",
-   "days": 43,
+   "days": 44,
    "issuer": "WE1",
    "expire": "Jan 31 23:30:11 2027 GMT",
    "note": ""
   },
   "hhzyapi.com": {
    "verdict": "ok",
-   "days": 61,
+   "days": 62,
    "issuer": "WE1",
    "expire": "Feb 18 13:37:54 2027 GMT",
    "note": ""
@@ -376,21 +354,21 @@
   },
   "www.mdzyapi.com": {
    "verdict": "ok",
-   "days": 31,
+   "days": 32,
    "issuer": "WE1",
    "expire": "Jan 19 14:29:04 2027 GMT",
    "note": ""
   },
   "api.ukuapi88.com": {
    "verdict": "ok",
-   "days": 52,
+   "days": 53,
    "issuer": "WE1",
    "expire": "Feb 10 01:37:24 2027 GMT",
    "note": ""
   },
   "360zyzz.com": {
    "verdict": "ok",
-   "days": 46,
+   "days": 47,
    "issuer": "Certum DV TLS G2 R39 CA",
    "expire": "Feb  3 14:43:45 2027 GMT",
    "note": ""
@@ -404,77 +382,77 @@
   },
   "360zy.com": {
    "verdict": "ok",
-   "days": 48,
+   "days": 49,
    "issuer": "YR1",
    "expire": "Feb  6 00:32:48 2027 GMT",
    "note": ""
   },
   "caiji.moduapi.cc": {
    "verdict": "ok",
-   "days": 32,
+   "days": 33,
    "issuer": "WE1",
    "expire": "Jan 20 18:26:37 2027 GMT",
    "note": ""
   },
   "api.guangsuapi.com": {
    "verdict": "ok",
-   "days": 50,
+   "days": 51,
    "issuer": "WE1",
    "expire": "Feb  7 18:42:08 2027 GMT",
    "note": ""
   },
   "www.lovedan.net": {
    "verdict": "ok",
-   "days": 42,
+   "days": 43,
    "issuer": "WE1",
    "expire": "Jan 30 12:38:46 2027 GMT",
    "note": ""
   },
   "jyzyapi.com": {
    "verdict": "ok",
-   "days": 66,
+   "days": 67,
    "issuer": "WE1",
    "expire": "Feb 23 15:30:12 2027 GMT",
    "note": ""
   },
   "api.dyttcj.com": {
    "verdict": "ok",
-   "days": 59,
+   "days": 60,
    "issuer": "YR2",
    "expire": "Feb 16 14:01:32 2027 GMT",
    "note": ""
   },
   "www.huyaapi.com": {
    "verdict": "ok",
-   "days": 42,
+   "days": 43,
    "issuer": "WE1",
    "expire": "Jan 30 21:07:20 2027 GMT",
    "note": ""
   },
   "subocj.com": {
    "verdict": "ok",
-   "days": 67,
+   "days": 68,
    "issuer": "WE1",
    "expire": "Feb 25 01:16:43 2027 GMT",
    "note": ""
   },
   "mujiziyuan00.com": {
    "verdict": "ok",
-   "days": 46,
+   "days": 47,
    "issuer": "YE2",
    "expire": "Feb  3 18:27:25 2027 GMT",
    "note": ""
   },
   "ffzy.tv": {
    "verdict": "ok",
-   "days": 17,
+   "days": 18,
    "issuer": "YR2",
    "expire": "Jan  5 15:45:04 2027 GMT",
    "note": ""
   },
   "bfzy2.tv": {
    "verdict": "ok",
-   "days": 54,
+   "days": 55,
    "issuer": "WE1",
    "expire": "Feb 11 13:48:16 2027 GMT",
    "note": ""
@@ -488,7 +466,7 @@
   },
   "m.douban.com": {
    "verdict": "ok",
-   "days": 74,
+   "days": 75,
    "issuer": "GeoTrust TLS RSA CA G1",
    "expire": "Mar  3 23:59:59 2027 GMT",
    "note": ""
@@ -505,7 +483,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 750,
+   "ms": 419,
    "err": "",
    "ssl_warn": false,
    "host": "bfzy2.tv",
@@ -522,7 +500,7 @@
    "state": "ok",
    "ok": true,
    "count": 5,
-   "ms": 2059,
+   "ms": 1051,
    "err": "",
    "ssl_warn": false,
    "host": "m.douban.com",
@@ -539,7 +517,7 @@
    "state": "ok",
    "ok": true,
    "count": 7,
-   "ms": 427,
+   "ms": 626,
    "err": "",
    "ssl_warn": false,
    "host": "api.dyttcj.com",
@@ -556,27 +534,10 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 1244,
+   "ms": 1729,
    "err": "",
    "ssl_warn": false,
    "host": "api.ffzyapi.com",
-   "dns": "ok",
-   "ssl": "ok"
-  },
-  {
-   "key": "ffzytv",
-   "name": "非凡影视TV",
-   "cat": "general",
-   "api": "https://ffzy.tv/api.php/provide/vod/",
-   "enabled": true,
-   "search": true,
-   "state": "ok",
-   "ok": true,
-   "count": 8,
-   "ms": 1183,
-   "err": "",
-   "ssl_warn": false,
-   "host": "ffzy.tv",
    "dns": "ok",
    "ssl": "ok"
   },
@@ -590,7 +551,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 273,
+   "ms": 182,
    "err": "",
    "ssl_warn": false,
    "host": "www.hongniuzy2.com",
@@ -607,7 +568,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 248,
+   "ms": 229,
    "err": "",
    "ssl_warn": false,
    "host": "www.huyaapi.com",
@@ -624,7 +585,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 168,
+   "ms": 140,
    "err": "",
    "ssl_warn": false,
    "host": "jyzyapi.com",
@@ -641,7 +602,7 @@
    "state": "ok",
    "ok": true,
    "count": 12,
-   "ms": 3291,
+   "ms": 2491,
    "err": "",
    "ssl_warn": false,
    "host": "www.lovedan.net",
@@ -658,7 +619,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 379,
+   "ms": 480,
    "err": "",
    "ssl_warn": false,
    "host": "www.mdzyapi.com",
@@ -675,10 +636,27 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 1160,
+   "ms": 1251,
    "err": "",
    "ssl_warn": false,
    "host": "mujiziyuan00.com",
+   "dns": "ok",
+   "ssl": "ok"
+  },
+  {
+   "key": "myzy2",
+   "name": "猫眼备用线路",
+   "cat": "anime",
+   "api": "https://maoyanzy.com/api.php/provide/vod/",
+   "enabled": true,
+   "search": true,
+   "state": "ok",
+   "ok": true,
+   "count": 1,
+   "ms": 360,
+   "err": "",
+   "ssl_warn": false,
+   "host": "maoyanzy.com",
    "dns": "ok",
    "ssl": "ok"
   },
@@ -692,7 +670,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 741,
+   "ms": 800,
    "err": "",
    "ssl_warn": false,
    "host": "subocj.com",
@@ -709,7 +687,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 301,
+   "ms": 398,
    "err": "",
    "ssl_warn": false,
    "host": "api.ukuapi88.com",
@@ -726,7 +704,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 325,
+   "ms": 387,
    "err": "",
    "ssl_warn": false,
    "host": "api.wujinapi.com",
@@ -743,7 +721,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 262,
+   "ms": 336,
    "err": "",
    "ssl_warn": false,
    "host": "360zyzz.com",
@@ -760,7 +738,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 832,
+   "ms": 878,
    "err": "",
    "ssl_warn": false,
    "host": "360zy.com",
@@ -777,7 +755,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 251,
+   "ms": 137,
    "err": "",
    "ssl_warn": false,
    "host": "api.guangsuapi.com",
@@ -794,7 +772,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 737,
+   "ms": 372,
    "err": "",
    "ssl_warn": false,
    "host": "hhzyapi.com",
@@ -811,7 +789,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 1542,
+   "ms": 1932,
    "err": "",
    "ssl_warn": false,
    "host": "154.219.117.232",
@@ -828,7 +806,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 309,
+   "ms": 471,
    "err": "",
    "ssl_warn": false,
    "host": "caiji.moduapi.cc",
@@ -836,20 +814,20 @@
    "ssl": "ok"
   },
   {
-   "key": "myzy2",
-   "name": "猫眼备用线路",
-   "cat": "anime",
-   "api": "https://maoyanzy.com/api.php/provide/vod/",
+   "key": "ffzytv",
+   "name": "非凡影视TV",
+   "cat": "general",
+   "api": "https://ffzy.tv/api.php/provide/vod/",
    "enabled": true,
    "search": true,
    "state": "fail",
    "ok": false,
    "count": 0,
    "ms": 0,
-   "err": "HTTP 500",
+   "err": "源站拒绝 403",
    "ssl_warn": false,
    "retried": true,
-   "host": "maoyanzy.com",
+   "host": "ffzy.tv",
    "dns": "ok",
    "ssl": "ok"
   }
