@@ -1,6 +1,6 @@
 # URL 参数、极简内嵌播放器、伪 JSON API 与数据源
 
-适用版本：v3.4.20 及以上（`index.html` 全功能版）。以下能力全部在浏览器本地完成，不需要服务端。
+适用版本：v3.4.21 及以上（`index.html` 全功能版）。以下能力全部在浏览器本地完成，不需要服务端。
 
 ## 一、URL 参数与界面状态同步
 
@@ -17,13 +17,13 @@
 | `playurl` | 直接播放地址，优先级高于 `src`+`id` | `?playurl=https%3A%2F%2F...m3u8` |
 | `ep` | 第几集，从 1 开始 | `?src=ffzy&id=12345&ep=2` |
 | `playfrom` | 指定线路名（播放源分组名） | `&playfrom=线路一` |
-| `pos` | 从指定秒数开始播放 | `&pos=90` |
+| `pos`（同义 `position` / `start`） | 从指定秒数开始播放 | `&pos=90` |
 | `name` | 详情接口无片名时的兜底标题 | `&name=庆余年` |
 | `ratio` | 画面比例：`auto` / `16-9` / `4-3` / `1-1` | `&ratio=16-9` |
 | `speed` | 倍速，0.25–5 | `&speed=1.5` |
 | `quality` | 画质：`auto` / `min` / `max` / 高度数字（如 `720`） | `&quality=720` |
 | `bitrate` | 码率上限（kbps） | `&bitrate=2000` |
-| `playmode`（同义 `mode`） | 播放方式：`loop` / `single` / `sequential` / `shuffle` | `&playmode=single` |
+| `playmode`（同义 `mode`） | 播放方式：`sequence`（顺序）/ `loop`（循环）/ `repeat-one`（单集循环）/ `random`（随机） | `&playmode=random` |
 | `sub` | 直接字幕文件链接（srt / ass / ssa / vtt，需允许跨域） | `&sub=https%3A%2F%2F...srt` |
 | `subapi` | 搜索字幕的接口：`zimuku` / `os` / `both` | `&subapi=zimuku` |
 | `subq` | 搜索字幕用的关键词（默认用片名） | `&subq=庆余年` |
@@ -31,6 +31,8 @@
 | `substyle` | 字幕样式：预设名（`small` / `normal` / `large` / `cinema`）或 JSON | `&substyle=large` |
 | `suboffset` | 字幕时间偏移（秒，-30–30） | `&suboffset=1.5` |
 | `embed` | 极简内嵌播放器模式（见第二节） | `&embed=1` |
+
+播放与字幕类参数（`speed` / `quality` / `bitrate` / `playmode` / `ratio` / `sub` / `subapi` / `subq` / `subn` / `substyle` / `suboffset`）在普通链接与极简内嵌链接中都生效，只作用于本次打开，不改写浏览器本地设置。
 
 字幕样式 JSON 键：`font`（`song` / `mi` / `noto`）、`size`（字号）、`mode`（`white` / `shadow` 等）、`edge`、`bg`、`bottom`。
 
@@ -59,6 +61,19 @@ __`src` 的取值__：在「设置 → 数据源」里每个源名旁的说明�
 - 多字幕文件时自动取 zip 内第一个文件，不弹选择框。
 - 支持的全部参数：`src`（源 key 或接口 URL）、`id`（影视 ID）、`playurl`、`ep`、`playfrom`、`pos`、`name`、`ratio`、`speed`、`quality`、`bitrate`、`playmode`、`sub`、`subapi`、`subq`、`subn`、`substyle`、`suboffset`、`embed=1`。
 - 内嵌模式下不会改写地址栏，也不会把参数写进浏览器的播放设置，仅对本次播放生效。
+- `pos` 在打开后等可播放缓冲覆盖目标时间再跳转（最多等 6 秒），过小（≤0.5 秒）忽略。
+
+## 二·五、分享影视（操作栏「分享」按钮）
+
+播放器选集操作栏在「下载」旁有「分享」按钮，弹出 mdui 配置弹窗，三个可勾选项：
+
+| 选项 | 勾选时 | 未勾选时 |
+|---|---|---|
+| 跟随播放设置 | 把播放器当前/所选的倍速、画质、码率、播放方式、画面比例与字幕设置写入链接 | 展开全部可调播放设置面板（倍速、画质、码率上限、播放方式、画面比例、字幕接口、字幕样式、字幕搜索词、取第几个结果、字幕偏移），按面板选择生成参数 |
+| 跟随播放进度 | 写入当前播放位置 `pos`（正在播放取播放器当前位置，否则取本集已缓存的进度） | 不写 `pos` |
+| 极简播放器 | 加 `embed=1`，生成极简内嵌播放器链接 | 不加 `embed=1`，生成普通影视链接 |
+
+链接始终带 `src`（内置源为源 key，自定义源为接口 URL）、`id`、`ep`、`playfrom`、`name`，每次切换勾选项或修改设置都实时重新生成并自动复制到剪贴板；也可点「复制链接」手动复制。分享链接沿用上面全部 URL 参数机制。
 
 ## 三、伪 JSON API
 
