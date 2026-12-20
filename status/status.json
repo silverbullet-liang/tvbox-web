@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-20T08:14:32Z",
- "updated_bj": "2026-12-20 16:14:32",
+ "updated": "2026-12-20T14:38:33Z",
+ "updated_bj": "2026-12-20 22:38:33",
  "keyword": "庆余年",
- "elapsed": 15.4,
- "runner": "GitHub Actions 1000000969",
- "run_id": "50600604734",
+ "elapsed": 15.2,
+ "runner": "GitHub Actions 1000000981",
+ "run_id": "50638515396",
  "repo": "silverbullet-liang/tvbox-web",
  "summary": {
   "total": 21,
-  "ok": 20,
+  "ok": 19,
   "empty": 0,
-  "fail": 1
+  "fail": 2
  },
  "dns": {
   "154.219.117.232": {
@@ -30,7 +30,9 @@
    "intl": [
     "66.11.117.122"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "timeout"
+   },
    "note": ""
   },
   "360zyzz.com": {
@@ -64,9 +66,7 @@
     "23.225.148.117",
     "23.225.148.118"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "api.ffzyapi.com": {
@@ -144,9 +144,7 @@
     "104.21.90.59",
     "172.67.153.138"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "caiji.moduapi.cc": {
@@ -182,9 +180,7 @@
     "91.110.207.5",
     "91.110.207.6"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "hhzyapi.com": {
@@ -198,9 +194,7 @@
     "104.21.94.214",
     "172.67.140.83"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "jyzyapi.com": {
@@ -214,9 +208,7 @@
     "104.21.91.211",
     "172.67.180.116"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "m.douban.com": {
@@ -246,9 +238,7 @@
     "104.21.4.157",
     "172.67.132.59"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "mujiziyuan00.com": {
@@ -262,9 +252,7 @@
     "85.149.128.131",
     "85.149.129.131"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "subocj.com": {
@@ -334,9 +322,7 @@
     "104.21.61.161",
     "172.67.212.38"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   }
  },
@@ -357,7 +343,7 @@
   },
   "hhzyapi.com": {
    "verdict": "ok",
-   "days": 60,
+   "days": 59,
    "issuer": "WE1",
    "expire": "Feb 18 13:37:54 2027 GMT",
    "note": ""
@@ -420,7 +406,7 @@
   },
   "www.lovedan.net": {
    "verdict": "ok",
-   "days": 41,
+   "days": 40,
    "issuer": "WE1",
    "expire": "Jan 30 12:38:46 2027 GMT",
    "note": ""
@@ -434,7 +420,7 @@
   },
   "api.dyttcj.com": {
    "verdict": "ok",
-   "days": 58,
+   "days": 57,
    "issuer": "YR2",
    "expire": "Feb 16 14:01:32 2027 GMT",
    "note": ""
@@ -469,7 +455,7 @@
   },
   "bfzy2.tv": {
    "verdict": "ok",
-   "days": 53,
+   "days": 52,
    "issuer": "WE1",
    "expire": "Feb 11 13:48:16 2027 GMT",
    "note": ""
@@ -500,7 +486,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 366,
+   "ms": 1071,
    "err": "",
    "ssl_warn": false,
    "host": "bfzy2.tv",
@@ -517,7 +503,7 @@
    "state": "ok",
    "ok": true,
    "count": 5,
-   "ms": 1110,
+   "ms": 3240,
    "err": "",
    "ssl_warn": false,
    "host": "m.douban.com",
@@ -534,7 +520,7 @@
    "state": "ok",
    "ok": true,
    "count": 7,
-   "ms": 644,
+   "ms": 357,
    "err": "",
    "ssl_warn": false,
    "host": "api.dyttcj.com",
@@ -551,7 +537,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 1333,
+   "ms": 1563,
    "err": "",
    "ssl_warn": false,
    "host": "api.ffzyapi.com",
@@ -568,7 +554,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 393,
+   "ms": 220,
    "err": "",
    "ssl_warn": false,
    "host": "ffzy.tv",
@@ -585,7 +571,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 235,
+   "ms": 210,
    "err": "",
    "ssl_warn": false,
    "host": "www.hongniuzy2.com",
@@ -602,7 +588,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 143,
+   "ms": 164,
    "err": "",
    "ssl_warn": false,
    "host": "www.huyaapi.com",
@@ -619,27 +605,10 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 156,
+   "ms": 101,
    "err": "",
    "ssl_warn": false,
    "host": "jyzyapi.com",
-   "dns": "ok",
-   "ssl": "ok"
-  },
-  {
-   "key": "lovedan",
-   "name": "爱剧资源",
-   "cat": "general",
-   "api": "https://www.lovedan.net/api.php/provide/vod/",
-   "enabled": true,
-   "search": true,
-   "state": "ok",
-   "ok": true,
-   "count": 12,
-   "ms": 2286,
-   "err": "",
-   "ssl_warn": false,
-   "host": "www.lovedan.net",
    "dns": "ok",
    "ssl": "ok"
   },
@@ -653,7 +622,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 544,
+   "ms": 271,
    "err": "",
    "ssl_warn": false,
    "host": "www.mdzyapi.com",
@@ -670,7 +639,7 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 1212,
+   "ms": 990,
    "err": "",
    "ssl_warn": false,
    "host": "mujiziyuan00.com",
@@ -687,7 +656,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 789,
+   "ms": 611,
    "err": "",
    "ssl_warn": false,
    "host": "subocj.com",
@@ -704,7 +673,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 341,
+   "ms": 263,
    "err": "",
    "ssl_warn": false,
    "host": "api.ukuapi88.com",
@@ -721,7 +690,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 327,
+   "ms": 270,
    "err": "",
    "ssl_warn": false,
    "host": "api.wujinapi.com",
@@ -738,7 +707,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 313,
+   "ms": 317,
    "err": "",
    "ssl_warn": false,
    "host": "360zyzz.com",
@@ -755,7 +724,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 844,
+   "ms": 968,
    "err": "",
    "ssl_warn": false,
    "host": "360zy.com",
@@ -772,7 +741,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 234,
+   "ms": 394,
    "err": "",
    "ssl_warn": false,
    "host": "api.guangsuapi.com",
@@ -789,7 +758,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 354,
+   "ms": 350,
    "err": "",
    "ssl_warn": false,
    "host": "hhzyapi.com",
@@ -806,7 +775,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 1585,
+   "ms": 1373,
    "err": "",
    "ssl_warn": false,
    "host": "154.219.117.232",
@@ -823,10 +792,28 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 531,
+   "ms": 217,
    "err": "",
    "ssl_warn": false,
    "host": "caiji.moduapi.cc",
+   "dns": "ok",
+   "ssl": "ok"
+  },
+  {
+   "key": "lovedan",
+   "name": "爱剧资源",
+   "cat": "general",
+   "api": "https://www.lovedan.net/api.php/provide/vod/",
+   "enabled": true,
+   "search": true,
+   "state": "fail",
+   "ok": false,
+   "count": 0,
+   "ms": 0,
+   "err": "源站拒绝 403",
+   "ssl_warn": false,
+   "retried": true,
+   "host": "www.lovedan.net",
    "dns": "ok",
    "ssl": "ok"
   },
