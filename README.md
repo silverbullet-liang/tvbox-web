@@ -15,7 +15,9 @@
 - 轻量版：https://silverbullet-liang.github.io/tvbox-web/lite.html
 - 宣传页：https://silverbullet-liang.github.io/tvbox-web/promo.html
 - 源状态：https://silverbullet-liang.github.io/tvbox-web/status/
+- Source: https://github.com/silverbullet-liang/tvbox-web
 - 许可证：AGPL-3.0-or-later
+- Contact: silverbullet_liang@qq.com
 
 ## 特性
 

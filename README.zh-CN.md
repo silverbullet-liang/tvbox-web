@@ -13,6 +13,8 @@
 
 许可：`AGPL-3.0-or-later`
 
+联系邮箱：silverbullet_liang@qq.com
+
 ---
 
 ## 免责声明

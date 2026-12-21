@@ -2,7 +2,14 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范。
 
-## [3.4.22] - 2026-12-19
+## [3.4.23] - 2026-12-21
+
+### 新增
+
+- 设置页「关于」区块新增「源码仓库」入口，点击新标签页打开 GitHub 仓库；新增「联系作者」入口，点击唤起邮件客户端发送至 silverbullet_liang@qq.com。
+- 中英文 README 均补充源码仓库地址与联系邮箱。
+
+
 
 ### 修复
 
