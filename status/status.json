@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-25T01:53:50Z",
- "updated_bj": "2026-12-25 09:53:50",
+ "updated": "2026-12-25T09:03:46Z",
+ "updated_bj": "2026-12-25 17:03:46",
  "keyword": "庆余年",
- "elapsed": 7.3,
- "runner": "GitHub Actions 1000001130",
- "run_id": "51705074051",
+ "elapsed": 16.7,
+ "runner": "GitHub Actions 1000001138",
+ "run_id": "51759790404",
  "repo": "silverbullet-liang/tvbox-web",
  "summary": {
   "total": 21,
-  "ok": 20,
+  "ok": 19,
   "empty": 0,
-  "fail": 1
+  "fail": 2
  },
  "dns": {
   "154.219.117.232": {
@@ -82,6 +82,7 @@
     "23.225.145.237",
     "23.225.145.238",
     "23.225.147.245",
+    "23.225.147.246",
     "23.225.148.117",
     "23.225.148.118"
    ],
@@ -127,7 +128,9 @@
     "104.21.40.208",
     "172.67.157.10"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "timeout"
+   },
    "note": ""
   },
   "bfzy2.tv": {
@@ -155,7 +158,9 @@
     "104.21.26.50",
     "172.67.135.101"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "timeout"
+   },
    "note": ""
   },
   "ffzy.tv": {
@@ -205,7 +210,9 @@
     "104.21.91.211",
     "172.67.180.116"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "timeout"
+   },
    "note": ""
   },
   "m.douban.com": {
@@ -235,7 +242,9 @@
     "104.21.4.157",
     "172.67.132.59"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "timeout"
+   },
    "note": ""
   },
   "mujiziyuan00.com": {
@@ -277,7 +286,9 @@
     "104.21.60.130",
     "172.67.196.215"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "timeout"
+   },
    "note": ""
   },
   "www.huyaapi.com": {
@@ -291,7 +302,9 @@
     "104.21.69.25",
     "172.67.203.45"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "timeout"
+   },
    "note": ""
   },
   "www.lovedan.net": {
@@ -326,7 +339,7 @@
  "ssl": {
   "api.ffzyapi.com": {
    "verdict": "expire_soon",
-   "days": 12,
+   "days": 11,
    "issuer": "Certum DV TLS G2 R39 CA",
    "expire": "Jan  6 05:17:35 2027 GMT",
    "note": ""
@@ -347,7 +360,7 @@
   },
   "api.wujinapi.com": {
    "verdict": "ok",
-   "days": 33,
+   "days": 32,
    "issuer": "WE1",
    "expire": "Jan 27 07:15:57 2027 GMT",
    "note": ""
@@ -375,7 +388,7 @@
   },
   "maoyanzy.com": {
    "verdict": "ok",
-   "days": 45,
+   "days": 44,
    "issuer": "WE1",
    "expire": "Feb  8 07:47:35 2027 GMT",
    "note": ""
@@ -483,7 +496,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 387,
+   "ms": 666,
    "err": "",
    "ssl_warn": false,
    "host": "bfzy2.tv",
@@ -500,7 +513,7 @@
    "state": "ok",
    "ok": true,
    "count": 5,
-   "ms": 1077,
+   "ms": 1208,
    "err": "",
    "ssl_warn": false,
    "host": "m.douban.com",
@@ -517,7 +530,7 @@
    "state": "ok",
    "ok": true,
    "count": 7,
-   "ms": 512,
+   "ms": 692,
    "err": "",
    "ssl_warn": false,
    "host": "api.dyttcj.com",
@@ -534,27 +547,10 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 1338,
+   "ms": 1261,
    "err": "",
    "ssl_warn": false,
    "host": "api.ffzyapi.com",
-   "dns": "ok",
-   "ssl": "expire_soon"
-  },
-  {
-   "key": "ffzytv",
-   "name": "非凡影视TV",
-   "cat": "general",
-   "api": "https://ffzy.tv/api.php/provide/vod/",
-   "enabled": true,
-   "search": true,
-   "state": "ok",
-   "ok": true,
-   "count": 8,
-   "ms": 240,
-   "err": "",
-   "ssl_warn": false,
-   "host": "ffzy.tv",
    "dns": "ok",
    "ssl": "expire_soon"
   },
@@ -568,7 +564,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 329,
+   "ms": 263,
    "err": "",
    "ssl_warn": false,
    "host": "www.hongniuzy2.com",
@@ -585,7 +581,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 328,
+   "ms": 329,
    "err": "",
    "ssl_warn": false,
    "host": "www.huyaapi.com",
@@ -602,7 +598,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 165,
+   "ms": 133,
    "err": "",
    "ssl_warn": false,
    "host": "jyzyapi.com",
@@ -619,7 +615,7 @@
    "state": "ok",
    "ok": true,
    "count": 12,
-   "ms": 2187,
+   "ms": 2858,
    "err": "",
    "ssl_warn": false,
    "host": "www.lovedan.net",
@@ -636,7 +632,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 249,
+   "ms": 383,
    "err": "",
    "ssl_warn": false,
    "host": "www.mdzyapi.com",
@@ -653,7 +649,7 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 1187,
+   "ms": 2864,
    "err": "",
    "ssl_warn": false,
    "host": "mujiziyuan00.com",
@@ -670,7 +666,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 714,
+   "ms": 696,
    "err": "",
    "ssl_warn": false,
    "host": "subocj.com",
@@ -687,7 +683,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 299,
+   "ms": 356,
    "err": "",
    "ssl_warn": false,
    "host": "api.ukuapi88.com",
@@ -704,7 +700,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 268,
+   "ms": 338,
    "err": "",
    "ssl_warn": false,
    "host": "api.wujinapi.com",
@@ -721,7 +717,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 276,
+   "ms": 337,
    "err": "",
    "ssl_warn": false,
    "host": "360zyzz.com",
@@ -738,7 +734,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 1003,
+   "ms": 1030,
    "err": "",
    "ssl_warn": false,
    "host": "360zy.com",
@@ -755,7 +751,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 229,
+   "ms": 230,
    "err": "",
    "ssl_warn": false,
    "host": "api.guangsuapi.com",
@@ -772,7 +768,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 350,
+   "ms": 644,
    "err": "",
    "ssl_warn": false,
    "host": "hhzyapi.com",
@@ -789,7 +785,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 1416,
+   "ms": 1536,
    "err": "",
    "ssl_warn": false,
    "host": "154.219.117.232",
@@ -806,12 +802,30 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 350,
+   "ms": 371,
    "err": "",
    "ssl_warn": false,
    "host": "caiji.moduapi.cc",
    "dns": "ok",
    "ssl": "ok"
+  },
+  {
+   "key": "ffzytv",
+   "name": "非凡影视TV",
+   "cat": "general",
+   "api": "https://ffzy.tv/api.php/provide/vod/",
+   "enabled": true,
+   "search": true,
+   "state": "fail",
+   "ok": false,
+   "count": 0,
+   "ms": 0,
+   "err": "源站拒绝 403",
+   "ssl_warn": false,
+   "retried": true,
+   "host": "ffzy.tv",
+   "dns": "ok",
+   "ssl": "expire_soon"
   },
   {
    "key": "myzy2",
