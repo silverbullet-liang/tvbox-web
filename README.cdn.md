@@ -18,6 +18,7 @@ Licence: `AGPL-3.0-or-later`. CDN files match the repo; versions match the [rele
 | `dist/tvbox-sdk.js` | API SDK (source) | ~10 KB |
 | `index.html` | Pro build | ~216 KB |
 | `lite.html` | Mini build | ~84 KB |
+| `tvbox.txt` | TVBox config (JSON, built-in sources) | ~4.4 KB |
 | `promo.html` | Landing page | ~34 KB |
 
 The component library ships its own hls.js 1.7.3 and mqtt.js 5.15.1 — **no extra CDN tags needed**. Only the Cast SDK is fetched from Google, since there is no reliable self-hosted copy.

@@ -18,6 +18,7 @@ CDN 上能拿到什么、怎么调。播放器源码见 [README.zh-CN.md](README
 | `dist/tvbox-sdk.js` | 采集接口 SDK（源码） | 约 10 KB |
 | `index.html` | Pro 版整站 | 约 216 KB |
 | `lite.html` | Mini 版整站 | 约 84 KB |
+| `tvbox.txt` | TVBox 通用配置（JSON，内置数据源） | 约 4.4 KB |
 | `promo.html` | 宣传页 | 约 34 KB |
 
 组件库自带 hls.js 1.7.3 与 mqtt.js 5.15.1，**不需要再引其他 CDN**。只有投屏用的 Cast SDK 由浏览器从 Google 官方地址加载（Google 不提供可自托管的稳定副本）。

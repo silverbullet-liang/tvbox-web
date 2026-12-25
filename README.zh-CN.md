@@ -68,6 +68,7 @@
 | 首页推荐开关（可完全关闭） | — | 支持 |
 | 主题换肤（4 色 + 深浅色） | 支持 | 支持 |
 | MiSans 字体 | — | 支持 |
+| 整集下载（真实格式探测 / ffmpeg.wasm 统一转 MP4 / IndexedDB 下载缓存） | — | 支持 |
 
 ---
 
@@ -225,6 +226,16 @@ magic(8) "TVCBAK1\0" | version(1) | flags(1) | salt(16) | iv(12) | AES-GCM ciphe
 内置代理限流为 50 万次 / IP / 天、5 GB / IP / 天（UTC 0 点重置），单次请求 15 秒超时。
 
 代理只转发 API 请求（列表与详情），视频 m3u8 与 ts 分片仍直连，不经过代理。
+
+## TVBox 通用配置
+
+`tvbox.txt` 是一份可直接填进 TVBox / 影视仓 / OK影视「配置地址」的通用配置（TVBox 格式，JSON 内容，内置 20 条数据源，type 1 苹果 CMS 接口）：
+
+- GitHub Pages：https://silverbullet-liang.github.io/tvbox-web/tvbox.txt
+- jsDelivr：https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@main/tvbox.txt
+- 仓库文件：[tvbox.txt](tvbox.txt)
+
+内容由 `tools/build_tvbox_config.py` 从 `index.html` 的 `DEFAULT_SOURCES` 生成；数据源有任何增删改都必须重新生成并随版本更新，发版前可跑 `python3 tools/build_tvbox_config.py --check` 校验。
 
 ## 数据源
 
@@ -410,6 +421,7 @@ tvbox-web/
 ├── promo.html           宣传页（单文件落地页）
 ├── dist/                CDN 资源（接口 SDK tvbox-sdk.js）
 ├── lite.html            Mini 版（轻量）
+├── tvbox.txt            TVBox 通用配置（由 tools/build_tvbox_config.py 生成）
 ├── favicon.png          网站图标（favicon）
 ├── LICENSE              AGPL-3.0 全文
 ├── README.md            英文说明（默认）

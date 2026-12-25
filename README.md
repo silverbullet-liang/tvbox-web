@@ -31,7 +31,7 @@
 
 **语音识别**：浏览器内 Whisper，7 款模型（中 / 英 / 日 / 粤），按设备内存自动推荐，41 MB 起步。
 
-**下载与录制**：选集页整集下载，M3U8 转封装、MP4 直链、WebM 录制，显示进度与速度。
+**下载与录制**：选集页整集下载。下载前按文件头探测真实格式，再用 ffmpeg.wasm（`-c copy`，不重编码）统一封装为标准 MP4；同一集同一模式的结果缓存在 IndexedDB（LRU 上限 300 MB），再次下载直接保存。另有 WebM 录制，显示进度与速度。
 
 **一起看**：通过公共 MQTT broker 同步播放与聊天，房间号在分享链接里。
 
@@ -64,12 +64,23 @@ python3 -m http.server 8000
 </script>
 ```
 
+## TVBox 通用配置
+
+`tvbox.txt` 是可直接填进 TVBox / 影视仓 / OK影视「配置地址」的通用配置（TVBox 格式，JSON 内容，含内置 20 条数据源）：
+
+- GitHub Pages：https://silverbullet-liang.github.io/tvbox-web/tvbox.txt
+- jsDelivr：https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@main/tvbox.txt
+- 仓库文件：[tvbox.txt](tvbox.txt)
+
+内容由 `tools/build_tvbox_config.py` 从 `index.html` 的 `DEFAULT_SOURCES` 生成；数据源有任何增删改都必须重新生成并随版本更新，发版前可跑 `python3 tools/build_tvbox_config.py --check` 校验。
+
 ## 目录结构
 
 ```
 index.html            正式版（单文件，含全部样式与脚本）
 lite.html             轻量版（固定 4 源，四语）
 promo.html            宣传页
+tvbox.txt             TVBox 通用配置（由 tools/build_tvbox_config.py 生成）
 CHANGELOG.md          更新日志
 models/               广告识别模型（Pro / Omega / Alpha / Beta）
   index.json          模型索引（前端按此渲染模型列表）

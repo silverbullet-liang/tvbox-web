@@ -10,6 +10,9 @@ on:
       - 'tools/check_sources.py'
       - '.github/workflows/source-check.yml'
       - 'status/index.html'
+      - 'index.html'
+      - 'tvbox.txt'
+      - 'tools/build_tvbox_config.py'
 
 permissions:
   contents: write
@@ -30,6 +33,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: 校验 tvbox.txt 与 DEFAULT_SOURCES 一致
+        run: python3 tools/build_tvbox_config.py --check
 
       - name: 检测各源
         run: python3 tools/check_sources.py

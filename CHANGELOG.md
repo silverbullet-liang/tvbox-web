@@ -2,6 +2,17 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范。
 
+## [3.4.27] - 2026-12-25
+
+### 修复
+
+- **下载后格式错误**：下载前先按文件头探测真实格式（MP4 / TS / Matroska / FLV / M3U8），不再只凭 URL 扩展名命名；接入 ffmpeg.wasm 按需加载，把 HLS 分片与直链文件统一 `-c copy` 封装为标准 MP4（不重编码、不损画质），并对输出做 ftyp/moov 校验。转码引擎不可用时保留 mux.js 与原格式保存兜底。
+
+### 新增
+
+- **下载缓存**：同一集同一模式的下载结果存入 IndexedDB（LRU 上限 300 MB），再次点击直接保存，不必重新抓分片或转码；下载面板显示缓存状态，并提供「清缓存」按钮；「清除所有本地数据」会一并清空。
+- **TVBox 通用配置**：仓库新增 `tvbox.txt`，可直接作为 TVBox 配置地址使用（内置全部数据源）；由 `tools/build_tvbox_config.py` 从 `DEFAULT_SOURCES` 生成，源有变动须重新生成并随版本更新。
+
 ## [3.4.26] - 2026-12-24
 
 ### 修复
