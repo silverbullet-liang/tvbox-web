@@ -2,6 +2,15 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范。
 
+## [3.5.3] - 2026-12-26
+
+### 变更
+
+- 重写全部 README，按当前代码逐项核对、详细覆盖所有功能与独有能力：简体中文（默认，`README.md`）、繁體中文（`README.zh-TW.md`）、English（`README.en.md`）、日本語（`README.ja.md`），CDN 使用说明为对应的四种语言（`README.cdn.md` 系列）。
+- CDN 说明同步现状：标注 `dist/` 组件库与 SDK 为 v2.0.0 构建、能力为 Pro 版子集；更新在线体验与资源大小。
+- 移除重复的 `README.zh-CN.md` 与 `README.cdn.zh-CN.md`（简体中文默认版由 `README.md` / `README.cdn.md` 承担）。
+- 约定：主 README 与 CDN 说明的四种语言版本必须同批更新。
+
 ## [3.5.2] - 2026-12-26
 
 ### 变更
