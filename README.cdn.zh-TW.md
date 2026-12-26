@@ -6,7 +6,7 @@ CDN 上能拿到什麼、怎麼調。播放器整站說明見 [README.md](README
 
 授權：`AGPL-3.0-or-later`。CDN 檔案與儲存庫同源，版本號與 [Release](https://github.com/silverbullet-liang/tvbox-web/releases) 一致。
 
-> 說明：`dist/` 下的元件庫與 SDK 是 **v2.0.0** 版本建置（功能為 Pro 版的子集）。Pro 版整站（`index.html`）已迭代到 v3.5.4，新增的播放器核心選擇、字幕／即時字幕、廣告略過、整集下載、線上字幕等功能以 [README.md](README.md) 為準。`dist/` 內檔名有兩套：現名 `tvbox-web*` 與舊名 `tvbox-center*`，內容相同。
+> 說明：`dist/` 下的元件庫與 SDK 是 **v2.0.0** 版本建置（功能為 Pro 版的子集）。Pro 版整站（`index.html`）已迭代到 v3.5.5，新增的播放器核心選擇、字幕／即時字幕、廣告略過、整集下載、線上字幕等功能以 [README.md](README.md) 為準。`dist/` 內檔名有兩套：現名 `tvbox-web*` 與舊名 `tvbox-center*`，內容相同。
 
 ---
 

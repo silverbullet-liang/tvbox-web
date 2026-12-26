@@ -16,7 +16,7 @@
 - オンライン版：https://silverbullet-liang.github.io/tvbox-web/
 - ソースリポジトリ：https://github.com/silverbullet-liang/tvbox-web
 - ソース状態ページ：https://silverbullet-liang.github.io/tvbox-web/status/
-- 現在のバージョン：v3.5.4
+- 現在のバージョン：v3.5.5
 - 連絡先メール：silverbullet_liang@qq.com
 - ライセンス：AGPL-3.0-or-later
 

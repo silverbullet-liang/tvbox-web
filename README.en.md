@@ -16,7 +16,7 @@
 - Live demo: https://silverbullet-liang.github.io/tvbox-web/
 - Source repository: https://github.com/silverbullet-liang/tvbox-web
 - Source status page: https://silverbullet-liang.github.io/tvbox-web/status/
-- Current version: v3.5.4
+- Current version: v3.5.5
 - Contact email: silverbullet_liang@qq.com
 - License: AGPL-3.0-or-later
 

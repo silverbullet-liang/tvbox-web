@@ -6,7 +6,7 @@ What you can get from the CDN, and how to call it. For the full-site player docu
 
 License: `AGPL-3.0-or-later`. The CDN files come from the same source as the repository, and the version number matches the [Release](https://github.com/silverbullet-liang/tvbox-web/releases).
 
-> Note: the component library and SDK under `dist/` are builds of version **v2.0.0** (their features are a subset of the Pro edition). The full Pro site (`index.html`) has moved on to v3.5.4; for the newer player core selection, subtitles / real-time subtitles, ad skipping, full-episode download and online subtitles, refer to [README.md](README.md). Files in `dist/` come under two sets of names: the current `tvbox-web*` and the legacy `tvbox-center*`, with identical content.
+> Note: the component library and SDK under `dist/` are builds of version **v2.0.0** (their features are a subset of the Pro edition). The full Pro site (`index.html`) has moved on to v3.5.5; for the newer player core selection, subtitles / real-time subtitles, ad skipping, full-episode download and online subtitles, refer to [README.md](README.md). Files in `dist/` come under two sets of names: the current `tvbox-web*` and the legacy `tvbox-center*`, with identical content.
 
 ---
 
