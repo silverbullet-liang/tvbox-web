@@ -103,6 +103,7 @@ const { hls, mqtt } = self.TVBoxCenter;
 - **Home**: continue watching, carousel banner (4.5s auto-rotate, swipeable, refresh), favorites, recommendation grid; merged from all sources, cached 5 minutes.
 - **Search**: parallel across sources, live suggestions after 2 characters, Enter or button, load more.
 - **Player**: hls.js / native HLS, line switching, episodes, seek, speed 0.5–2x, aspect (auto / 16:9 / 4:3 / fill / fit), fullscreen, picture-in-picture.
+- **Player engines**: Built-in / hls.js / dash.js / Shaka Player / flv.js / mpegts.js / Movi Player / pup-video-player; per-title selection, engines downloaded on demand with a progress dialog and cached locally.
 - **Gestures**: horizontal seek, vertical volume, double-tap fullscreen, long-press 2x.
 - **Keyboard**: Space, ← →, J L, ↑ ↓, M, F, Esc.
 - **Watch Together**: per-title room over MQTT, chat, online count, unread badge, progress sync and follow, share link.

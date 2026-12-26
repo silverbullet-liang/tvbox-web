@@ -22,3 +22,4 @@ node_modules/
 
 # 构建产物（注意：dist/ 是随源码发布的库文件，需纳入版本控制，不在此忽略）
 build/
+_t_test/
