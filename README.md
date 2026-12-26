@@ -16,7 +16,7 @@
 - 在线体验：https://silverbullet-liang.github.io/tvbox-web/
 - 源码仓库：https://github.com/silverbullet-liang/tvbox-web
 - 源状态页：https://silverbullet-liang.github.io/tvbox-web/status/
-- 当前版本：v3.5.3
+- 当前版本：v3.5.4
 - 联系邮箱：silverbullet_liang@qq.com
 - 许可：AGPL-3.0-or-later
 

@@ -10,25 +10,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TVBox Web · 纯前端单文件影视聚合播放器</title>
 <link rel="icon" type="image/png" href="https://silverbullet-liang.github.io/tvbox-web/favicon.png">
-<meta name="description" content="TVBox Web —— 纯前端、单文件、零构建的影视聚合播放器。开源（AGPL-3.0）、公开 CDN、多源聚合、播放简洁、无广告。">
+<meta name="description" content="TVBox Web —— 纯前端、单文件、零构建的影视聚合播放器。22 个采集源并行搜索，8 种播放器内核，本地实时字幕，自动跳过广告，整集下载，一起看，加密备份。开源（AGPL-3.0）、公开 CDN。">
 <style>
 /* ========== 设计令牌 ========== */
 :root{
   /* 左右间距：手机 / 平板 / 桌面 三档，全站统一，杜绝贴边 */
   --gutter:24px;
   --gap:clamp(14px,2.4vw,18px);
-  --maxw:1040px;
+  --maxw:1080px;
   --radius:22px;
   --radius-s:16px;
+  --radius-xs:12px;
 
   --primary:#6750A4; --on-primary:#ffffff;
   --primary-c:#EADDFF; --on-primary-c:#21005D;
   --bg:#FDF8FF; --surface:#F4EEF9; --surface-2:#EBE4F1;
   --line:#E3DBEA; --fg:#1D1B20; --fg-2:#4C4652; --fg-3:#6F6877;
   --danger:#B3261E; --danger-c:#FCEEED; --on-danger-c:#3B0906;
+  --ok:#2E7D32; --ok-c:#E3F4E4;
+  --code-bg:#17161B; --code-fg:#E9E4EE; --code-dim:#8A8494;
   --shadow:0 2px 6px rgba(60,40,90,.10), 0 1px 2px rgba(60,40,90,.08);
   --shadow-lg:0 8px 26px rgba(60,40,90,.14);
   --ease:cubic-bezier(.2,.8,.2,1);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media(min-width:640px){ :root{ --gutter:32px; } }
 @media(min-width:960px){ :root{ --gutter:40px; } }
@@ -39,6 +43,8 @@
     --bg:#141118; --surface:#1E1A24; --surface-2:#27222E;
     --line:#332D3C; --fg:#EBE5F0; --fg-2:#C9C2D4; --fg-3:#9E97AA;
     --danger:#F2B8B5; --danger-c:#3B1714; --on-danger-c:#FBDDDA;
+    --ok:#9BD89F; --ok-c:#16311A;
+    --code-bg:#0E0D12; --code-fg:#E9E4EE; --code-dim:#8A8494;
     --shadow:0 2px 6px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.4);
     --shadow-lg:0 10px 30px rgba(0,0,0,.55);
   }
@@ -46,7 +52,7 @@
 
 /* ========== 基础 ========== */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{
   font-family:"MiSans","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;
   background:var(--bg);color:var(--fg);line-height:1.65;
@@ -54,420 +60,2067 @@ body{
 }
 img,svg{display:block}
 a{color:inherit;text-decoration:none}
-
-/* 唯一的水平容器：所有内容都放进它，保证一致的左右留白 */
+button{font:inherit;color:inherit}
 .container{width:100%;max-width:var(--maxw);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter)}
+.i{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i.sm{width:16px;height:16px}
+.i.lg{width:24px;height:24px}
+.i.fill{fill:currentColor;stroke:none}
 
 /* ========== 顶栏 ========== */
-.topbar{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15.5px;min-width:0}
 .brand .logo{width:34px;height:34px;border-radius:11px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;flex-shrink:0}
 .brand .logo svg{width:19px;height:19px}
 .brand .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.bar .acts a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--fg-2)}
+.bar .acts{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.bar .acts a{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--fg-2)}
 .bar .acts a:hover{background:var(--surface)}
-.bar .acts a svg{width:17px;height:17px;fill:currentColor}
-@media(max-width:560px){ .bar .acts a .lb{display:none} }
+.bar .acts a svg{width:17px;height:17px}
+.bar .prog{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--primary);border-radius:0 2px 2px 0}
+@media(max-width:640px){ .bar .acts a .lb{display:none} }
 
 /* ========== 通用区块 ========== */
 .section{padding:52px 0}
 @media(max-width:600px){ .section{padding:38px 0} }
-.sec-title{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.sec-title{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .sec-title .ic{width:38px;height:38px;border-radius:12px;background:var(--primary-c);color:var(--on-primary-c);display:grid;place-items:center;flex-shrink:0}
 .sec-title .ic svg{width:20px;height:20px}
-.sec-title h2{font-size:clamp(19px,3.4vw,24px);font-weight:800;letter-spacing:-.2px}
+.sec-title .no{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--fg-3);letter-spacing:.5px}
+.sec-title h2{font-size:clamp(19px,3.4vw,24px);font-weight:800;letter-spacing:-.2px;line-height:1.25}
 .sec-title p{font-size:13.5px;color:var(--fg-3);margin-top:1px}
+.lead{font-size:14.5px;color:var(--fg-2);max-width:780px;margin-bottom:20px}
+.subhead{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800;margin:26px 0 12px}
+.subhead:first-child{margin-top:0}
+.subhead .i{color:var(--primary)}
+.subhead small{font-size:12px;font-weight:600;color:var(--fg-3)}
 
 /* ========== Hero ========== */
-.hero{position:relative;padding:64px 0 48px;overflow:hidden}
-@media(max-width:600px){ .hero{padding:44px 0 34px} }
+.hero{position:relative;padding:48px 0 36px;overflow:hidden}
+@media(max-width:600px){ .hero{padding:34px 0 24px} }
 .hero .blob{position:absolute;border-radius:50%;background:var(--primary-c);opacity:.6;pointer-events:none}
-.hero .blob.b1{width:300px;height:300px;right:calc(var(--gutter) - 140px);top:-120px}
-.hero .blob.b2{width:150px;height:150px;left:calc(var(--gutter) - 90px);top:110px;opacity:.4}
-@media(max-width:600px){ .hero .blob{display:none} }
-.hero .inner{position:relative;z-index:1;max-width:720px}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--primary-c);color:var(--on-primary-c);font-size:12.5px;font-weight:700;margin-bottom:20px}
+.hero .blob.b1{width:340px;height:340px;right:-150px;top:-130px}
+.hero .blob.b2{width:170px;height:170px;left:-100px;top:180px;opacity:.35}
+@media(max-width:820px){ .hero .blob{display:none} }
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:34px;align-items:center}
+@media(max-width:860px){ .hero-grid{grid-template-columns:1fr;gap:24px} }
+.hero .inner{max-width:560px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--primary-c);color:var(--on-primary-c);font-size:12.5px;font-weight:700;margin-bottom:18px}
 .pill svg{width:14px;height:14px}
-.hero h1{font-size:clamp(28px,6vw,46px);line-height:1.14;font-weight:900;letter-spacing:-.6px}
+.hero h1{font-size:clamp(28px,5.4vw,44px);line-height:1.14;font-weight:900;letter-spacing:-.6px}
 .hero h1 em{font-style:normal;color:var(--primary)}
-.hero .sub{margin-top:16px;font-size:clamp(14.5px,2.6vw,17px);color:var(--fg-2);max-width:600px}
-.hero .cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+.hero .sub{margin-top:14px;font-size:clamp(14px,2.2vw,15.5px);color:var(--fg-2)}
+.hero .cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:600px){ .hero .cta .btn{flex:1 1 100%;justify-content:center} }
-
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 24px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer;border:none;transition:transform .15s var(--ease),box-shadow .15s,background .15s;white-space:nowrap}
-.btn svg{width:19px;height:19px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;font-size:14.5px;font-weight:700;cursor:pointer;border:none;transition:transform .15s var(--ease),box-shadow .15s,background .15s;white-space:nowrap}
+.btn svg{width:18px;height:18px}
 .btn:active{transform:scale(.96)}
 .btn.primary{background:var(--primary);color:var(--on-primary);box-shadow:var(--shadow)}
 .btn.primary:hover{box-shadow:var(--shadow-lg)}
 .btn.ghost{background:transparent;color:var(--primary);border:1.5px solid var(--line)}
 .btn.ghost:hover{background:var(--surface)}
-.hero .cta-split{margin-top:12px;justify-content:space-between;flex-wrap:nowrap}
-.hero .cta-split .btn{flex:1 1 0}
+.btn.sm{height:38px;padding:0 14px;font-size:13px}
 .btn.done{border-color:var(--primary);color:var(--primary)}
-@media(max-width:600px){ .hero .cta .btn{flex:1 1 0} }
+.cta-split{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+.hero .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:22px}
+@media(max-width:600px){ .hero .stats{grid-template-columns:repeat(2,1fr)} }
+.hero .stats .s{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.hero .stats .s b{display:block;font-size:19px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero .stats .s span{font-size:11.5px;color:var(--fg-3);font-weight:600}
+.hero-art{min-width:0}
+.hero-art .cap{margin-top:10px;font-size:12px;color:var(--fg-3);text-align:center}
 
-/* ========== 卡片网格 ========== */
+/* ========== 目录条 ========== */
+.toc-wrap{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface)}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--fg-2);white-space:nowrap}
+.toc a:hover{border-color:var(--primary);color:var(--primary)}
+.toc a b{font-family:var(--mono);font-size:10.5px;color:var(--fg-3);font-weight:700}
+
+/* ========== 卡片 / 面板 ========== */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--gap)}
-@media(max-width:600px){ .grid{grid-template-columns:1fr} }
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:22px;transition:transform .2s var(--ease),box-shadow .2s}
-@media(max-width:600px){ .card{padding:20px} }
+.grid.u{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+@media(max-width:600px){ .grid,.grid.u{grid-template-columns:1fr} }
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:20px;transition:transform .2s var(--ease),box-shadow .2s;min-width:0}
+@media(max-width:600px){ .card{padding:18px} }
 .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.card .fi{width:44px;height:44px;border-radius:13px;background:var(--surface-2);color:var(--primary);display:grid;place-items:center;margin-bottom:14px}
-.card .fi svg{width:23px;height:23px}
-.card h3{font-size:16.5px;font-weight:800;margin-bottom:7px}
-.card p{font-size:13.8px;color:var(--fg-2)}
+.card .fi{width:42px;height:42px;border-radius:13px;background:var(--surface-2);color:var(--primary);display:grid;place-items:center;margin-bottom:12px}
+.card .fi svg{width:22px;height:22px}
+.card h3{font-size:16px;font-weight:800;margin-bottom:6px;line-height:1.35}
+.card h3 .n{font-family:var(--mono);font-size:12px;color:var(--fg-3);margin-right:6px;font-weight:700}
+.card p{font-size:13.6px;color:var(--fg-2)}
+.card p+p{margin-top:6px}
+.card .lk{color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:20px;min-width:0}
+.panel h3{font-size:15px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.panel h3 .i{color:var(--primary)}
+.panel p,.panel li{font-size:13.6px;color:var(--fg-2)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-items:start}
+.split.w{grid-template-columns:1.05fr 1fr}
+@media(max-width:780px){ .split,.split.w{grid-template-columns:1fr} }
+.stack{display:grid;gap:12px}
+ul.dot{list-style:none;display:grid;gap:6px}
+ul.dot li{position:relative;padding-left:15px;font-size:13.6px;color:var(--fg-2)}
+ul.dot li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--primary)}
+ul.dot li b, p b{color:var(--fg);font-weight:700}
 
-/* 内联代码 */
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--surface-2);color:var(--fg);padding:2px 6px;border-radius:6px;word-break:break-word;overflow-wrap:anywhere}
+/* 内联代码 / 代码块 */
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);color:var(--fg);padding:2px 6px;border-radius:6px;word-break:break-word;overflow-wrap:anywhere}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:14px 16px;border:1px solid #2a2830;overflow-x:auto;-webkit-overflow-scrolling:touch;font-family:var(--mono);font-size:12.5px;line-height:1.7;margin-top:10px}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .c{color:var(--code-dim)}
+pre .k{color:#C9A6FF}
+@media(max-width:600px){ pre{font-size:12px;padding:12px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere} }
 
-/* 代码块 */
-pre{background:#17161b;color:#E9E4EE;border-radius:12px;padding:16px;border:1px solid #2a2830;overflow-x:auto;-webkit-overflow-scrolling:touch;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;margin-top:10px}
-pre .c{color:#8a8494}
-@media(max-width:600px){ pre{font-size:12px;padding:14px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere} }
+/* 提示条 */
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:13.4px;color:var(--fg-2);margin-top:14px}
+.callout .i{flex:0 0 auto;margin-top:2px;color:var(--primary)}
+.callout.warn{background:var(--danger-c);border-color:var(--danger);color:var(--on-danger-c)}
+.callout.warn .i{color:var(--danger)}
+.callout b{color:inherit}
 
-/* ========== 步骤 ========== */
-.steps{display:grid;gap:14px}
-.step{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:20px 22px}
-@media(max-width:600px){ .step{padding:18px 20px;gap:12px} }
+/* 标签 / 芯片 */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--surface-2);font-size:12.3px;font-weight:600;color:var(--fg-2);white-space:nowrap}
+.chip.hl{background:var(--primary-c);color:var(--on-primary-c)}
+.chip.off{border:1px dashed var(--line);background:transparent;color:var(--fg-3)}
+.chip.ok{background:var(--ok-c);color:var(--ok)}
+.chip .i{width:13px;height:13px}
+
+/* 步骤 */
+.steps{display:grid;gap:12px}
+.step{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:18px 20px}
 .step .n{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-weight:800;font-size:14px}
 .step .body{flex:1;min-width:0}
-.step h4{font-size:15.5px;font-weight:800;margin-bottom:5px}
-.step p{font-size:13.8px;color:var(--fg-2)}
-.step p+p{margin-top:8px}
+.step h4{font-size:15px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.step p{font-size:13.5px;color:var(--fg-2)}
 
-/* ========== CDN 列表 ========== */
-.cdn{display:grid;gap:12px;margin-top:4px}
-.cdn .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:14px 16px}
-.cdn .lbl{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--fg-3);min-width:112px}
-.cdn code.js-cdn{flex:1 1 240px;min-width:0;display:block;background:var(--surface-2);padding:9px 12px;border-radius:9px;font-size:12.5px;word-break:break-all;overflow-wrap:anywhere}
-@media(max-width:600px){ .cdn .row{flex-direction:column;align-items:stretch;gap:7px} .cdn .lbl{min-width:0} .cdn code.js-cdn{flex:1 1 auto} }
+/* CDN / 链接行 */
+.cdn{display:grid;gap:10px;margin-top:4px}
+.cdn .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px}
+.cdn .lbl{flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--fg-3);min-width:96px}
+.cdn code.js-cdn{flex:1 1 240px;min-width:0;display:block;background:var(--surface-2);padding:8px 12px;border-radius:9px;font-size:12.3px;word-break:break-all;overflow-wrap:anywhere}
+.cdn .btn{flex:0 0 auto}
+@media(max-width:640px){ .cdn .row{flex-direction:column;align-items:stretch;gap:7px} .cdn .lbl{min-width:0} .cdn code.js-cdn{flex:1 1 auto} }
+a.ln{color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+/* 表格 */
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--surface)}
+.tbl table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.4px}
+.tbl th{text-align:left;padding:11px 14px;font-size:12px;color:var(--fg-3);letter-spacing:.3px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:700}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--fg-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:700;color:var(--fg)}
+.tbl td b{color:var(--fg)}
+.tbl .c{text-align:center}
+.tbl.mini table{min-width:420px}
+.yes{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-weight:700}
+.yes .i{width:15px;height:15px}
+.no{color:var(--fg-3)}
+.tbl tr[hidden]{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 分段按钮（筛选用） */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:var(--surface-2)}
+.seg button{border:0;background:transparent;color:var(--fg-2);font-size:12.8px;font-weight:700;padding:6px 13px;border-radius:999px;cursor:pointer;transition:background .15s,color .15s}
+.seg button.on{background:var(--bg);color:var(--primary);box-shadow:var(--shadow)}
+.seg button:hover{color:var(--primary)}
+
+/* ========== 播放器界面模拟 ========== */
+.pm{position:relative;border-radius:var(--radius);overflow:hidden;background:#0C0B10;color:#F2EEF6;box-shadow:var(--shadow-lg);border:1px solid #2A2730}
+.pm .screen{position:relative;aspect-ratio:16/9;background:radial-gradient(120% 90% at 30% 20%, #3A3742 0%, #1B1A20 55%, #0C0B10 100%)}
+.pm .screen::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 2px, transparent 2px 9px)}
+.pm .top{position:absolute;left:14px;top:12px;right:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#E7E2EE;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.pm .top b{font-weight:700}
+.pm .top .chip{background:rgba(255,255,255,.14);color:#fff;font-size:11px;padding:2px 8px}
+.pm .center{position:absolute;inset:0;display:grid;place-items:center}
+.pm .cbtn{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);display:grid;place-items:center;cursor:pointer;color:#fff}
+.pm .cbtn svg{width:28px;height:28px}
+.pm .cbtn small{position:absolute;top:calc(50% + 46px);left:50%;transform:translateX(-50%);font-size:12px;color:#E7E2EE;white-space:nowrap;text-shadow:0 1px 3px #000}
+.pm .toast{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:8px;background:rgba(16,14,20,.84);border:1px solid rgba(255,255,255,.16);padding:6px 8px 6px 11px;border-radius:999px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pm .toast .i{width:14px;height:14px;color:#C9A6FF}
+.pm .toast button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;cursor:pointer}
+.pm .bottom{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.74) 100%)}
+.pm .track{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.22)}
+.pm .track i{position:absolute;left:0;top:0;bottom:0;width:32%;border-radius:999px;background:#fff}
+.pm .track b{position:absolute;top:50%;left:32%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid #0C0B10}
+.pm .ctrl{display:flex;align-items:center;gap:2px;margin-top:8px;color:#fff}
+.pm .ctrl .t{font-size:12px;font-family:var(--mono);font-variant-numeric:tabular-nums;color:#EFEAF4;margin:0 6px 0 4px;white-space:nowrap}
+.pm .ctrl .sp{flex:1}
+.pm .ctrl .b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:transparent;border:0;color:#fff;cursor:pointer;position:relative}
+.pm .ctrl .b:hover{background:rgba(255,255,255,.14)}
+.pm .ctrl .b .i{width:18px;height:18px}
+.pm .ctrl .b .bdg{position:absolute;top:1px;right:0;min-width:15px;height:15px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-size:9.5px;font-weight:800;display:grid;place-items:center;padding:0 3px}
+.pm .ctrl .b .tx{font-size:11.5px;font-weight:700}
+.toast.skip{position:absolute;top:12px;right:12px}
+@media(max-width:600px){ .pm .ctrl .b{width:28px;height:28px} .pm .ctrl .b .i{width:16px;height:16px} .pm .ctrl .b.hidemb{display:none} .pm .cbtn{width:54px;height:54px} .pm .cbtn svg{width:22px;height:22px} }
+
+/* ========== 小演示组件 ========== */
+.demo{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-xs);padding:13px;margin-top:12px;min-width:0}
+.demo .cap{font-size:11.5px;color:var(--fg-3);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.demo .cap .i{width:13px;height:13px}
+.meter{font-size:12px;color:var(--fg-2)}
+.meter+.meter{margin-top:8px}
+.meter .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.meter .h em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--fg-3)}
+.meter .m{position:relative;height:6px;border-radius:99px;background:var(--surface-2);margin-top:4px}
+.meter .m i{position:absolute;left:0;top:0;bottom:0;width:var(--w,50%);border-radius:99px;background:var(--primary)}
+.meter .m u{position:absolute;top:-3px;bottom:-3px;left:var(--t,85%);width:2px;background:var(--fg-3);border-radius:2px}
+.prog{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:5px}
+.prog i{display:block;height:100%;width:var(--w,50%);border-radius:99px;background:var(--primary)}
+.dl-row+.dl-row{margin-top:9px}
+.dl-row .h{display:flex;justify-content:space-between;gap:8px;font-size:12.3px;font-weight:600;color:var(--fg-2)}
+.dl-row .h span{font-family:var(--mono);font-size:11.5px;color:var(--fg-3)}
+.wave{display:flex;align-items:center;gap:3px;height:36px}
+.wave i{flex:1;height:var(--h,40%);border-radius:2px;background:var(--primary);opacity:.82;animation:wv 1.5s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes wv{from{transform:scaleY(.5)}to{transform:scaleY(1.15)}}
+.wave i{transform-origin:center}
+.subline{margin-top:10px;background:#0F0E13;color:#fff;padding:8px 10px;border-radius:8px;font-size:13px;text-align:center;line-height:1.4}
+.dmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flow .nd{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:12.6px;font-weight:700;color:var(--fg)}
+.flow .nd.hl{background:var(--primary-c);border-color:transparent;color:var(--on-primary-c)}
+.flow .nd .i{width:15px;height:15px}
+.flow .ar{color:var(--fg-3);font-family:var(--mono);font-size:13px;font-weight:700}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 7px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:3px;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--fg);line-height:1}
+.kb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.kb{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:50px}
+.kb .ks{display:flex;gap:4px;flex:0 0 auto}
+.kb span{font-size:13px;color:var(--fg-2);font-weight:600}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.stat-row .s{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat-row .s b{display:block;font-size:23px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--primary)}
+.stat-row .s span{font-size:12px;color:var(--fg-3);font-weight:600}
+
+/* 搜索 / 首页 / 详情 演示 */
+.sbar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:600}
+.sbar .i{color:var(--fg-3)}
+.sbar .cur{width:2px;height:16px;background:var(--primary)}
+.sbar .grow{flex:1}
+.sugg{display:grid;gap:2px;margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px}
+.sugg span{font-size:13px;padding:6px 10px;border-radius:8px;color:var(--fg-2)}
+.sugg span:hover{background:var(--surface-2)}
+.sugg span b{color:var(--primary)}
+.scols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+@media(max-width:520px){ .scols{grid-template-columns:1fr} }
+.scol{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 10px;min-width:0}
+.scol .sh{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;margin-bottom:6px}
+.scol .sh em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--fg-3);font-weight:700}
+.scol li{list-style:none;font-size:12.3px;color:var(--fg-2);padding:3px 0;border-top:1px dashed var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-banner{position:relative;height:104px;border-radius:12px;background:radial-gradient(120% 120% at 20% 10%, #4A4458, #23202B);color:#fff;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.home-banner b{font-size:14px;font-weight:800}
+.home-banner span{font-size:11.5px;color:#CBC4D8}
+.home-banner .tag{position:absolute;top:10px;left:12px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--primary);color:var(--on-primary)}
+.home-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 6px}
+.home-row b{font-size:12.5px;font-weight:800}
+.home-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+@media(max-width:520px){ .home-grid{grid-template-columns:repeat(3,1fr)} }
+.poster{aspect-ratio:3/4;border-radius:9px;background:linear-gradient(160deg,var(--surface-2),var(--surface));border:1px solid var(--line);display:flex;align-items:flex-end;padding:6px;font-size:10.5px;font-weight:700;color:var(--fg-2);overflow:hidden}
+.detail-mock{display:grid;grid-template-columns:86px 1fr;gap:12px}
+.detail-mock .cover{aspect-ratio:3/4;border-radius:11px;background:linear-gradient(160deg,#4A4458,#23202B);border:1px solid var(--line)}
+.detail-mock h4{font-size:16px;font-weight:800;line-height:1.3}
+.detail-mock .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.detail-mock .intr{margin-top:8px;font-size:12.5px;color:var(--fg-2);display:grid;gap:5px}
+.detail-mock .intr i{display:block;height:8px;border-radius:99px;background:var(--surface-2)}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.ep{height:34px;display:grid;place-items:center;border-radius:9px;background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--fg-2)}
+.ep.on{background:var(--primary);color:var(--on-primary)}
+.actbar{display:flex;flex-wrap:wrap;gap:6px}
+.actbar .ab{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:var(--surface-2);font-size:12.3px;font-weight:700;color:var(--fg-2)}
+.actbar .ab.hl{background:var(--primary);color:var(--on-primary)}
+.actbar .ab .i{width:14px;height:14px}
+
+/* 字幕样式预览 */
+.subscreen{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#3D3C44 0%,#26252C 100%)}
+.subscreen::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg, rgba(255,255,255,.03) 0 2px, transparent 2px 10px)}
+.subtext{position:absolute;left:5%;right:5%;bottom:var(--sb,8%);text-align:center;font-size:var(--sf,22px);line-height:1.4;color:var(--sc,#fff);background:rgba(0,0,0,var(--sbk,.35));padding:2px 8px;border-radius:4px;text-shadow:0 0 var(--sow,2px) var(--so,#000), 0 2px var(--sow,2px) var(--so,#000);transition:font-size .15s,background .15s,bottom .15s}
+.subctl{display:grid;gap:8px;margin-top:12px}
+.subctl .r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.subctl .r>span{font-size:12.3px;font-weight:700;color:var(--fg-3);min-width:52px}
+.subctl .r .seg button{padding:4px 10px;font-size:12px}
+
+/* 主题色卡 */
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 8px;font-size:12.5px;font-weight:700;color:var(--fg-2);cursor:pointer}
+.sw i{width:22px;height:22px;border-radius:50%;background:var(--c);display:block;border:2px solid var(--bg)}
+.sw.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-c);color:var(--fg)}
+
+/* 一起看聊天 */
+.chat{display:grid;gap:6px}
+.chat-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.3px;font-weight:800;color:var(--fg);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.chat-h .onl{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--ok);font-weight:700}
+.bub{max-width:82%;padding:7px 11px;border-radius:13px;font-size:12.8px;line-height:1.45}
+.bub.them{background:var(--surface);border:1px solid var(--line);color:var(--fg-2);justify-self:start;border-bottom-left-radius:4px}
+.bub.me{background:var(--primary);color:var(--on-primary);justify-self:end;border-bottom-right-radius:4px}
+.chat-in{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 13px;font-size:12.3px;color:var(--fg-3);margin-top:2px}
+.chat-in .chip{cursor:default}
+
+/* 隐私列表 */
+.priv-list{display:grid;gap:6px;margin-top:6px}
+.priv-list .r{display:flex;align-items:flex-start;gap:8px;font-size:13.3px;color:var(--fg-2)}
+.priv-list .r .i{width:16px;height:16px;margin-top:3px;color:var(--primary)}
+
+/* 常见问题折叠 */
+.acc{display:grid;gap:8px}
+.acc-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.acc-q{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:transparent;padding:14px 16px;font-size:14px;font-weight:800;cursor:pointer;color:var(--fg)}
+.acc-q .i{transition:transform .2s var(--ease);color:var(--fg-3)}
+.acc-item.open .acc-q .i{transform:rotate(180deg)}
+.acc-a{max-height:0;overflow:hidden;transition:max-height .28s var(--ease)}
+.acc-item.open .acc-a{max-height:420px}
+.acc-a p{padding:0 16px 14px;font-size:13.5px;color:var(--fg-2)}
 
 /* ========== 仓库卡 ========== */
 .repo{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.repo .rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:22px 24px;border-bottom:1px solid var(--line)}
-@media(max-width:600px){ .repo .rhead{padding:20px;flex-direction:column;align-items:flex-start} .repo .rhead .btn{width:100%} }
+.repo .rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line)}
+@media(max-width:600px){ .repo .rhead{padding:18px;flex-direction:column;align-items:flex-start} .repo .rhead .btn{width:100%} }
 .repo .rname{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:800;min-width:0}
 .repo .rname svg{width:24px;height:24px;fill:var(--fg);flex-shrink:0}
 .repo .rname .owner{color:var(--fg-3);font-weight:600}
 .repo .rname .rp{min-width:0;word-break:break-word}
-.rmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
-@media(max-width:600px){ .rmeta{grid-template-columns:1fr} }
-.rmeta .c{padding:18px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-@media(max-width:600px){ .rmeta .c{padding:16px 20px;border-right:none} }
+.rmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media(max-width:600px){ .rmeta{grid-template-columns:1fr 1fr} }
+.rmeta .c{padding:16px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .rmeta .c .k{font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--fg-3)}
 .rmeta .c .v{font-size:14.5px;font-weight:800;margin-top:4px;word-break:break-word;overflow-wrap:anywhere}
-.rmeta .c .v.mono{font-size:13px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;padding:18px 24px}
-@media(max-width:600px){ .tags{padding:16px 20px} }
+.rmeta .c .v.mono{font-size:12.5px;font-family:var(--mono)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:16px 22px}
 .tags span{font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--surface-2);color:var(--fg-2)}
 .tags span.hl{background:var(--primary-c);color:var(--on-primary-c)}
+.starchart{margin:0 22px 20px;border:1px solid var(--line);border-radius:var(--radius-s);background:#fff;overflow:hidden}
+.sc-mount svg{width:100%;height:auto;display:block}
 
-/* ========== 免责警示 ========== */
-.notice{background:var(--danger-c);color:var(--on-danger-c);border:1px solid var(--danger);border-radius:var(--radius);padding:26px}
-@media(max-width:600px){ .notice{padding:20px} }
-.notice .head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
-.notice .head .ic{width:40px;height:40px;border-radius:12px;background:var(--danger);color:#fff;display:grid;place-items:center;flex-shrink:0}
-.notice .head .ic svg{width:22px;height:22px}
-.notice .head h2{font-size:18px;font-weight:900}
-.notice p{font-size:14px;margin-bottom:10px}
-.notice p:last-of-type{margin-bottom:0}
-.notice .final{margin-top:14px;padding:13px 16px;border-radius:12px;background:rgba(179,38,30,.12);font-weight:800}
+/* ========== 免责声明 / 广告警示 ========== */
+.notice{background:var(--danger-c);color:var(--on-danger-c);border:1px solid var(--danger);border-radius:var(--radius);padding:22px;min-width:0}
+.legal{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;min-width:0}
+.notice .head,.legal .head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.notice .head .ic,.legal .head .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.notice .head .ic{background:var(--danger);color:#fff}
+.legal .head .ic{background:var(--primary-c);color:var(--on-primary-c)}
+.notice .head .ic svg,.legal .head .ic svg{width:20px;height:20px}
+.notice .head h2,.legal .head h2{font-size:17px;font-weight:900}
+.notice p,.legal p{font-size:13.8px;margin-bottom:9px}
+.notice p:last-of-type,.legal p:last-of-type{margin-bottom:0}
+.legal ul{list-style:none;display:grid;gap:6px;margin-bottom:10px}
+.legal ul li{position:relative;padding-left:15px;font-size:13.6px;color:var(--fg-2)}
+.legal ul li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.notice .final,.legal .final{margin-top:12px;padding:11px 14px;border-radius:12px;font-weight:800;font-size:13.8px}
+.notice .final{background:rgba(179,38,30,.12)}
+.legal .final{background:var(--surface-2)}
 @media(prefers-color-scheme:dark){ .notice .final{background:rgba(242,184,181,.16)} }
 
-/* ========== 页脚 ========== */
-footer{border-top:1px solid var(--line);margin-top:20px;padding:30px 0 44px}
-.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
-.foot .cp{font-size:12.8px;color:var(--fg-3)}
-.foot .lk{display:flex;flex-wrap:wrap;gap:6px}
-.foot .lk a{font-size:12.8px;color:var(--fg-2);padding:6px 12px;border-radius:999px}
-.foot .lk a:hover{background:var(--surface)}
-@media(max-width:600px){ .foot{flex-direction:column;align-items:flex-start} }
-
 /* ========== 最新更新 ========== */
-.changelog{margin-top:22px;max-width:660px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:14px 16px;box-shadow:var(--shadow)}
-.cl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--fg-3);margin-bottom:8px}
+.changelog{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:13px 15px;box-shadow:var(--shadow)}
+.cl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--fg-3);margin-bottom:6px}
 .cl-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px var(--primary-c);flex-shrink:0}
 .cl-label{font-weight:700;color:var(--fg-2)}
 .cl-ver{font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
 .cl-more{margin-left:auto;font-size:12px;color:var(--fg-3);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .cl-more:hover{color:var(--primary)}
-.cl-body{font-size:13.5px;color:var(--fg-2);line-height:1.65}
-.cl-body h4{font-size:13px;font-weight:800;color:var(--fg);margin:8px 0 5px}
+.cl-body{font-size:13px;color:var(--fg-2);line-height:1.6}
+.cl-body h4{font-size:12.8px;font-weight:800;color:var(--fg);margin:7px 0 4px}
 .cl-body h4:first-child{margin-top:0}
-.cl-body ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}
-.cl-body li{position:relative;padding-left:13px}
+.cl-body ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.cl-body li{position:relative;padding-left:12px}
 .cl-body li::before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--primary)}
-.cl-body code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;padding:1px 5px;border-radius:5px;background:var(--surface-2);color:var(--fg)}
+.cl-body code{font-family:var(--mono);font-size:.9em;padding:1px 5px;border-radius:5px;background:var(--surface-2);color:var(--fg)}
 .cl-body a{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
 .cl-body strong{color:var(--fg);font-weight:800}
-.cl-body p{margin:6px 0}
+.cl-body p{margin:5px 0}
 .cl-skel{color:var(--fg-3);font-size:13px}
-/* Star 历史：直接嵌官方 SVG，只换线色、去水印 */
-.starchart{margin:0 24px 22px;border:1px solid var(--line);border-radius:var(--radius-s);
-  background:#fff;overflow:hidden}
-.sc-mount svg{width:100%;height:auto;display:block}
-@media(max-width:600px){.starchart{margin:0 16px 18px}}
-.card .lk{color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+/* ========== 页脚 ========== */
+footer{border-top:1px solid var(--line);margin-top:20px;padding:28px 0 40px}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.foot .cp{font-size:12.5px;color:var(--fg-3)}
+.foot .lk{display:flex;flex-wrap:wrap;gap:4px}
+.foot .lk a{font-size:12.5px;color:var(--fg-2);padding:6px 11px;border-radius:999px}
+.foot .lk a:hover{background:var(--surface)}
+@media(max-width:600px){ .foot{flex-direction:column;align-items:flex-start} }
+
+/* 减少动态偏好 */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
 </style>
 </head>
-<body>
+<body id="top">
+
+<!-- 图标精灵 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="i-mini" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-sub" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h6M15 11h2M7 15h4M13 15h4"/></symbol>
+<symbol id="i-cast" viewBox="0 0 24 24"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+<symbol id="i-live" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></symbol>
+<symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2A10 10 0 0 0 8.8 21.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .3.3.6.9.6 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h1M7 8v8M11 4v16M15 7v10M19 10v4M22 12h-1"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></symbol>
+<symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="m17 2-5 5-5-5M8 13h2M12 13h4"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0 0 20c1.7 0 2.5-1.2 2.5-2.5 0-1.4-1.2-2-1.2-3.2 0-1.1.9-2 2-2H17a5 5 0 0 0 5-5c0-3.6-4.5-7.3-10-7.3z"/><path d="M7.5 10.5h.01M10.5 6.5h.01M15 7.5h.01"/></symbol>
+<symbol id="i-ratio" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="7" y="8" width="10" height="8" rx="1"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/></symbol>
+<symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 17V5M7 10l5-5 5 5M4 21h16"/></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 20V4"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a2 2 0 0 1 2-2h1l1.5-6.5A2 2 0 0 1 10.4 4h3.2a2 2 0 0 1 1.9 1.5L17 12h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 12v8M13 8v12"/></symbol>
+</defs></svg>
 
 <header class="topbar">
   <div class="container bar">
-    <div class="brand">
+    <a class="brand" href="#top">
       <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2.2"/><path d="M8 21h8M12 17v4"/></svg></span>
       <span class="txt">TVBox Web</span>
-    </div>
+    </a>
     <nav class="acts">
-      <a href="#features"><span class="lb">功能</span></a>
-      <a href="#guide"><span class="lb">使用</span></a>
-      <a href="#repo"><span class="lb">仓库</span></a>
+      <a href="#unique"><span class="lb">独有</span></a>
+      <a href="#player"><span class="lb">播放</span></a>
+      <a href="#engines"><span class="lb">内核</span></a>
+      <a href="#subs"><span class="lb">字幕</span></a>
+      <a href="#urlapi"><span class="lb">API</span></a>
       <a href="https://silverbullet-liang.github.io/tvbox-web/status/">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
         <span class="lb">状态</span>
       </a>
       <a href="https://github.com/silverbullet-liang/tvbox-web" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 8.8 21.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .3.3.6.9.6 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 8.8 21.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .3.3.6.9.6 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
         <span class="lb">GitHub</span>
       </a>
     </nav>
   </div>
+  <span class="prog" id="scrollProg"></span>
 </header>
 
 <main>
   <!-- Hero -->
   <section class="hero">
     <span class="blob b1"></span><span class="blob b2"></span>
-    <div class="container inner">
-      <span class="pill">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-4z"/></svg>
-        开源 · AGPL-3.0 · 无广告
-      </span>
-      <h1>一个 HTML，<em>打开即用的影视中心</em></h1>
-      <p class="sub">纯前端 · 单文件 · 零构建的影视聚合播放器，界面支持八种语言。多源并行搜索，播放干净利落，支持投屏、选集、倍速与键盘快捷键。支持字幕导入与浏览器内实时字幕；广告自动跳过，可用规则判定，也可切到浏览器本地小模型；选集上方一键下载整集。同时提供公开 CDN，可一行代码嵌入你自己的页面。</p>
-      <div class="cta">
-        <a class="btn primary" href="https://silverbullet-liang.github.io/tvbox-web/" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          立即体验
-        </a>
-        <a class="btn ghost" href="https://github.com/silverbullet-liang/tvbox-web" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 3 12l5 6M16 6l5 6-5 6"/></svg>
-          查看源码
-        </a>
-        <a class="btn ghost" href="https://silverbullet-liang.github.io/tvbox-web/status/">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
-          源状态
-        </a>
-      </div>
-
-      <div class="cta cta-split">
-        <a class="btn ghost" href="https://silverbullet-liang.github.io/tvbox-web/lite.html" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
-          Mini 版
-        </a>
-        <button class="btn ghost" data-copy="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v2.1.1/dist/tvbox-web.min.js">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-          <span class="lbl">复制 CDN</span>
-        </button>
-      </div>
-
-      <div class="changelog" id="changelog" aria-live="polite">
-        <div class="cl-head">
-          <span class="cl-dot"></span>
-          <span class="cl-label">最新更新</span>
-          <span class="cl-ver" id="clVer">读取中…</span>
-          <a class="cl-more" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/CHANGELOG.md" target="_blank" rel="noopener">完整日志</a>
+    <div class="container">
+      <div class="hero-grid">
+        <div class="inner">
+          <span class="pill">
+            <svg class="i sm"><use href="#i-shield"/></svg>
+            开源 · AGPL-3.0 · 无广告 · 单文件
+          </span>
+          <h1>一个 HTML，<em>打开即用的影视中心</em></h1>
+          <p class="sub">纯前端 · 单文件 · 零构建的影视聚合播放器，界面支持八种语言。22 个采集源并行搜索，8 种播放器内核按需切换，播放干净利落；支持字幕导入、在线字幕与浏览器内实时字幕；广告自动跳过（规则 / 本地模型两档）；整集下载、一起看、加密备份一应俱全。同时提供公开 CDN，可一行代码嵌入你自己的页面。</p>
+          <div class="cta">
+            <a class="btn primary" href="https://silverbullet-liang.github.io/tvbox-web/" target="_blank" rel="noopener">
+              <svg class="i"><use href="#i-play"/></svg>
+              立即体验
+            </a>
+            <a class="btn ghost" href="https://github.com/silverbullet-liang/tvbox-web" target="_blank" rel="noopener">
+              <svg class="i"><use href="#i-code"/></svg>
+              查看源码
+            </a>
+            <a class="btn ghost" href="https://silverbullet-liang.github.io/tvbox-web/status/">
+              <svg class="i"><use href="#i-signal"/></svg>
+              源状态
+            </a>
+          </div>
+          <div class="cta-split">
+            <a class="btn ghost" href="https://silverbullet-liang.github.io/tvbox-web/lite.html" target="_blank" rel="noopener">
+              <svg class="i"><use href="#i-phone"/></svg>
+              Mini 轻量版
+            </a>
+            <button class="btn ghost" type="button" data-copy="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.5.4/dist/tvbox-web.min.js">
+              <svg class="i"><use href="#i-copy"/></svg>
+              <span class="lbl">复制 CDN 地址</span>
+            </button>
+          </div>
+          <div class="stats">
+            <div class="s"><b id="heroVer">v3.5.4</b><span>当前版本</span></div>
+            <div class="s"><b><span id="srcTotal">22</span></b><span>内置采集源</span></div>
+            <div class="s"><b>8</b><span>播放器内核</span></div>
+            <div class="s"><b>8</b><span>界面语言</span></div>
+          </div>
         </div>
-        <div class="cl-body" id="clBody"><div class="cl-skel">正在从 GitHub 获取更新日志…</div></div>
+
+        <div class="hero-art">
+          <div class="pm" role="img" aria-label="播放器界面示意：片名、进度条、控件条与广告跳过提示">
+            <div class="screen">
+              <div class="top"><b>庆余年 · 第 2 集</b><span class="chip">线路 feifan</span><span class="chip">1080P</span></div>
+              <div class="toast"><svg class="i"><use href="#i-zap"/></svg>已跳过广告 · 00:15<button type="button">取消</button></div>
+              <div class="center">
+                <span class="cbtn" style="position:relative">
+                  <svg class="i"><use href="#i-play"/></svg>
+                  <small>点击播放</small>
+                </span>
+              </div>
+              <div class="bottom">
+                <div class="track"><i></i><b></b></div>
+                <div class="ctrl">
+                  <span class="b"><svg class="i"><use href="#i-pause"/></svg></span>
+                  <span class="t">12:34 / 45:00</span>
+                  <span class="sp"></span>
+                  <span class="b hidemb"><svg class="i"><use href="#i-sub"/></svg></span>
+                  <span class="b hidemb"><svg class="i"><use href="#i-cast"/></svg></span>
+                  <span class="b"><svg class="i"><use href="#i-list"/></svg></span>
+                  <span class="b"><svg class="i"><use href="#i-set"/></svg></span>
+                  <span class="b hidemb"><svg class="i"><use href="#i-mini"/></svg></span>
+                  <span class="b"><svg class="i"><use href="#i-users"/></svg><span class="bdg">3</span></span>
+                  <span class="b"><svg class="i"><use href="#i-full"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="cap">播放器界面示意 · 全部控件由本站控件层提供，第三方内核不显示自带控制条</p>
+
+          <div class="changelog" id="changelog" aria-live="polite">
+            <div class="cl-head">
+              <span class="cl-dot"></span>
+              <span class="cl-label">最新更新</span>
+              <span class="cl-ver" id="clVer">读取中…</span>
+              <a class="cl-more" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/CHANGELOG.md" target="_blank" rel="noopener">完整日志</a>
+            </div>
+            <div class="cl-body" id="clBody"><div class="cl-skel">正在从 GitHub 获取更新日志…</div></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 重点功能 -->
-  <section class="section" id="features">
+  <!-- 目录 -->
+  <nav class="toc-wrap" aria-label="页面目录">
+    <div class="container">
+      <div class="toc">
+        <a href="#unique"><b>01</b>独有功能</a>
+        <a href="#compare"><b>02</b>Pro / Mini 对比</a>
+        <a href="#start"><b>03</b>快速开始</a>
+        <a href="#usage"><b>04</b>使用说明</a>
+        <a href="#sources"><b>05</b>数据源</a>
+        <a href="#search"><b>06</b>搜索</a>
+        <a href="#home"><b>07</b>首页</a>
+        <a href="#detail"><b>08</b>详情选集</a>
+        <a href="#player"><b>09</b>播放器</a>
+        <a href="#engines"><b>10</b>播放器内核</a>
+        <a href="#subs"><b>11</b>字幕</a>
+        <a href="#adskip"><b>12</b>跳过广告</a>
+        <a href="#download"><b>13</b>整集下载</a>
+        <a href="#together"><b>14</b>一起看</a>
+        <a href="#backup"><b>15</b>数据备份</a>
+        <a href="#settings"><b>16</b>外观与设置</a>
+        <a href="#urlapi"><b>17</b>URL / API</a>
+        <a href="#tvbox"><b>18</b>TVBox 配置</a>
+        <a href="#cdn"><b>19</b>组件库与 SDK</a>
+        <a href="#structure"><b>20</b>项目结构</a>
+        <a href="#compat"><b>21</b>浏览器兼容</a>
+        <a href="#faq"><b>22</b>常见问题</a>
+        <a href="#dev"><b>23</b>开发与许可</a>
+        <a href="#repo"><b>24</b>仓库</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 01 独有功能 -->
+  <section class="section" id="unique">
     <div class="container">
       <div class="sec-title">
-        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg></span>
-        <div><h2>重点功能</h2><p>该有的都有，不该有的一个都没有</p></div>
+        <span class="ic"><svg class="i"><use href="#i-wand"/></svg></span>
+        <div><div class="no">01</div><h2>独有功能 — 这个项目为什么不一样</h2><p>该有的都有，不该有的一个都没有</p></div>
+      </div>
+      <p class="lead">以下能力全部在浏览器本地完成，不需要任何自建服务器。</p>
+      <div class="grid u">
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-mic"/></svg></div>
+          <h3><span class="n">01</span>本地实时字幕</h3>
+          <p>没有字幕的外语片也能看。音频不出设备，识别在本机进行；提供 <b>7 款模型</b>（4 款多语种 + 3 款英文专用），按设备性能推荐档位，首次使用下载后即可离线使用。</p>
+          <p>支持「预识别」：用第二个静音解码实例提前读取后面几秒的音频先算好字幕缓存，播到那里直接显示，命中缓存时延迟接近 0。</p>
+          <div class="demo">
+            <div class="cap"><svg class="i"><use href="#i-wave"/></svg>音频不出浏览器</div>
+            <div class="wave" aria-hidden="true">
+              <i style="--h:30%;--d:0s"></i><i style="--h:55%;--d:.1s"></i><i style="--h:80%;--d:.2s"></i><i style="--h:45%;--d:.3s"></i><i style="--h:90%;--d:.4s"></i><i style="--h:60%;--d:.5s"></i><i style="--h:35%;--d:.6s"></i><i style="--h:75%;--d:.7s"></i><i style="--h:50%;--d:.8s"></i><i style="--h:85%;--d:.9s"></i><i style="--h:40%;--d:1s"></i><i style="--h:65%;--d:1.1s"></i><i style="--h:30%;--d:1.2s"></i><i style="--h:55%;--d:1.3s"></i><i style="--h:70%;--d:1.4s"></i><i style="--h:45%;--d:1.5s"></i>
+            </div>
+            <div class="subline">这是一句本地识别出来的字幕</div>
+            <div class="dmeta"><span class="chip hl">预识别命中 · 延迟 0s</span><span class="chip">Whisper Small</span><span class="chip">中文</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-zap"/></svg></div>
+          <h3><span class="n">02</span>自动跳过视频内广告</h3>
+          <p>针对视频流里的固定模板广告，用<b>三路证据</b>在本地判断并跳过：中央三色按钮像素占比、音频指纹（40 维对数频带能量）、红金配色占比。逐像素判断放进 Web Worker，不阻塞播放；跳过时可「取消」回到原位置。另有可下载的<b>本地 ONNX 识别模型</b>（模型版）可选。</p>
+          <div class="demo">
+            <div class="meter"><div class="h"><span>中央三色按钮</span><em>权重 0.40</em></div><div class="m"><i style="--w:58%"></i></div></div>
+            <div class="meter"><div class="h"><span>音频指纹（40 维）</span><em>权重 0.40</em></div><div class="m"><i style="--w:61%"></i></div></div>
+            <div class="meter"><div class="h"><span>红金配色</span><em>权重 0.20</em></div><div class="m"><i style="--w:49%"></i></div></div>
+            <div class="dmeta"><span class="chip hl">加权 0.87 ≥ 阈值 0.85</span><span class="chip">已跳过 00:15 · 可取消</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-cpu"/></svg></div>
+          <h3><span class="n">03</span>8 种播放器内核，按需下载</h3>
+          <p>内置内核（原生 <code>&lt;video&gt;</code> + hls.js）、hls.js、dash.js、Shaka Player、flv.js、mpegts.js、Movi Player、pup-video-player。</p>
+          <p>未就绪的内核在选择时弹出下载进度弹窗，完成后缓存到浏览器本地并标记「已就绪」；所有内核设置都是<b>本片设置</b>，不改变全局默认。第三方内核<b>只用它的播放能力</b>，自带控件条一律隐藏。</p>
+          <div class="demo">
+            <div class="chips">
+              <span class="chip">内置</span><span class="chip">hls.js</span><span class="chip">dash.js</span><span class="chip">Shaka</span><span class="chip">flv.js</span><span class="chip">mpegts.js</span><span class="chip">Movi</span><span class="chip hl">pup-video</span>
+            </div>
+            <div class="dl-row" style="margin-top:10px">
+              <div class="h"><span>pup-video-player 下载中</span><span>62%</span></div>
+              <div class="prog"><i style="--w:62%"></i></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-dl"/></svg></div>
+          <h3><span class="n">04</span>整集下载（含格式探测与转封装）</h3>
+          <p>选集操作栏的「下载本集」提供三种方式：<b>M3U8 → MP4</b>（抓取全部分片并用 ffmpeg.wasm 按需转封装）、<b>MP4 直链</b>（直接保存源文件）、<b>WebM 边看边录</b>（实时录制当前画面与声音）。下载前按文件头探测真实格式；结果存入 IndexedDB（LRU 300 MB），再次下载直接取缓存。</p>
+          <div class="demo">
+            <div class="dl-row"><div class="h"><span>M3U8 → MP4 · 下载分片</span><span>68%</span></div><div class="prog"><i style="--w:68%"></i></div></div>
+            <div class="dl-row"><div class="h"><span>ffmpeg.wasm 转封装</span><span>34%</span></div><div class="prog"><i style="--w:34%"></i></div></div>
+            <div class="dmeta"><span class="chip">MP4 直链</span><span class="chip">WebM 边看边录</span><span class="chip hl">IndexedDB 缓存</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-users"/></svg></div>
+          <h3><span class="n">05</span>一起看（同一部片的实时聊天）</h3>
+          <p>按影视生成房间（不同采集源不合并），基于公共 MQTT 节点实时聊天：在线人员列表、未读红点、已读同步、断线自动重连；侧栏可生成 <code>TVC1:</code> 开头的分享串，对方粘贴或从剪贴板即可加入，自动定位片源、线路、集数与进度。</p>
+          <div class="demo">
+            <div class="chat">
+              <div class="chat-h"><span>一起看 · 庆余年</span><span class="onl"><svg class="i sm"><use href="#i-users"/></svg>在线 3</span></div>
+              <div class="bub them">第 8 集高能</div>
+              <div class="bub me">来了来了</div>
+              <div class="bub them">进度同步到 12:30</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-key"/></svg></div>
+          <h3><span class="n">06</span>加密数据备份（.tvcbak）</h3>
+          <p>一键把所有本机数据（收藏、设置、历史、播放位置、头像、昵称、一起看开关、聊天记录）加密导出为 <code>tvbox-backup-YYYYMMDD-HHmm.tvcbak</code>；导入时输入导出时的密钥即可恢复。</p>
+          <p>JSON → GZIP → XOR → RC4 → AES-GCM-256，密钥经 PBKDF2-SHA256（200000 次）派生，密钥不保存、不上传。</p>
+          <div class="demo">
+            <div class="flow">
+              <span class="nd">JSON</span><span class="ar">→</span>
+              <span class="nd">GZIP</span><span class="ar">→</span>
+              <span class="nd">XOR</span><span class="ar">→</span>
+              <span class="nd">RC4</span><span class="ar">→</span>
+              <span class="nd hl">AES-GCM-256</span>
+            </div>
+            <div class="dmeta"><span class="chip">PBKDF2-SHA256 × 200000</span><span class="chip">.tvcbak</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-sub"/></svg></div>
+          <h3><span class="n">07</span>在线字幕检索（含验证码本地识别）</h3>
+          <p>播放器字幕面板内置在线字幕：<b>字幕库（中文）</b>与 <b>OpenSubtitles</b> 两个来源可勾选；字幕库的验证码由浏览器本地识别（int8 量化 MLP 模型，约 69 KB，不联网、不上传验证码图片），识别通过后下载 zip 并自动取第一个字幕文件。</p>
+          <div class="demo">
+            <div class="dmeta"><span class="chip hl">字幕库 · 中文</span><span class="chip">OpenSubtitles</span></div>
+            <div class="dmeta"><span class="chip">models/digits.int8.json</span><span class="chip">≈ 69 KB</span><span class="chip">本地推理 · 不联网</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-code"/></svg></div>
+          <h3><span class="n">08</span>极简内嵌、分享影视、URL 参数与伪 JSON API</h3>
+          <p><code>?embed=1</code> 极简内嵌播放器：首帧就是纯黑播放器，只剩进度条与播放/暂停，适合 iframe 嵌入。「分享」按钮生成影视链接（可选跟随播放设置、跟随播放进度、极简播放器），实时自动复制。任意状态都能用 URL 参数直达。加 <code>api=1</code> 页面不渲染界面，直接输出 JSON。</p>
+          <div class="demo">
+            <pre style="margin-top:0"><code>?src=ffzy&amp;id=12345&amp;ep=2&amp;embed=1
+?api=1&amp;q=庆余年</code></pre>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-tv"/></svg></div>
+          <h3><span class="n">09</span>TVBox 通用配置与源状态页</h3>
+          <p>仓库自带 <code>tvbox.txt</code>，可直接填进 TVBox / 影视仓 / OK影视 的「配置地址」；<code>status/</code> 下有源状态页，由 GitHub Actions 定时实测全部源的可用性并绘制历史。</p>
+          <div class="demo">
+            <div class="dmeta"><span class="chip hl">tvbox.txt</span><span class="chip">status/status.json</span><span class="chip">status/history.json</span><span class="chip">dns/index.html</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="fi"><svg class="i"><use href="#i-star"/></svg></div>
+          <h3><span class="n">10</span>其他</h3>
+          <p>纯前端单文件、<b>8 种界面语言</b>（简体中文 / 繁體中文 / English / 日本語 / 한국어 / Français / Deutsch / Español）、主题换肤（紫 / 黄 / 绿 / 蓝 + 深浅色）、播放器本片设置、画质与码率封顶、跳过片头片尾、长按 2x、投屏（Remote Playback → Presentation → Google Cast → AirPlay 自动降级）、小窗、键盘快捷键、错误日志导出、CORS 代理配额查看。</p>
+          <div class="demo">
+            <div class="dmeta">
+              <span class="chip">8 种语言</span><span class="chip">4 色主题 + 深浅色</span><span class="chip">本片设置</span><span class="chip">画质 / 码率封顶</span><span class="chip">跳过片头片尾</span><span class="chip">长按 2x</span><span class="chip">投屏</span><span class="chip">小窗</span><span class="chip">快捷键</span><span class="chip">错误日志导出</span><span class="chip">CORS 配额</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 对比 -->
+  <section class="section" id="compare" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-layers"/></svg></span>
+        <div><div class="no">02</div><h2>功能对比（Pro 与 Mini）</h2><p>同一个仓库，两个入口文件</p></div>
+      </div>
+      <div class="split" style="margin-bottom:16px">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-bolt"/></svg>Pro · <code>index.html</code><small style="font-weight:600;color:var(--fg-3)">约 650 KB</small></h3>
+          <p>全功能版：22 个内置采集源（18 个默认启用、4 个备用默认关闭），支持播放器内核切换、字幕与实时字幕、广告跳过、整集下载、一起看、加密备份等全部能力。</p>
+          <div class="chips" style="margin-top:10px"><span class="chip hl">全功能</span><span class="chip">8 内核</span><span class="chip">实时字幕</span><span class="chip">跳过广告</span><span class="chip">整集下载</span><span class="chip">一起看</span></div>
+        </div>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-phone"/></svg>Mini · <code>lite.html</code><small style="font-weight:600;color:var(--fg-3)">约 195 KB</small></h3>
+          <p>轻量版：4 个内置数据源，交互更精简，支持字幕导入，适合低配设备与快速部署。</p>
+          <div class="chips" style="margin-top:10px"><span class="chip">轻量</span><span class="chip">4 个数据源</span><span class="chip">字幕导入</span><span class="chip">8 种语言</span></div>
+        </div>
+      </div>
+      <div class="seg" id="cmpFilter" role="tablist" aria-label="筛选对比项" style="margin-bottom:12px">
+        <button type="button" class="on" data-f="all">全部</button>
+        <button type="button" data-f="both">双方都有</button>
+        <button type="button" data-f="pro">Pro 独有</button>
+      </div>
+      <div class="tbl">
+        <table class="cmp">
+          <thead><tr><th>能力</th><th>Mini</th><th>Pro</th></tr></thead>
+          <tbody id="cmpBody">
+            <tr data-c="both"><td>内置数据源</td><td>4 个</td><td>22 个（18 启用 + 4 备用）</td></tr>
+            <tr data-c="both"><td>多源并行搜索</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>搜索联想建议</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>搜索历史（自动记录、可一键清空）</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>源可用性检测（一键排除失效源）</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>自定义源</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>跨域代理（内置 / 关闭）</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>HLS 播放（hls.js）</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>播放器内核选择（8 种内核 / 按需下载 / 软硬解码 / 本片单独设置）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>画质切换 / 码率上限</td><td>画质</td><td>画质 + 码率上限</td></tr>
+            <tr data-c="both"><td>画幅比例</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>倍速（0.25x–5x）</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>选集 / 线路切换</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>全屏 / 小窗</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>键盘快捷键</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>投屏</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>记忆播放位置</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>长按 2x 倍速</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>打开自动全屏</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>跳过片头 / 片尾</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>播放方式（顺序 / 列表循环 / 单集循环 / 随机）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>播放器设置仅对当前影片生效（本片设置）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>历史记录保留条数设置</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>首页推荐（热门推荐 / 换一批 / 为你推荐）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>首页后台预加载（条数可调）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>一起看（MQTT 实时聊天 / 在线人数 / 未读红点 / 分享串）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>加密数据备份（.tvcbak 导出 / 导入）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>自动跳过广告（规则版 / 模型版）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>字幕导入（SRT / VTT / ASS / SSA，自动识别编码，支持拖放）</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>字幕样式（字体 / 字号 / 描边 / 背景 / 位置）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>在线字幕（字幕库 / OpenSubtitles）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>实时字幕（本地语音识别，7 款模型，预识别）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>整集下载（M3U8 → MP4 / MP4 直链 / WebM 边看边录 / 下载缓存）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>分享影视 / 极简内嵌播放器 / 伪 JSON API</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>主题换肤（4 色 + 深浅色）</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>界面字体（宋体 / MiSans / 思源）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="both"><td>界面语言（8 种）</td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>个人资料（头像 / 昵称）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+            <tr data-c="pro"><td>本地错误日志（可导出）</td><td><span class="no">—</span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg>支持</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 快速开始 -->
+  <section class="section" id="start" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-bolt"/></svg></span>
+        <div><div class="no">03</div><h2>快速开始</h2><p>下载一个 HTML 文件，用浏览器打开即可</p></div>
+      </div>
+      <p class="lead">无需后端、无需安装依赖、无需打包。界面基于 Material Design 3（mdui）。</p>
+      <div class="steps">
+        <div class="step">
+          <span class="n">1</span>
+          <div class="body">
+            <h4><svg class="i"><use href="#i-box"/></svg>直接打开</h4>
+            <p>下载 <code>index.html</code>，双击用浏览器打开。</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="n">2</span>
+          <div class="body">
+            <h4><svg class="i"><use href="#i-monitor"/></svg>本地服务器（推荐）</h4>
+            <pre><code>python3 -m http.server 8000</code></pre>
+            <p style="margin-top:6px">浏览器访问 <code>http://localhost:8000/index.html</code>。</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="n">3</span>
+          <div class="body">
+            <h4><svg class="i"><use href="#i-globe"/></svg>GitHub Pages</h4>
+            <p>Fork 本仓库 → <code>Settings</code> → <code>Pages</code> → Source 选择 <code>Deploy from a branch</code> → 分支 <code>main</code>、目录 <code>/ (root)</code> → 保存。稍后访问 <code>https://&lt;你的用户名&gt;.github.io/tvbox-web/</code>。</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="n">4</span>
+          <div class="body">
+            <h4><svg class="i"><use href="#i-cloud"/></svg>任意静态托管</h4>
+            <p><code>index.html</code> / <code>lite.html</code> 是自包含文件，直接放入 Nginx、对象存储或 CDN 即可对外提供服务。</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout warn">
+        <svg class="i"><use href="#i-alert"/></svg>
+        <div>部分接口不允许 <code>file://</code> 跨域请求，部分能力（实时字幕、加密备份）需要 <b>HTTPS 或 localhost</b>。若搜索无结果，请改用本地服务器或部署到 HTTPS。</div>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-code"/></svg>极简嵌入（iframe）<small>首帧即纯黑播放器，只剩进度条与播放 / 暂停</small></div>
+      <pre><code>&lt;iframe
+  src="https://silverbullet-liang.github.io/tvbox-web/index.html?src=ffzy&amp;id=12345&amp;ep=1&amp;embed=1"
+  style="width:100%;aspect-ratio:16/9;border:0"
+  allow="fullscreen; autoplay"&gt;
+&lt;/iframe&gt;</code></pre>
+      <div class="cta-split" style="margin-top:10px">
+        <button class="btn ghost sm" type="button" data-copy='<iframe src="https://silverbullet-liang.github.io/tvbox-web/index.html?src=ffzy&amp;id=12345&amp;ep=1&amp;embed=1" style="width:100%;aspect-ratio:16/9;border:0" allow="fullscreen; autoplay"></iframe>'>
+          <svg class="i sm"><use href="#i-copy"/></svg><span class="lbl">复制 iframe 代码</span>
+        </button>
+        <a class="btn ghost sm" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/docs/url-api-and-sources.md" target="_blank" rel="noopener">
+          <svg class="i sm"><use href="#i-ext"/></svg>完整参数文档
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 使用说明 -->
+  <section class="section" id="usage" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-book"/></svg></span>
+        <div><div class="no">04</div><h2>使用说明</h2><p>六步走完全流程 · 底部导航「首页 / 搜索 / 设置」</p></div>
+      </div>
+      <div class="grid">
+        <div class="step">
+          <span class="n">1</span>
+          <div class="body"><h4><svg class="i"><use href="#i-home"/></svg>首页</h4><p>热门推荐（可「换一批」）、历史记录、我的收藏。</p></div>
+        </div>
+        <div class="step">
+          <span class="n">2</span>
+          <div class="body"><h4><svg class="i"><use href="#i-search"/></svg>搜索</h4><p>输入片名，多个数据源并行返回结果，结果按源分栏，可切换线路；输入框为空时显示搜索历史。点卡片查看详情。</p></div>
+        </div>
+        <div class="step">
+          <span class="n">3</span>
+          <div class="body"><h4><svg class="i"><use href="#i-film"/></svg>详情与选集</h4><p>选择线路与剧集进入播放器；选集操作栏有「播放 / 收藏 / 下载 / 分享」。</p></div>
+        </div>
+        <div class="step">
+          <span class="n">4</span>
+          <div class="body"><h4><svg class="i"><use href="#i-play"/></svg>播放</h4><p>进度条、播放/暂停、画质、画幅、倍速、投屏、选集、字幕、播放器设置、全屏、小窗、一起看。</p></div>
+        </div>
+        <div class="step">
+          <span class="n">5</span>
+          <div class="body"><h4><svg class="i"><use href="#i-heart"/></svg>收藏 / 历史</h4><p>心形按钮收藏；播放过的内容自动进入历史；收藏与历史各有整页列表（支持清空）。</p></div>
+        </div>
+        <div class="step">
+          <span class="n">6</span>
+          <div class="body"><h4><svg class="i"><use href="#i-gear"/></svg>设置</h4><p>顶部有设置搜索；页面按「常用 / 功能 / 其他」三组卡片分组（播放器设置、数据源、字幕、外观与语言、首页与预加载、一起看与个人资料、广告识别、备份与记录、账户与条款、关于、数据管理）。</p></div>
+        </div>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-cpu"/></svg>键盘快捷键<small>播放器内生效</small></div>
+      <div class="kb-grid">
+        <div class="kb"><span class="ks"><span class="key">空格</span><span class="key">K</span></span><span>播放 / 暂停</span></div>
+        <div class="kb"><span class="ks"><span class="key">←</span><span class="key">→</span></span><span>快退 / 快进 10 秒</span></div>
+        <div class="kb"><span class="ks"><span class="key">J</span><span class="key">L</span></span><span>快退 / 快进 60 秒</span></div>
+        <div class="kb"><span class="ks"><span class="key">↑</span><span class="key">↓</span></span><span>音量 + / −</span></div>
+        <div class="kb"><span class="ks"><span class="key">M</span></span><span>静音切换</span></div>
+        <div class="kb"><span class="ks"><span class="key">F</span></span><span>全屏 / 退出全屏</span></div>
+        <div class="kb"><span class="ks"><span class="key">Esc</span></span><span>关闭 / 退出全屏</span></div>
+        <div class="kb"><span class="ks"><span class="key">P</span><span class="key">N</span></span><span>上一集 / 下一集</span></div>
+        <div class="kb"><span class="ks"><span class="key">0</span><span class="key">–</span><span class="key">9</span></span><span>跳转到 0% – 90%</span></div>
+        <div class="kb"><span class="ks"><span class="key">&gt;</span><span class="key">&lt;</span></span><span>加速 / 减速 0.25x</span></div>
+        <div class="kb"><span class="ks"><span class="key">E</span></span><span>切换选集面板</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 数据源 -->
+  <section class="section" id="sources" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-db"/></svg></span>
+        <div><div class="no">05</div><h2>数据源</h2><p>22 个采集源并行取数 · 苹果 CMS / MacCMS 标准 JSON 接口</p></div>
+      </div>
+      <div class="stat-row">
+        <div class="s"><b id="srcTotal2">22</b><span>采集源</span></div>
+        <div class="s"><b id="srcOn">18</b><span>默认启用</span></div>
+        <div class="s"><b id="srcBackup">4</b><span>备用默认关闭</span></div>
+        <div class="s"><b>1</b><span>豆瓣资源（首页）</span></div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-check"/></svg>启用（18）</h3>
+          <div class="chips">
+            <span class="chip">非凡资源</span><span class="chip">红牛资源</span><span class="chip">无尽资源</span><span class="chip">魔都资源</span><span class="chip">U 酷资源</span><span class="chip">360 资源（新域）</span><span class="chip">360 资源（老域）</span><span class="chip">爱剧资源</span><span class="chip">金鹰资源</span><span class="chip">电影天堂采集</span><span class="chip">虎牙资源</span><span class="chip">速播采集</span><span class="chip">木子资源</span><span class="chip">非凡影视 TV</span><span class="chip">暴风备用线</span><span class="chip">爱奇艺资源</span><span class="chip">红牛资源（新域）</span><span class="chip">金鹰资源（新域）</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-layers"/></svg>备用默认关闭（4）</h3>
+          <div class="chips">
+            <span class="chip off">火狐资源</span><span class="chip off">魔都采集</span><span class="chip off">光速资源</span><span class="chip off">JAC 资源</span>
+          </div>
+          <ul class="dot" style="margin-top:14px">
+            <li><b>豆瓣资源</b>：标签为「首页」，是首页专属源，只出现在数据源开关与「首页推荐源」选择里，<b>不参与搜索</b>；点它的推荐片会带片名跳到搜索页，由其它启用源去找片源。取数走豆瓣 rexxar 接口的“正在上映”集合（JSONP）。</li>
+            <li><b>子源显示原始线路名</b>：播放页的线路标签使用接口 <code>vod_play_from</code> 返回的原始线路名（如 <code>feifan</code>、<code>ffm3u8</code>），重名自动加序号。</li>
+          </ul>
+        </div>
+      </div>
+      <p style="font-size:13.5px;color:var(--fg-2);margin-top:12px">源列表保存在 <code>index.html</code> 的 <code>DEFAULT_SOURCES</code>，每个源被标记为「综合 / 短剧 / 体育 / 动漫 / 首页」等分类；可在「设置 → 数据源」单独开关，点开各源旁的说明可看到其 key。</p>
+
+      <div class="subhead"><svg class="i"><use href="#i-signal"/></svg>源可用性检测</div>
+      <div class="flow" style="margin-bottom:10px">
+        <span class="nd hl"><svg class="i"><use href="#i-search"/></svg>检测全部源 · 关键词「庆余年」</span><span class="ar">→</span>
+        <span class="nd">直连命中 · 标记「直连」</span><span class="ar">→</span>
+        <span class="nd">直连不通 · 自动走内置代理</span><span class="ar">→</span>
+        <span class="nd">两条都不通 · 自动停用该源</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--fg-2)">路径：<b>设置 → 数据源 → 检测全部源</b>。逐源实测取数（默认关键词「庆余年」，会覆盖所有源，包括已停用的），结果记在本机，可「重置状态」。检测通过直连命中的源会被标记为「直连」，后续优先直连。</p>
+
+      <div class="subhead"><svg class="i"><use href="#i-globe"/></svg>跨域代理<small>内置源均不发送 CORS 响应头，浏览器直连会被拦，取数由内置代理接管</small></div>
+      <div class="split">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-shield"/></svg>内置代理（默认）</h3>
+          <p>内置两个公开 CORS 代理，失败自动切换。未检测过的源直接走代理；检测确认可直连的源才先直连，省一次代理往返。</p>
+        </div>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-wifi"/></svg>关闭</h3>
+          <p>只直连，适合自建了同源反向代理的场合；关闭后内置源搜索会没有结果。</p>
+        </div>
+      </div>
+      <ul class="dot" style="margin-top:12px">
+        <li>「设置 → 网络与代理 → CORS 代理配额」可查看公共代理剩余额度。</li>
+        <li>代理只转发 API 请求（列表与详情），视频 m3u8 与 ts 分片仍直连。</li>
+      </ul>
+
+      <div class="subhead"><svg class="i"><use href="#i-box"/></svg>自定义源</div>
+      <div class="split">
+        <div>
+          <p style="font-size:13.5px;color:var(--fg-2)">「设置 → 数据源 → 添加自定义源」：填入名称与 CMS 采集接口地址，形如：</p>
+          <pre><code>https://example.com/api.php/provide/vod/</code></pre>
+        </div>
+        <ul class="dot">
+          <li>要求接口返回标准结构 <code>{code:1, list:[{vod_id, vod_name, ...}]}</code>，地址以 <code>http://</code> 或 <code>https://</code> 开头。</li>
+          <li>与内置源同 key 时视为覆盖；自定义源保存在本机浏览器（不随仓库同步），参与搜索与首页；点源行右侧「移除」可删除。</li>
+        </ul>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-signal"/></svg>源状态页</div>
+      <ul class="dot">
+        <li><a class="ln" href="https://silverbullet-liang.github.io/tvbox-web/status/" target="_blank" rel="noopener">status/</a> 由 GitHub Actions（<code>source-check.yml</code>，每 30 分钟）运行 <code>tools/check_sources.py</code> 实测所有源并写回 <code>status/status.json</code>、<code>status/history.json</code>。</li>
+        <li>显示每个源的状态（<code>ok</code> / <code>empty</code> / <code>fail</code>）、耗时、HTTP 状态、DNS 与 SSL 检测结果及历史走势。仓库另有 <code>dns/index.html</code>（DNS 解析检测展示页）。</li>
+        <li>源站随时可能失效或换域名；本仓库随版本调整列表，不承诺长期可用。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 06 搜索 -->
+  <section class="section" id="search" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-search"/></svg></span>
+        <div><div class="no">06</div><h2>搜索</h2><p>所有启用的源并发请求，单源返回即上屏</p></div>
+      </div>
+      <div class="split w">
+        <div class="panel">
+          <div class="sbar"><svg class="i"><use href="#i-search"/></svg><span>庆余年</span><span class="cur"></span><span class="grow"></span><span class="key">Esc</span></div>
+          <div class="sugg">
+            <span><b>庆余年</b> 第二季</span>
+            <span><b>庆余年</b> 全46集</span>
+            <span>检测到一起看分享，按回车加入</span>
+          </div>
+          <div class="scols">
+            <div class="scol"><div class="sh"><span>非凡资源</span><em>3 条</em></div><li>庆余年 第二季</li><li>庆余年</li><li>庆余年 番外</li></div>
+            <div class="scol"><div class="sh"><span>红牛资源</span><em>2 条</em></div><li>庆余年 第二季</li><li>庆余年</li></div>
+            <div class="scol"><div class="sh"><span>无尽资源</span><em>1 条</em></div><li>庆余年</li></div>
+          </div>
+          <div class="dmeta"><span class="chip">最近搜索</span><span class="chip">庆余年</span><span class="chip">三体</span><span class="chip">流浪地球</span><span class="chip hl">一键清空</span></div>
+        </div>
+        <ul class="dot">
+          <li><b>多源并行搜索</b>：输入关键词后，所有启用的源并发请求，单源返回即上屏，不等最慢的源；结果按源分栏，可切换线路。</li>
+          <li><b>搜索联想</b>：输入时给出联想建议。</li>
+          <li><b>搜索历史</b>：自动记录，可一键清空；输入框为空时展示。</li>
+          <li><b>搜索框识别一起看分享</b>：粘贴 <code>TVC1:</code> 分享串时提示「检测到一起看分享，按回车加入」，回车才解析。</li>
+          <li>搜索页底部为空态提示「输入关键词开始搜索 / 支持多个采集源同时搜索」。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 首页 -->
+  <section class="section" id="home" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-home"/></svg></span>
+        <div><div class="no">07</div><h2>首页</h2><p>热门推荐与「为你推荐」，空闲时后台预加载</p></div>
+      </div>
+      <div class="split w">
+        <div class="panel">
+          <div class="home-banner">
+            <span class="tag">热门推荐</span>
+            <b>庆余年 第二季</b>
+            <span>正在热播 · 全 46 集</span>
+          </div>
+          <div class="home-row"><b>为你推荐</b><span class="chip">换一批</span></div>
+          <div class="home-grid">
+            <div class="poster">庆余年</div><div class="poster">三体</div><div class="poster">狂飙</div><div class="poster">繁花</div>
+            <div class="poster">封神</div><div class="poster">流浪地球</div><div class="poster">漫长的季节</div><div class="poster">新剧</div>
+          </div>
+          <div class="dl-row" style="margin-top:12px">
+            <div class="h"><span>后台预加载（串行 · 每条间隔 0.8 秒）</span><span>2 / 4 部</span></div>
+            <div class="prog"><i style="--w:50%"></i></div>
+          </div>
+        </div>
+        <ul class="dot">
+          <li><b>热门推荐</b>（可「换一批」）与「为你推荐」，支持关闭（「首页推荐」开关；关闭后首页只保留历史记录与收藏，也不请求推荐数据）。</li>
+          <li><b>首页推荐源</b>：选择首页取数用哪个源；「首页」标签的源（如豆瓣资源）点击片名会跳到搜索页。</li>
+          <li><b>后台预加载</b>：空闲时预取首页推荐每部第一集的前几秒（串行进行，每条间隔 0.8 秒，可设预加载条数，默认 4 部；关掉即停止）。</li>
+          <li><b>历史记录</b>与<b>我的收藏</b>区块（含整页列表与清空）。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 详情与选集 -->
+  <section class="section" id="detail" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-film"/></svg></span>
+        <div><div class="no">08</div><h2>详情与选集</h2><p>线路按接口原始名 · 播放 / 收藏 / 下载 / 分享</p></div>
+      </div>
+      <div class="split w">
+        <div class="panel">
+          <div class="detail-mock">
+            <div class="cover"></div>
+            <div>
+              <h4>庆余年 第二季</h4>
+              <div class="meta"><span class="chip">2024</span><span class="chip">国产剧</span><span class="chip">古装</span><span class="chip hl">全 46 集</span></div>
+              <div class="intr"><i style="width:96%"></i><i style="width:88%"></i><i style="width:62%"></i></div>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <div class="cap" style="font-size:11.5px;color:var(--fg-3);font-weight:600;margin-bottom:6px">线路（vod_play_from 原始线路名）</div>
+            <div class="chips"><span class="chip hl">feifan</span><span class="chip">ffm3u8</span><span class="chip">hnm3u8</span></div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="cap" style="font-size:11.5px;color:var(--fg-3);font-weight:600;margin-bottom:6px">选集</div>
+            <div class="eps"><span class="ep">1</span><span class="ep on">2</span><span class="ep">3</span><span class="ep">4</span><span class="ep">5</span><span class="ep">6</span><span class="ep">7</span><span class="ep">8</span><span class="ep">9</span><span class="ep">10</span><span class="ep">11</span><span class="ep">12</span></div>
+          </div>
+          <div class="actbar" style="margin-top:14px">
+            <span class="ab hl"><svg class="i"><use href="#i-play"/></svg>播放</span>
+            <span class="ab"><svg class="i"><use href="#i-heart"/></svg>收藏</span>
+            <span class="ab"><svg class="i"><use href="#i-dl"/></svg>下载</span>
+            <span class="ab"><svg class="i"><use href="#i-share"/></svg>分享</span>
+          </div>
+        </div>
+        <ul class="dot">
+          <li>详情页显示片名、封面、简介、类型、年份、备注等；选择线路（按接口原始线路名）与剧集。</li>
+          <li>选集操作栏的三个按钮：<b>播放 / 收藏 / 下载</b>，外加<b>分享</b>。</li>
+          <li>「选了片子还没选集」时可以按集跳转；播放时播放器内也有选集面板（<code>E</code> 键打开）。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 播放器 -->
+  <section class="section" id="player" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-play"/></svg></span>
+        <div><div class="no">09</div><h2>播放器</h2><p>干净控件条 · 全部设置仅对本片生效</p></div>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-set"/></svg>控件条与进度</div>
+      <div class="split w">
+        <div class="pm" role="img" aria-label="播放器控件条示意">
+          <div class="screen">
+            <div class="top"><b>庆余年 · 第 2 集</b><span class="chip">线路 feifan</span><span class="chip">1080P</span></div>
+            <div class="center">
+              <span class="cbtn" style="position:relative">
+                <svg class="i"><use href="#i-play"/></svg>
+                <small>点击播放</small>
+              </span>
+            </div>
+            <div class="bottom">
+              <div class="track"><i style="width:42%"></i><b style="left:42%"></b></div>
+              <div class="ctrl">
+                <span class="b"><svg class="i"><use href="#i-pause"/></svg></span>
+                <span class="t">0:12 / 45:00</span>
+                <span class="sp"></span>
+                <span class="b"><span class="tx">1080P</span></span>
+                <span class="b hidemb"><span class="tx">16:9</span></span>
+                <span class="b hidemb"><span class="tx">1.0x</span></span>
+                <span class="b hidemb"><svg class="i"><use href="#i-cast"/></svg></span>
+                <span class="b"><svg class="i"><use href="#i-list"/></svg></span>
+                <span class="b"><svg class="i"><use href="#i-sub"/></svg></span>
+                <span class="b"><svg class="i"><use href="#i-set"/></svg></span>
+                <span class="b hidemb"><svg class="i"><use href="#i-mini"/></svg></span>
+                <span class="b"><svg class="i"><use href="#i-users"/></svg><span class="bdg">3</span></span>
+                <span class="b"><svg class="i"><use href="#i-full"/></svg></span>
+                <span class="b"><svg class="i"><use href="#i-x"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ul class="dot">
+          <li><b>控件条</b>：播放/暂停、进度条（8px 高、圆点常显）、时间显示、画质、画幅、倍速、投屏、选集、字幕、播放器设置、全屏、小窗、一起看、关闭。</li>
+          <li><b>时间显示格式</b>：不足 1 小时为 <code>分:秒</code>，满 1 小时为 <code>时:分:秒</code>，满 1 天为 <code>天:时:分:秒</code>。</li>
+          <li>暂停时画面中央显示「点击播放」；加载时显示信号锁定动画、已用时间、速度与进度条。</li>
+          <li>中央播放按钮会在点击后先变「播放中」再淡出。</li>
+        </ul>
+      </div>
+      <div class="kb-grid" style="margin-top:14px">
+        <div class="kb"><svg class="i"><use href="#i-play"/></svg><span>播放 / 暂停</span></div>
+        <div class="kb"><svg class="i"><use href="#i-ratio"/></svg><span>进度条 · 8px · 圆点常显</span></div>
+        <div class="kb"><svg class="i"><use href="#i-clock"/></svg><span>时间 · 分:秒 / 时:分:秒 / 天:时:分:秒</span></div>
+        <div class="kb"><svg class="i"><use href="#i-film"/></svg><span>画质 · 自动 / 最高 / 1080P / 720P / 480P / 最低</span></div>
+        <div class="kb"><svg class="i"><use href="#i-monitor"/></svg><span>画幅 · 自适应 / 16:9 / 4:3 / 1:1</span></div>
+        <div class="kb"><svg class="i"><use href="#i-bolt"/></svg><span>倍速 · 0.25x–5x</span></div>
+        <div class="kb"><svg class="i"><use href="#i-cast"/></svg><span>投屏 · 自动降级</span></div>
+        <div class="kb"><svg class="i"><use href="#i-list"/></svg><span>选集 · 线路与剧集</span></div>
+        <div class="kb"><svg class="i"><use href="#i-sub"/></svg><span>字幕 · 本地 / 在线 / 实时</span></div>
+        <div class="kb"><svg class="i"><use href="#i-set"/></svg><span>播放器设置 · 仅本片</span></div>
+        <div class="kb"><svg class="i"><use href="#i-full"/></svg><span>全屏</span></div>
+        <div class="kb"><svg class="i"><use href="#i-mini"/></svg><span>小窗</span></div>
+        <div class="kb"><svg class="i"><use href="#i-users"/></svg><span>一起看 · 未读角标</span></div>
+        <div class="kb"><svg class="i"><use href="#i-x"/></svg><span>关闭播放器</span></div>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-set"/></svg>播放设置（全部为「仅本片设置」）</div>
+      <div class="callout" style="margin-top:0">
+        <svg class="i"><use href="#i-info"/></svg>
+        <div>播放器设置弹窗内写明：「<b>以下设置仅对当前影视生效并自动缓存，不会改变设置页里的通用默认；换一部影视自动恢复该片的设置</b>」，并可一键「<b>恢复本片默认（清除本片设置）</b>」。</div>
+      </div>
+      <div class="optgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px">
+        <div class="opt" style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+          <b style="display:block;font-size:13px;margin-bottom:8px">播放方式</b>
+          <div class="chips"><span class="chip">顺序播放</span><span class="chip">列表循环</span><span class="chip">单集循环</span><span class="chip">随机播放</span></div>
+        </div>
+        <div class="opt" style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+          <b style="display:block;font-size:13px;margin-bottom:8px">播放行为</b>
+          <div class="chips"><span class="chip">记忆播放位置</span><span class="chip">长按倍速（横屏左/右半屏长按 2x）</span><span class="chip">打开自动全屏</span><span class="chip">跳过片头 / 跳过片尾（0–120 秒）</span></div>
+        </div>
+        <div class="opt" style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+          <b style="display:block;font-size:13px;margin-bottom:8px">倍速</b>
+          <div class="chips"><span class="chip">0.5x</span><span class="chip">0.75x</span><span class="chip">1x</span><span class="chip">1.25x</span><span class="chip">1.5x</span><span class="chip">2x</span><span class="chip hl">控件条另有 0.25x–5x 全档位</span></div>
+        </div>
+        <div class="opt" style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+          <b style="display:block;font-size:13px;margin-bottom:8px">画幅</b>
+          <div class="chips"><span class="chip">自适应</span><span class="chip">16:9</span><span class="chip">4:3</span><span class="chip">1:1</span></div>
+        </div>
+        <div class="opt" style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+          <b style="display:block;font-size:13px;margin-bottom:8px">画质</b>
+          <div class="chips"><span class="chip">自动</span><span class="chip">最高</span><span class="chip">1080P</span><span class="chip">720P</span><span class="chip">480P</span><span class="chip">最低</span></div>
+          <p style="font-size:12.3px;color:var(--fg-3);margin-top:6px">按想要的清晰度封顶，不会顶到更高档。</p>
+        </div>
+        <div class="opt" style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+          <b style="display:block;font-size:13px;margin-bottom:8px">码率上限</b>
+          <div class="chips"><span class="chip">不限</span><span class="chip">8 Mbps</span><span class="chip">4 Mbps</span><span class="chip">2 Mbps</span><span class="chip">1 Mbps</span><span class="chip">512 kbps</span></div>
+          <p style="font-size:12.3px;color:var(--fg-3);margin-top:6px">与画质共同生效，取更严格者。</p>
+        </div>
+        <div class="opt" style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+          <b style="display:block;font-size:13px;margin-bottom:8px">播放器内核 与 解码模式</b>
+          <div class="chips"><span class="chip">8 种内核</span><span class="chip">自动（硬解优先）</span><span class="chip">强制软解（WASM）</span></div>
+          <p style="font-size:12.3px;color:var(--fg-3);margin-top:6px">见下一节。</p>
+        </div>
+      </div>
+      <p style="font-size:13.5px;color:var(--fg-2);margin-top:12px">设置页的「通用设置 · 所有影视默认」提供这些项目的全局默认值（默认播放方式、默认倍速、默认画幅、默认画质、码率上限、跳过片头/片尾、默认播放器内核、默认解码模式，以及同样的播放行为开关）。</p>
+
+      <div class="subhead"><svg class="i"><use href="#i-cast"/></svg>投屏</div>
+      <div class="flow">
+        <span class="nd hl"><svg class="i"><use href="#i-cast"/></svg>Remote Playback</span><span class="ar">→</span>
+        <span class="nd">Presentation</span><span class="ar">→</span>
+        <span class="nd">Google Cast</span><span class="ar">→</span>
+        <span class="nd">AirPlay</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--fg-2);margin-top:10px">按 Remote Playback → Presentation → Google Cast → AirPlay 顺序自动降级；桌面 Chrome 走 Cast SDK，Safari 走 AirPlay。</p>
+
+      <div class="subhead"><svg class="i"><use href="#i-share"/></svg>分享影视</div>
+      <div class="split">
+        <ul class="dot">
+          <li>播放器选集操作栏「下载」旁的「分享」按钮弹出弹窗，三个可勾选项：<b>跟随播放设置、跟随播放进度、极简播放器</b>。</li>
+          <li>每次切换即时生成链接并自动复制，也可点「复制链接」手动复制。</li>
+        </ul>
+        <div class="panel">
+          <div class="chips"><span class="chip hl">跟随播放设置</span><span class="chip">跟随播放进度</span><span class="chip">极简播放器</span></div>
+          <pre style="margin-top:10px"><code>https://silverbullet-liang.github.io/tvbox-web/index.html
+  ?src=ffzy&amp;id=12345&amp;ep=2&amp;playfrom=feifan&amp;name=庆余年</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 播放器内核 -->
+  <section class="section" id="engines" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-cpu"/></svg></span>
+        <div><div class="no">10</div><h2>播放器内核</h2><p>8 种内核 · 按需下载 · 只用它的播放能力</p></div>
+      </div>
+      <p class="lead">设置页可选「默认播放器内核」「默认解码模式」，播放器设置内按本片切换；<b>内核选择只在已接入的内核里展示</b>（未接入项不显示）。</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>内核</th><th>说明</th><th>适用类型</th><th>能力摘要</th></tr></thead>
+          <tbody>
+            <tr><td>内置内核</td><td>原生 <code>&lt;video&gt;</code> + hls.js（HLS 点播/直播），无需下载</td><td><code>hls</code> / <code>file</code></td><td>HLS、多音轨、WebVTT、CEA-608/708；无 SSA/ASS、PGS</td></tr>
+            <tr><td>hls.js</td><td>HLS 分片转封装 MSE（与内置内核同源）</td><td><code>hls</code></td><td>HLS、多音轨、WebVTT、CEA-608/708、IMSC1</td></tr>
+            <tr><td>dash.js</td><td>MPEG-DASH 参考实现（MSE + EME）</td><td><code>dash</code></td><td>DASH、MSS、WebVTT/TTML、多音轨、DRM</td></tr>
+            <tr><td>Shaka Player</td><td>Google 开源，DASH + HLS 统一支持</td><td><code>dash</code> / <code>hls</code></td><td>DASH、HLS、多音轨、WebVTT、DRM、PiP、截图</td></tr>
+            <tr><td>flv.js</td><td>FLV 转封装 MSE（HTTP-FLV / WS-FLV）</td><td><code>flv</code></td><td>FLV、H.264、AAC/MP3</td></tr>
+            <tr><td>mpegts.js</td><td>MPEG-TS / FLV 转封装 MSE（低延迟直播）</td><td><code>ts</code> / <code>flv</code></td><td>MPEG-TS、FLV、H.264/H.265、AAC/Opus/FLAC/AC-3</td></tr>
+            <tr><td>Movi Player</td><td>WebCodecs 优先 + FFmpeg WASM 软解，独立 <code>&lt;movi-player&gt;</code> 元素</td><td><code>hls</code> / <code>dash</code> / <code>file</code> / <code>ts</code></td><td>MP4/MKV/WebM/MOV/TS、HLS/DASH、H.264/HEVC/AV1/VP9、多音轨、SRT/VTT/PGS、DRM、PiP、截图</td></tr>
+            <tr><td>pup-video-player</td><td>FFmpeg WASM + WebCodecs 硬解，独立 <code>&lt;pup-video&gt;</code> 元素</td><td><code>file</code> / <code>ts</code> / <code>flv</code></td><td>MP4/MKV/TS/AVI、H.264（WebCodecs）/ HEVC（FFmpeg WASM）、变速</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flow" style="margin-top:16px">
+        <span class="nd"><svg class="i"><use href="#i-cpu"/></svg>选择内核</span><span class="ar">→</span>
+        <span class="nd hl">未就绪 · 弹出下载进度弹窗</span><span class="ar">→</span>
+        <span class="nd">缓存 Cache Storage + localStorage</span><span class="ar">→</span>
+        <span class="nd">标记「已就绪」· 再次使用无需下载</span>
+      </div>
+      <ul class="dot" style="margin-top:14px">
+        <li><b>按需下载与缓存</b>：未就绪的内核在选择时弹出下载进度弹窗（进度百分比），完成后自动标记「已就绪」并缓存（Cache Storage + localStorage），再次使用无需重新下载；弹窗为页面顶层显示，在设置页与播放器设置中都能正常弹出。</li>
+        <li><b>解码模式</b>：Movi Player 支持「自动（硬解优先）」与「强制软解（WASM）」两种解码模式。</li>
+        <li><b>第三方内核只用播放</b>：Movi Player 与 pup-video-player 只用于解码与渲染画面，隐藏各自自带的控制条，播放控制统一使用本站控件层（进度、播放/暂停、倍速、选集、画幅等）；关闭播放器后恢复原生 <code>&lt;video&gt;</code>。</li>
+        <li><b>pup-video-player 的加载方式</b>：从 GitHub Release 的 <code>pup-player-bundle</code> 包经支持跨域读取的镜像代理在线拉取（<code>gh-proxy.com</code> / <code>gh.ddlc.top</code>），用 fflate 在浏览器内解压，只保留 <code>pup-player.js</code>、demux/decode worker 与 <code>pup-core-full-st</code> 的 js/wasm，把内部相对引用改写为本地 blob 地址后以 ES 模块挂载。</li>
+        <li>其他内核文件由 jsDelivr 按需加载（dash.js、Shaka Player、flv.js、mpegts.js、Movi Player）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 11 字幕 -->
+  <section class="section" id="subs" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-sub"/></svg></span>
+        <div><div class="no">11</div><h2>字幕</h2><p>本地导入 · 在线检索 · 浏览器内实时语音识别</p></div>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-upload"/></svg>本地字幕导入</div>
+      <div class="split">
+        <div class="panel">
+          <div class="subscreen" style="display:grid;place-items:center;text-align:center;padding:14px">
+            <div style="position:relative;z-index:1">
+              <svg class="i lg" style="margin:0 auto 8px"><use href="#i-upload"/></svg>
+              <div style="color:#EDE9F2;font-size:13.5px;font-weight:700">把 .srt / .vtt / .ass 字幕文件拖到这里</div>
+              <div class="chips" style="justify-content:center;margin-top:10px"><span class="chip">SRT</span><span class="chip">VTT</span><span class="chip">ASS</span><span class="chip">SSA</span></div>
+            </div>
+          </div>
+          <div class="chips" style="margin-top:12px;align-items:center">
+            <span class="chip" style="background:none;color:var(--fg-3)">字幕偏移</span>
+            <span class="key">-1s</span><span class="key">-0.5s</span><span class="key">+0.5s</span><span class="key">+1s</span><span class="key">重置</span>
+            <span class="chip">步进 0.5s</span>
+          </div>
+        </div>
+        <ul class="dot">
+          <li>播放器控制条「字幕」面板：<b>一键导入字幕</b>（<code>.srt</code> / <code>.vtt</code> / <code>.ass</code> / <code>.ssa</code>），也可以直接把文件拖进播放器（「把 .srt / .vtt / .ass 字幕文件拖到这里」）。</li>
+          <li>编码自动识别（UTF-8 / UTF-16 / GBK），按作品记住，下次打开自动挂载。</li>
+          <li>可「移除当前字幕」，并调节<b>字幕偏移</b>（-1s / -0.5s / +0.5s / +1s / 重置，步进 0.5s）。</li>
+        </ul>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-palette"/></svg>字幕样式<small>设置 → 字幕 → 字幕样式 · 改完立即生效，播放器内同步</small></div>
+      <div class="split">
+        <div class="panel">
+          <div class="subscreen" id="subScr">
+            <div class="subtext" id="subText">这是一行字幕预览</div>
+          </div>
+          <div class="subctl">
+            <div class="r"><span>字号</span><div class="seg" data-k="size"><button type="button" data-v="16px">小</button><button type="button" class="on" data-v="22px">标准</button><button type="button" data-v="30px">大</button><button type="button" data-v="38px">影院</button></div></div>
+            <div class="r"><span>配色</span><div class="seg" data-k="color"><button type="button" class="on" data-v="light">白字黑边</button><button type="button" data-v="dark">黑字白边</button></div></div>
+            <div class="r"><span>描边</span><div class="seg" data-k="outline"><button type="button" data-v="1px">细</button><button type="button" class="on" data-v="2px">中</button><button type="button" data-v="4px">粗</button></div></div>
+            <div class="r"><span>背景</span><div class="seg" data-k="bg"><button type="button" data-v="0">0%</button><button type="button" class="on" data-v=".35">35%</button><button type="button" data-v=".6">60%</button></div></div>
+            <div class="r"><span>位置</span><div class="seg" data-k="pos"><button type="button" data-v="4%">低</button><button type="button" class="on" data-v="8%">标准</button><button type="button" data-v="22%">中</button></div><button type="button" class="btn ghost sm" id="subReset" style="height:30px;margin-left:auto"><svg class="i sm"><use href="#i-refresh"/></svg>重置</button></div>
+          </div>
+        </div>
+        <ul class="dot">
+          <li><b>字体</b>：宋体（系统字体）/ MiSans / 思源（按需从 CDN 加载）。</li>
+          <li><b>配色</b>：白字黑边（适合亮画面）/ 黑字白边（适合暗画面）。</li>
+          <li><b>字号</b>、<b>描边粗细</b>、<b>背景透明度</b>、<b>距画面底部</b>。</li>
+          <li>带实时预览（「这是一行字幕预览」），改完立即生效，播放器内同步；可「重置字幕外观」。</li>
+        </ul>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-search"/></svg>在线字幕</div>
+      <div class="split">
+        <div class="panel">
+          <div class="stack">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px">
+              <div><b style="font-size:13.5px">字幕库</b><span style="font-size:12px;color:var(--fg-3);margin-left:6px">中文 · zimuku</span></div>
+              <span class="chip hl"><svg class="i"><use href="#i-check"/></svg>已勾选</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px">
+              <div><b style="font-size:13.5px">OpenSubtitles</b><span style="font-size:12px;color:var(--fg-3);margin-left:6px">os</span></div>
+              <span class="chip hl"><svg class="i"><use href="#i-check"/></svg>已勾选</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px">
+              <span class="key" style="width:34px;height:36px;font-size:17px">8</span>
+              <span class="key" style="width:34px;height:36px;font-size:17px">3</span>
+              <span class="key" style="width:34px;height:36px;font-size:17px">7</span>
+              <span class="key" style="width:34px;height:36px;font-size:17px">1</span>
+              <span class="chip ok"><svg class="i"><use href="#i-check"/></svg>本地识别通过</span>
+              <span class="chip">models/digits.int8.json · ≈ 69 KB</span>
+            </div>
+          </div>
+        </div>
+        <ul class="dot">
+          <li>字幕面板「在线字幕」可勾选两个来源：<b>字幕库（中文）</b>与 <b>OpenSubtitles</b>。输入搜索词、点「搜索」，结果显示在列表里，点选即可加载。</li>
+          <li>字幕库（zimuku）的验证码由浏览器本地识别：模型为 int8 量化 MLP，存放在仓库 <code>models/digits.int8.json</code>（约 69 KB），页面启动时异步加载并预热，推理不联网、不上传验证码图片；识别后自动下载 zip 并取第一个字幕文件。</li>
+          <li>OpenSubtitles 走公开检索接口。</li>
+          <li><b>隐私提示</b>：检索会向 OpenSubtitles 发送片名关键词与字幕下载请求，对方可见你的 IP 与查询片名；字幕著作权归原作者或字幕组，本项目只做检索与本地缓存，不存储、不托管、不修改字幕文件。</li>
+        </ul>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-mic"/></svg>实时字幕（本地语音识别）<small>音频在本机识别，音轨不出浏览器</small></div>
+      <p style="font-size:13.5px;color:var(--fg-2);margin-bottom:12px">设置 → 字幕 → 实时字幕：<b>识别模型</b>首次使用时下载，之后离线可用；7 款模型，4 款多语种 + 3 款英文专用。</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>模型</th><th>体积</th><th>语言</th><th>适用</th></tr></thead>
+          <tbody>
+            <tr><td>Whisper Tiny</td><td>41.6 MB</td><td>中 / 英 / 日 / 粤</td><td>手机、老电脑</td></tr>
+            <tr><td>Whisper Base</td><td>76.0 MB</td><td>中 / 英 / 日 / 粤</td><td>多数设备</td></tr>
+            <tr><td>Whisper Small</td><td>240.2 MB</td><td>中 / 英 / 日 / 粤</td><td>桌面端，粤语建议这档起</td></tr>
+            <tr><td>Whisper Medium</td><td>742.8 MB</td><td>中 / 英 / 日 / 粤</td><td>桌面大内存</td></tr>
+            <tr><td>Whisper Tiny (English)</td><td>41.0 MB</td><td>英</td><td>只看英文内容</td></tr>
+            <tr><td>Whisper Base (English)</td><td>75.4 MB</td><td>英</td><td>英文内容为主</td></tr>
+            <tr><td>Whisper Small (English)</td><td>239.6 MB</td><td>英</td><td>英文长句、口音</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="split" style="margin-top:14px">
+        <ul class="dot">
+          <li><b>设备评分与推荐</b>：应用会按 CPU 核心数、内存、WebGPU 支持与是否移动端打分并标注推荐档位（下载过程显示百分比、速度与体积，缓存可随时删除）。</li>
+          <li><b>识别语言</b>：自动 / 中文 / 英语 / 日语 / 粤语；「自动」默认按中文识别，看外语片请手动指定；粤语按中文转写；识别结果统一转简体。英文专用模型忽略此项。</li>
+          <li><b>预识别（推荐）</b>：用第二个静音解码实例读取「播放位置 + n 秒」的音频先算好字幕缓存，播到那里立即显示；关闭后回落实时识别。</li>
+          <li><b>预识别提前量</b>：1–10 秒（默认 6 秒）；识别窗口固定 2.5 秒，n 减 2.5 就是留给识别的余量，建议 5 秒以上。</li>
+          <li><b>进播放器自动开启</b>：模型就绪后打开影片即开始识别。</li>
+          <li>推理库来自 jsDelivr，模型权重来自魔搭社区（ModelScope），不使用 HuggingFace。实时字幕需要 HTTPS 或 localhost 环境。</li>
+        </ul>
+        <div class="stack">
+          <div class="panel">
+            <h3><svg class="i"><use href="#i-cpu"/></svg>设备评分示例</h3>
+            <div class="chips"><span class="chip">CPU 12 核</span><span class="chip">内存 8 GB</span><span class="chip">WebGPU 可用</span><span class="chip">桌面端</span><span class="chip hl">推荐 Whisper Small</span></div>
+          </div>
+          <div class="panel">
+            <h3><svg class="i"><use href="#i-clock"/></svg>预识别提前量（默认 6 秒）</h3>
+            <div class="meter">
+              <div class="h"><span>播放位置</span><em>+6s</em></div>
+              <div class="m"><i style="--w:100%"></i><u style="--t:42%"></u></div>
+            </div>
+            <div class="chips" style="margin-top:10px"><span class="chip hl">识别窗口 2.5 秒</span><span class="chip">余量 3.5 秒</span><span class="chip">建议 ≥ 5 秒</span></div>
+            <p style="font-size:12.3px;color:var(--fg-3);margin-top:8px">竖线为识别窗口起点；n 减 2.5 就是留给识别的余量。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 自动跳过广告 -->
+  <section class="section" id="adskip" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-zap"/></svg></span>
+        <div><div class="no">12</div><h2>自动跳过广告</h2><p>三路证据本地判断 · 阈值 85% 默认 · 跳过可取消</p></div>
+      </div>
+      <p class="lead">针对视频流内的固定模板广告，用三路证据在本地判断并跳过。</p>
+      <div class="split">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-zap"/></svg>三路判据与加权</h3>
+          <div class="meter"><div class="h"><span>中央三色按钮 · 蓝 / 黄 / 绿像素占比</span><em>权重 0.40</em></div><div class="m"><i style="--w:58%"></i></div></div>
+          <div class="meter"><div class="h"><span>音频指纹 · 40 维对数频带能量余弦</span><em>权重 0.40</em></div><div class="m"><i style="--w:61%"></i></div></div>
+          <div class="meter"><div class="h"><span>红金配色 · 全画面红色与金色占比</span><em>权重 0.20</em></div><div class="m"><i style="--w:49%"></i></div></div>
+          <div class="meter" style="margin-top:12px"><div class="h"><span>加权得分</span><em>0.87 vs 阈值 0.85</em></div><div class="m"><i style="--w:87%"></i><u style="--t:85%"></u></div></div>
+          <div class="dmeta"><span class="chip hl">≥ 阈值 → 跳过 00:15</span><span class="chip">可取消</span></div>
+        </div>
+        <ul class="dot">
+          <li>逐像素判断在 <b>Web Worker</b> 中执行，主线程只负责抽帧、音频特征与状态机，不阻塞播放。</li>
+          <li>跳过时提示「已跳过广告」，可点「<b>取消</b>」回到原位置；取消后本集不再自动跳过；连续跳过多位时会暂停自动跳过一段时间。</li>
+          <li>默认开启，设置路径：<b>设置 → 广告识别</b>。</li>
+          <li>局限：只覆盖当前模板，换皮后需要更新基准；赌场题材影视可能误判；Safari 原生 HLS 可能只有视觉判据。原理、阈值与模板更新方法见 <a class="ln" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/docs/adskip.md" target="_blank" rel="noopener">docs/adskip.md</a>。</li>
+        </ul>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-gear"/></svg>设置 → 广告识别</div>
+      <div class="split">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-cpu"/></svg>检测程序</h3>
+          <div class="stack">
+            <div><b style="font-size:13.5px">规则版</b><span style="font-size:12.5px;color:var(--fg-3)"> · 按画面色彩与音频能量判断，零下载</span></div>
+            <div><b style="font-size:13.5px">模型版</b><span style="font-size:12.5px;color:var(--fg-3)"> · 本地跑 ONNX 模型，需下载一次</span></div>
+          </div>
+          <div class="chips" style="margin-top:12px"><span class="chip hl" id="adModel">silver-adskip-1-mini-omega</span><span class="chip"><span id="adModelCount">3</span> 款可离线运行</span><span class="chip">按算力推荐量化档</span><span class="chip">建议阈值 <span id="adThr">0.85</span></span></div>
+        </div>
+        <ul class="dot">
+          <li><b>检测程序</b>：「规则版」（按画面色彩与音频能量判断，零下载）、「模型版」（本地跑 ONNX 模型，需下载一次）。</li>
+          <li><b>识别模型</b>：模型列表（silver-adskip 系列）可选，按设备的算力推荐量化档，显示大小与场景标签，下载进度与缓存；可按需切换。</li>
+          <li><b>判定阈值</b>（50%–99%，默认 85%）：概率高于该值才提示，模型只输出概率，是否跳过仍由程序决定。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 整集下载 -->
+  <section class="section" id="download" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-dl"/></svg></span>
+        <div><div class="no">13</div><h2>整集下载</h2><p>三种方式 · 文件头探测 · 下载缓存</p></div>
+      </div>
+      <p class="lead">播放器选集操作栏「下载本集」，点开有三个选项：</p>
+      <div class="grid">
+        <div class="card">
+          <div class="fi"><svg class="i"><use href="#i-film"/></svg></div>
+          <h3>M3U8 → MP4</h3>
+          <p>抓取全部分片并转封装（ffmpeg.wasm 按需加载，<code>-c copy</code> 不重编码）。</p>
+          <div class="demo">
+            <div class="dl-row"><div class="h"><span>下载分片</span><span>68%</span></div><div class="prog"><i style="--w:68%"></i></div></div>
+            <div class="dl-row"><div class="h"><span>转封装</span><span>34%</span></div><div class="prog"><i style="--w:34%"></i></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="fi"><svg class="i"><use href="#i-dl"/></svg></div>
+          <h3>MP4 直链</h3>
+          <p>直接下载源文件。</p>
+          <div class="demo">
+            <div class="dl-row"><div class="h"><span>video.mp4</span><span>直接保存</span></div><div class="prog"><i style="--w:100%"></i></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="fi"><svg class="i"><use href="#i-live"/></svg></div>
+          <h3>WebM 边看边录</h3>
+          <p>实时录制当前画面与声音，画面左上显示「录制中 / 计时 / 大小 / 停止」。</p>
+          <div class="demo">
+            <div class="chips"><span class="chip hl">● 录制中</span><span class="chip">00:12:34</span><span class="chip">86 MB</span><span class="chip">停止</span></div>
+          </div>
+        </div>
+      </div>
+      <ul class="dot" style="margin-top:16px">
+        <li><b>格式探测</b>：下载前按文件头探测真实格式（MP4 / TS / Matroska / FLV / M3U8），不只看 URL 扩展名，避免下载后后缀与实际格式不符。</li>
+        <li><b>下载缓存</b>：同一集同一模式的下载结果存入 IndexedDB（LRU 上限 300 MB），再次点击直接保存；下载面板显示缓存状态并提供「清缓存」；「清除所有本地数据」会一并清空。</li>
+        <li>下载面板有进度显示与「关闭」；下载失败原因进入本地错误日志。</li>
+      </ul>
+      <div class="panel" style="margin-top:14px;max-width:520px">
+        <h3><svg class="i"><use href="#i-db"/></svg>下载缓存（IndexedDB · LRU 300 MB）</h3>
+        <div class="meter"><div class="h"><span>已用</span><em>128 MB / 300 MB</em></div><div class="m"><i style="--w:42.7%"></i></div></div>
+        <div class="chips" style="margin-top:10px"><span class="chip">同集同模式秒存</span><span class="chip">清缓存</span><span class="chip">清除所有本地数据时一并清空</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 一起看 -->
+  <section class="section" id="together" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-users"/></svg></span>
+        <div><div class="no">14</div><h2>一起看</h2><p>同一部片的实时聊天 · 公共 MQTT 节点 · 分享串一键加入</p></div>
+      </div>
+      <p class="lead">播放控件右下角的「一起看」按钮（带未读数字角标）打开聊天侧栏。</p>
+      <div class="split w">
+        <div class="panel">
+          <div class="chat">
+            <div class="chat-h"><span>一起看 · 庆余年</span><span class="onl"><svg class="i sm"><use href="#i-users"/></svg>在线 3</span></div>
+            <div class="bub them">第 8 集高能</div>
+            <div class="bub me">来了来了</div>
+            <div class="bub them">进度同步到 12:30</div>
+            <div class="chat-in"><span>说点什么…</span><span class="chip">分享</span></div>
+          </div>
+          <div class="chips" style="margin-top:12px"><span class="chip hl">EMQX 中国节点</span><span class="chip">HiveMQ</span><span class="chip">HiveMQ 备线</span><span class="chip">EMQX 官方</span><span class="chip">连不上自动换下一条</span></div>
+          <pre style="margin-top:12px"><code>TVC1:9xQm3rT8k…   <span class="c">JSON → deflate-raw → base64url</span></code></pre>
+        </div>
+        <ul class="dot">
+          <li><b>房间按影视隔离</b>：<code>sourceKey + "::" + vodId</code> 哈希成 <code>roomHash</code>，同一影片的不同采集源不会合并，不同剧集 / 线路共用同一个房间。</li>
+          <li><b>连接</b>：内置 4 个公共 MQTT 节点（EMQX 中国节点、HiveMQ、HiveMQ 备线、EMQX 官方），无需账号；当前节点连不上会自动换下一条；也可在设置 → 一起看「聊天服务器」里选择。首次点击「一起看」时创建 Web Worker，后续复用。</li>
+          <li><b>状态</b>：已连接 / 正在连接 / 连接失败；断线自动重连。聊天服务不可用时只影响侧栏，不阻塞播放。</li>
+          <li><b>在线人数</b>：点击「在线用户」展开在线用户列表（自己置顶并标注，同一用户多标签只计一人）。</li>
+          <li><b>未读红点</b>：关闭侧栏后仍可在后台接收当前影视消息（可关闭），按钮右上角显示未读数字。</li>
+          <li><b>已读同步</b>：只有其他客户端打开侧栏并渲染消息后才回 ACK；重连后按当前房间做一次增量同步（最多 200 条）。</li>
+          <li><b>限制</b>：单条消息最多 500 字，发送间隔 1.2 秒；每个影视本地保留最近 200 条。公共 Broker 上的消息对任何知道 Topic 的人可见，<b>请勿发送敏感信息</b>。</li>
+          <li><b>设置项</b>：一起看功能（总开关）、后台一起看监控、一起看红点提示、聊天服务器、从剪贴板打开一起看。</li>
+          <li><b>个人资料</b>：头像（默认生成像素头像，可上传覆盖）、名字（1–16 个字符）——显示在聊天里。</li>
+        </ul>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-share"/></svg>分享与加入</div>
+      <div class="split">
+        <ul class="dot">
+          <li>侧栏左下角「分享」会生成 <code>TVC1:</code> 开头的分享串（JSON → deflate-raw → base64url），并写入剪贴板（自动复制失败时弹出「手动复制分享内容」）。</li>
+          <li>页面加载 / 窗口重新聚焦时自动检查剪贴板第一条；</li>
+          <li>粘贴到搜索框时提示「检测到一起看分享，按回车加入」，回车才解析；</li>
+          <li>在页面其他位置粘贴、或设置页点「从剪贴板打开一起看」也可以加入。</li>
+        </ul>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-arrow-r"/></svg>加入时自动完成</h3>
+          <div class="flow">
+            <span class="nd">切换数据源</span><span class="ar">→</span>
+            <span class="nd">加载详情</span><span class="ar">→</span>
+            <span class="nd">定位线路与集数</span><span class="ar">→</span>
+            <span class="nd">跳转进度</span><span class="ar">→</span>
+            <span class="nd hl">全屏 + 侧栏</span>
+          </div>
+          <p style="font-size:13px;color:var(--fg-2);margin-top:10px">若当前正在播放其他内容，会先确认再切换。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 数据备份 -->
+  <section class="section" id="backup" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-key"/></svg></span>
+        <div><div class="no">15</div><h2>数据备份（加密导出 / 导入）</h2><p>.tvcbak · 密钥不保存、不上传</p></div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-lock"/></svg>加密流程</h3>
+          <div class="flow">
+            <span class="nd">JSON</span><span class="ar">→</span>
+            <span class="nd">UTF-8</span><span class="ar">→</span>
+            <span class="nd">GZIP</span><span class="ar">→</span>
+            <span class="nd">XOR</span><span class="ar">→</span>
+            <span class="nd">RC4</span><span class="ar">→</span>
+            <span class="nd hl">AES-GCM-256</span>
+          </div>
+          <p style="font-size:13px;color:var(--fg-2);margin-top:10px">密钥经 PBKDF2-SHA256（200000 次）派生 64 字节，分别用作 AES / RC4 / XOR 密钥；AES-GCM 的 additionalData 绑定文件头，防篡改。</p>
+          <pre style="margin-top:12px"><code>magic(8) "TVCBAK1\0" | version(1) | flags(1) | salt(16) | iv(12) | AES-GCM ciphertext</code></pre>
+          <div class="chips" style="margin-top:12px">
+            <span class="chip">收藏</span><span class="chip">设置</span><span class="chip">历史</span><span class="chip">播放位置</span><span class="chip">头像</span><span class="chip">昵称</span><span class="chip">一起看开关</span><span class="chip">聊天记录</span>
+          </div>
+        </div>
+        <div>
+          <ul class="dot">
+            <li><b>一键导出所有数据</b>：输入密钥并再次确认，生成 <code>tvbox-backup-YYYYMMDD-HHmm.tvcbak</code>。</li>
+            <li><b>导入备份数据</b>：选择 <code>.tvcbak</code> 文件并输入导出时的密钥；确认后恢复。</li>
+            <li>导出 / 导入需要浏览器支持 <code>CompressionStream</code>（GZIP）与 WebCrypto，并通过 <b>HTTPS 或 localhost</b> 访问。</li>
+          </ul>
+          <div class="callout warn">
+            <svg class="i"><use href="#i-alert"/></svg>
+            <div>密钥不会保存、不会上传，也不会写入日志。密钥丢失将无法恢复备份。备份文件包含聊天记录与个人资料，请妥善保管。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 外观与设置 -->
+  <section class="section" id="settings" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-palette"/></svg></span>
+        <div><div class="no">16</div><h2>外观、语言与设置</h2><p>4 色主题 · 8 种语言 · 三组设置卡片</p></div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-palette"/></svg>配色（点一下试主题色）</h3>
+          <div class="swatches" id="swatches">
+            <button type="button" class="sw on" data-accent="purple" style="--c:#6750A4"><i></i>紫</button>
+            <button type="button" class="sw" data-accent="yellow" style="--c:#B08900"><i></i>黄</button>
+            <button type="button" class="sw" data-accent="green" style="--c:#2E7D32"><i></i>绿</button>
+            <button type="button" class="sw" data-accent="blue" style="--c:#1E6FD9"><i></i>蓝</button>
+          </div>
+          <p style="font-size:12.8px;color:var(--fg-3);margin-top:10px">自动跟随系统深浅色（Material 3 调色板）。</p>
+          <div class="chips" style="margin-top:10px"><span class="chip">宋体</span><span class="chip">MiSans</span><span class="chip">思源</span><span class="chip">字幕字体与界面字体分开设置</span></div>
+        </div>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-globe"/></svg>界面语言（8 种）</h3>
+          <div class="chips">
+            <span class="chip hl">简体中文</span><span class="chip">繁體中文</span><span class="chip">English</span><span class="chip">日本語</span><span class="chip">한국어</span><span class="chip">Français</span><span class="chip">Deutsch</span><span class="chip">Español</span>
+          </div>
+          <p style="font-size:12.8px;color:var(--fg-3);margin-top:10px">设置搜索快捷词：倍速、画质、字幕、数据源、代理、外观、语言、快捷键。</p>
+          <div class="chips" style="margin-top:10px"><span class="chip">隐私政策</span><span class="chip">免责声明</span><span class="chip">用户协议</span><span class="chip">均有 8 种语言版本</span></div>
+        </div>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-layers"/></svg>设置页结构<small>按使用频率分三组卡片，并有设置搜索</small></div>
+      <div class="grid">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-star"/></svg>常用</h3>
+          <div class="chips"><span class="chip">个人资料</span><span class="chip">一起看</span><span class="chip">数据备份</span><span class="chip">历史记录</span></div>
+        </div>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-set"/></svg>功能</h3>
+          <div class="chips"><span class="chip">通用设置（所有影视默认）</span><span class="chip">外观</span><span class="chip">字幕样式</span><span class="chip">实时字幕</span><span class="chip">广告识别</span><span class="chip">首页</span><span class="chip">数据源</span><span class="chip">跨域代理</span><span class="chip">快捷键</span></div>
+        </div>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-box"/></svg>其他</h3>
+          <div class="chips"><span class="chip">账户与条款</span><span class="chip">网络与代理</span><span class="chip">CORS 代理配额查看</span><span class="chip">错误日志</span><span class="chip">数据管理</span><span class="chip">关于</span></div>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:14px">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-users"/></svg>个人资料</h3>
+          <div class="chips"><span class="chip">头像：默认生成像素头像，可上传覆盖（更换 / 默认）</span><span class="chip">名字：1–16 个字符</span></div>
+          <h3 style="margin-top:14px"><svg class="i"><use href="#i-clock"/></svg>历史记录保留条数</h3>
+          <div class="chips"><span class="chip">20</span><span class="chip">50（默认）</span><span class="chip">100</span><span class="chip">200</span><span class="chip">500</span><span class="chip">不限</span></div>
+          <h3 style="margin-top:14px"><svg class="i"><use href="#i-db"/></svg>数据管理</h3>
+          <ul class="dot">
+            <li><b>重置设置</b>：恢复主题、播放器、数据源开关等偏好到默认；保留收藏、历史、搜索历史与条款同意。</li>
+            <li><b>清除所有本地数据</b>：删除本机全部设置、收藏、历史、模型缓存与条款同意记录，恢复到首次打开状态（不可撤销）。</li>
+          </ul>
+          <h3 style="margin-top:14px"><svg class="i"><use href="#i-alert"/></svg>本地错误日志</h3>
+          <p>自动记录搜索、播放、下载等失败原因，最多 200 条；可查看详情、清空或导出。</p>
+          <h3 style="margin-top:14px"><svg class="i"><use href="#i-info"/></svg>关于</h3>
+          <p>版本号、源码仓库入口、源状态页入口、联系作者（mailto:silverbullet_liang@qq.com）。</p>
+        </div>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-shield"/></svg>隐私</h3>
+          <p>所有搜索、播放记录、收藏、设置、字幕与模型缓存都在浏览器本地（localStorage / IndexedDB / Cache Storage），不上传任何服务器。会向外发起的请求只有：</p>
+          <div class="priv-list">
+            <div class="r"><svg class="i"><use href="#i-db"/></svg><span>采集源接口与 CORS 代理</span></div>
+            <div class="r"><svg class="i"><use href="#i-msg"/></svg><span>MQTT 聊天节点</span></div>
+            <div class="r"><svg class="i"><use href="#i-sub"/></svg><span>在线字幕服务（字幕库 / OpenSubtitles）</span></div>
+            <div class="r"><svg class="i"><use href="#i-cloud"/></svg><span>模型与字体 CDN（jsDelivr / ModelScope）</span></div>
+            <div class="r"><svg class="i"><use href="#i-cast"/></svg><span>投屏协议</span></div>
+          </div>
+          <p style="margin-top:10px">详细条款见站内「隐私政策」「免责声明」「用户协议」（均有 8 种语言版本）。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 URL 参数 / embed / API -->
+  <section class="section" id="urlapi" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-code"/></svg></span>
+        <div><div class="no">17</div><h2>URL 参数、极简内嵌播放器与伪 JSON API</h2><p>任意状态都能用地址直达</p></div>
+      </div>
+      <p class="lead">页面地址后可用 <code>?</code> 参数直接进入某个状态，参数可任意组合；当前界面会实时写回地址栏（<code>history.replaceState</code>，不产生多余历史记录；<code>api=1</code> 与 <code>embed=1</code> 模式不改写地址）。<code>src</code> 既可以是源 key，也可以直接是完整 CMS 采集接口地址（本次会话临时生效）。</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>参数</th><th>作用</th><th>示例</th></tr></thead>
+          <tbody>
+            <tr><td><code>q</code></td><td>搜索关键词，自动切到搜索页并检索</td><td><code>?q=庆余年</code></td></tr>
+            <tr><td><code>page</code> / <code>view</code></td><td>指定页面：<code>home</code> / <code>search</code> / <code>settings</code> / <code>player</code></td><td><code>?page=settings</code></td></tr>
+            <tr><td><code>src</code> + <code>id</code></td><td>播放指定源（或接口 URL）的指定影片</td><td><code>?src=ffzy&amp;id=12345</code></td></tr>
+            <tr><td><code>playurl</code></td><td>直接播放地址，优先级高于 <code>src</code>+<code>id</code></td><td><code>?playurl=https%3A%2F%2F...m3u8</code></td></tr>
+            <tr><td><code>ep</code></td><td>第几集，从 1 开始</td><td><code>&amp;ep=2</code></td></tr>
+            <tr><td><code>playfrom</code></td><td>指定线路名</td><td><code>&amp;playfrom=线路一</code></td></tr>
+            <tr><td><code>pos</code>（同义 <code>position</code> / <code>start</code>）</td><td>从指定秒数开始播放</td><td><code>&amp;pos=90</code></td></tr>
+            <tr><td><code>name</code></td><td>详情接口无片名时的兜底标题</td><td><code>&amp;name=庆余年</code></td></tr>
+            <tr><td><code>ratio</code></td><td>画面比例：<code>auto</code> / <code>16-9</code> / <code>4-3</code> / <code>1-1</code></td><td><code>&amp;ratio=16-9</code></td></tr>
+            <tr><td><code>speed</code></td><td>倍速，0.25–5</td><td><code>&amp;speed=1.5</code></td></tr>
+            <tr><td><code>quality</code></td><td>画质：<code>auto</code> / <code>min</code> / <code>max</code> / 高度数字</td><td><code>&amp;quality=720</code></td></tr>
+            <tr><td><code>bitrate</code></td><td>码率上限（kbps）</td><td><code>&amp;bitrate=2000</code></td></tr>
+            <tr><td><code>playmode</code>（同义 <code>mode</code>）</td><td><code>sequence</code> / <code>loop</code> / <code>repeat-one</code> / <code>random</code></td><td><code>&amp;playmode=random</code></td></tr>
+            <tr><td><code>sub</code></td><td>直接字幕文件链接</td><td><code>&amp;sub=https%3A%2F%2F...srt</code></td></tr>
+            <tr><td><code>subapi</code></td><td>字幕接口：<code>zimuku</code> / <code>os</code> / <code>both</code></td><td><code>&amp;subapi=zimuku</code></td></tr>
+            <tr><td><code>subq</code></td><td>搜索字幕用的关键词</td><td><code>&amp;subq=庆余年</code></td></tr>
+            <tr><td><code>subn</code></td><td>取第几个搜索结果，从 1 开始</td><td><code>&amp;subn=2</code></td></tr>
+            <tr><td><code>substyle</code></td><td>预设名（<code>small</code> / <code>normal</code> / <code>large</code> / <code>cinema</code>）或 JSON</td><td><code>&amp;substyle=large</code></td></tr>
+            <tr><td><code>suboffset</code></td><td>字幕时间偏移（秒，-30–30）</td><td><code>&amp;suboffset=1.5</code></td></tr>
+            <tr><td><code>embed</code></td><td>极简内嵌播放器模式</td><td><code>&amp;embed=1</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:13.4px;color:var(--fg-2);margin-top:10px">播放与字幕类参数只作用于本次打开，不改写本地设置；<code>api=1</code> 伪 JSON API 优先于 <code>playurl</code>、<code>src</code>+<code>id</code>、<code>q</code>、<code>page</code>。</p>
+
+      <div class="subhead"><svg class="i"><use href="#i-mini"/></svg>极简内嵌播放器（<code>embed=1</code>）</div>
+      <div class="split w">
+        <div class="pm" role="img" aria-label="极简内嵌播放器示意">
+          <div class="screen" style="aspect-ratio:16/9">
+            <div class="center"><span class="cbtn"><svg class="i"><use href="#i-play"/></svg></span></div>
+            <div class="bottom">
+              <div class="track"><i style="width:22%"></i><b style="left:22%"></b></div>
+              <div class="ctrl">
+                <span class="b"><svg class="i"><use href="#i-pause"/></svg></span>
+                <span class="t">1:02:03 / 4:35:00</span>
+                <span class="sp"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ul class="dot">
+          <li>打开即自动播放（被浏览器禁止有声自动播放时自动静音重试），首帧即纯黑播放器视图，不闪现首页。</li>
+          <li>界面只保留底部进度条（8px 高、圆点常显）、播放 / 暂停按钮（46px 圆形）与时间显示；加载时显示信号锁定动画；适配 <code>100dvh</code> 与安全区。</li>
+          <li>全部参数可用，不写回本地设置。</li>
+        </ul>
+      </div>
+
+      <div class="subhead"><svg class="i"><use href="#i-code"/></svg>伪 JSON API（<code>api=1</code>）<small>页面不渲染界面、直接输出 JSON 文本</small></div>
+      <div class="split w">
+        <div class="tbl">
+          <table class="mini">
+            <thead><tr><th>请求</th><th>返回</th></tr></thead>
+            <tbody>
+              <tr><td><code>?api=1&amp;page=home</code></td><td>首页推荐流（数组）</td></tr>
+              <tr><td><code>?api=1&amp;page=home&amp;src=ffzy&amp;limit=10</code></td><td>指定源的首页流，限 10 条</td></tr>
+              <tr><td><code>?api=1&amp;q=庆余年</code></td><td>搜索结果，跨全部启用源</td></tr>
+              <tr><td><code>?api=1&amp;q=庆余年&amp;src=ffzy&amp;pg=2</code></td><td>指定源、指定页的搜索结果</td></tr>
+              <tr><td><code>?api=1&amp;src=ffzy&amp;id=12345</code></td><td>影片详情（含播放地址）</td></tr>
+              <tr><td><code>?api=1&amp;page=settings</code></td><td>设置概览（源清单、首页源、主题、语言）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <pre style="margin-top:0"><code>{
+  "ok": true, "api": 1, "page": "search",
+  "data": [{
+    "id": "12345", "name": "庆余年", "pic": "…",
+    "type": "国产剧", "year": "2024", "remarks": "全46集",
+    "source": "非凡资源", "source_key": "ffzy", "play_url": "…"
+  }]
+}</code></pre>
+          <p style="font-size:13px;color:var(--fg-2);margin-top:10px">返回信封固定为 <code>{ok, api, page, data}</code>，出错时附 <code>error</code>。完整说明见 <a class="ln" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/docs/url-api-and-sources.md" target="_blank" rel="noopener">docs/url-api-and-sources.md</a>。</p>
+        </div>
+      </div>
+      <ul class="dot" style="margin-top:14px">
+        <li><b>分享影视</b>：选集操作栏「分享」→ 三个勾选项（跟随播放设置 / 跟随播放进度 / 极简播放器）；链接始终带 <code>src</code>、<code>id</code>、<code>ep</code>、<code>playfrom</code>、<code>name</code>，每次切换即时重新生成并自动复制。</li>
+        <li><b>字幕库验证码识别模型</b>：<code>models/digits.int8.json</code>（约 69 KB），本地推理不联网；本地不可用时（如 <code>file://</code>）回退到 CDN 地址加载。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 18 TVBox 通用配置 -->
+  <section class="section" id="tvbox" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-tv"/></svg></span>
+        <div><div class="no">18</div><h2>TVBox 通用配置</h2><p>直接填进 TVBox / 影视仓 / OK影视 的「配置地址」</p></div>
+      </div>
+      <p class="lead"><code>tvbox.txt</code> 是一份可直接填进 TVBox / 影视仓 / OK影视「配置地址」的通用配置（TVBox 格式，JSON 内容，内置 22 条数据源，type 1 苹果 CMS 接口）。</p>
+      <div class="cdn">
+        <div class="row">
+          <span class="lbl">GitHub Pages</span>
+          <code class="js-cdn">https://silverbullet-liang.github.io/tvbox-web/tvbox.txt</code>
+          <button class="btn ghost sm" type="button" data-copy="https://silverbullet-liang.github.io/tvbox-web/tvbox.txt"><svg class="i sm"><use href="#i-copy"/></svg><span class="lbl">复制</span></button>
+        </div>
+        <div class="row">
+          <span class="lbl">jsDelivr</span>
+          <code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@main/tvbox.txt</code>
+          <button class="btn ghost sm" type="button" data-copy="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@main/tvbox.txt"><svg class="i sm"><use href="#i-copy"/></svg><span class="lbl">复制</span></button>
+        </div>
+        <div class="row">
+          <span class="lbl">仓库文件</span>
+          <code class="js-cdn">https://github.com/silverbullet-liang/tvbox-web/blob/main/tvbox.txt</code>
+          <a class="btn ghost sm" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/tvbox.txt" target="_blank" rel="noopener"><svg class="i sm"><use href="#i-ext"/></svg>打开</a>
+        </div>
+      </div>
+      <p style="font-size:13.4px;color:var(--fg-2);margin-top:12px">内容由 <code>tools/build_tvbox_config.py</code> 从 <code>index.html</code> 的 <code>DEFAULT_SOURCES</code> 生成；数据源有任何增删改都必须重新生成并随版本更新，发版前可跑 <code>python3 tools/build_tvbox_config.py --check</code> 校验。</p>
+    </div>
+  </section>
+
+  <!-- 19 组件库与 SDK -->
+  <section class="section" id="cdn" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-box"/></svg></span>
+        <div><div class="no">19</div><h2>组件库与 SDK</h2><p>仓库 dist/ 提供两份可复用的浏览器产物（基于 v2.0 版本，能力为 Pro 版的子集）</p></div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-layers"/></svg>组件库 · <code>dist/tvbox-web.js</code> / <code>tvbox-web.min.js</code></h3>
+          <p>自带 hls.js 与 mqtt.js，<code>TVBox.mount(target, options)</code> 一行在任意页面挂载影视中心。</p>
+          <pre><code>&lt;div id="tvbox-app" style="height:100vh"&gt;&lt;/div&gt;
+&lt;script src="…/dist/tvbox-web.min.js"&gt;&lt;/script&gt;
+&lt;script&gt;TVBox.mount('#tvbox-app', { /* options */ });&lt;/script&gt;</code></pre>
+        </div>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-code"/></svg>接口 SDK · <code>dist/tvbox-sdk.js</code> / <code>tvbox-sdk.min.js</code></h3>
+          <p>纯前端零依赖的 MacCMS 采集接口封装（搜索、详情、联想、线路解析）。</p>
+          <pre><code>// 引入后即可搜索 / 取详情 / 联想 / 解析线路
+const list = await TVBoxSDK.search({ keyword: '庆余年' });</code></pre>
+        </div>
+      </div>
+      <div class="cdn" style="margin-top:14px">
+        <div class="row">
+          <span class="lbl">组件库 CDN</span>
+          <code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.5.4/dist/tvbox-web.min.js</code>
+          <button class="btn ghost sm" type="button" data-copy="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.5.4/dist/tvbox-web.min.js"><svg class="i sm"><use href="#i-copy"/></svg><span class="lbl">复制</span></button>
+        </div>
+        <div class="row">
+          <span class="lbl">SDK CDN</span>
+          <code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.5.4/dist/tvbox-sdk.min.js</code>
+          <button class="btn ghost sm" type="button" data-copy="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.5.4/dist/tvbox-sdk.min.js"><svg class="i sm"><use href="#i-copy"/></svg><span class="lbl">复制</span></button>
+        </div>
+      </div>
+      <p style="font-size:13.4px;color:var(--fg-2);margin-top:12px">引入方式、API 一览、Worker 用法、代理与常见问题见 CDN 说明（四种语言）：<a class="ln" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/README.cdn.md" target="_blank" rel="noopener">README.cdn.md</a> · <a class="ln" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/README.cdn.zh-TW.md" target="_blank" rel="noopener">繁體中文</a> · <a class="ln" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/README.cdn.en.md" target="_blank" rel="noopener">English</a> · <a class="ln" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/README.cdn.ja.md" target="_blank" rel="noopener">日本語</a>。</p>
+    </div>
+  </section>
+
+  <!-- 20 项目结构 -->
+  <section class="section" id="structure" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-layers"/></svg></span>
+        <div><div class="no">20</div><h2>项目结构</h2><p>纯静态仓库 · 文件即产品</p></div>
+      </div>
+      <pre><code>tvbox-web/
+├── index.html               Pro 版（全功能，默认入口）
+├── lite.html                Mini 版（轻量）
+├── promo.html               宣传页（单文件落地页）
+├── mini.html                极简入口页
+├── tvbox.txt                TVBox 通用配置（由 tools/build_tvbox_config.py 生成）
+├── favicon.png              网站图标
+├── dist/                    CDN 资源（组件库 tvbox-web(.min).js、SDK tvbox-sdk(.min).js、旧名 tvbox-center*）
+├── docs/
+│   ├── url-api-and-sources.md               URL 参数 / 极简播放器 / 伪 JSON API / 数据源
+│   ├── adskip.md                            自动跳过广告原理
+│   └── subtitles-and-preload-v2.1.0.md      字幕 / 实时字幕 / 预加载方案（v2.1.0 规划书）
+├── models/
+│   └── digits.int8.json      字幕库验证码识别模型（int8 量化 MLP）
+├── status/                   源状态页（index.html、status.json、history.json）
+├── dns/                      DNS 解析检测页
+├── legal/                    隐私政策 / 免责声明 / 用户协议（8 语种）
+├── tools/
+│   ├── build_tvbox_config.py  生成 / 校验 tvbox.txt
+│   └── check_sources.py       源可用性检测（GitHub Actions 调用）
+├── .github/workflows/        source-check.yml（每 30 分钟检测并回写状态）
+├── README.md                 简体中文说明（默认）
+├── README.zh-TW.md           繁體中文说明
+├── README.en.md              English
+├── README.ja.md              日本語
+├── README.cdn.md             CDN 使用说明（简体中文）
+├── README.cdn.zh-TW.md / README.cdn.en.md / README.cdn.ja.md
+├── CHANGELOG.md              更新日志
+├── CONTRIBUTING.md           贡献指南
+├── CODE_OF_CONDUCT.md        社区行为准则
+├── SECURITY.md               安全政策
+├── LICENSE                   AGPL-3.0 全文
+└── .github/                  Issue / PR 模板</code></pre>
+    </div>
+  </section>
+
+  <!-- 21 浏览器兼容 -->
+  <section class="section" id="compat" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-globe"/></svg></span>
+        <div><div class="no">21</div><h2>浏览器兼容</h2><p>桌面与移动端现代浏览器</p></div>
       </div>
       <div class="grid">
         <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5"/><path d="M6 3h8l5 5v13H6z"/></svg></div>
-          <h3>单文件，零构建</h3>
-          <p>整个应用就是一个 <code>index.html</code>。双击打开即用，无需安装、无需打包、无任何构建工具。</p>
+          <div class="fi"><svg class="i"><use href="#i-monitor"/></svg></div>
+          <h3>Chrome / Edge（桌面与 Android）</h3>
+          <p>完整支持，桌面 Chrome 投屏走 Cast SDK。</p>
         </div>
         <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 3 12l5 6M16 6l5 6-5 6"/></svg></div>
-          <h3>完全开源</h3>
-          <p>以 <b>AGPL-3.0-or-later</b> 许可发布，源码公开可审计。不接入广告、统计或追踪，数据只留在本地。</p>
+          <div class="fi"><svg class="i"><use href="#i-cast"/></svg></div>
+          <h3>Safari（macOS / iOS）</h3>
+          <p>完整支持，投屏走 AirPlay；Safari 16.4+ 支持加密备份。</p>
         </div>
         <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18z"/></svg></div>
-          <h3>公开 CDN</h3>
-          <p>组件库与接口 SDK 经 jsDelivr 提供，一行 <code>&lt;script&gt;</code> 即可嵌入你自己的网页。</p>
+          <div class="fi"><svg class="i"><use href="#i-globe"/></svg></div>
+          <h3>Firefox</h3>
+          <p>完整支持，无 Chromecast 投屏。</p>
         </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
-          <h3>影视资源多</h3>
-          <p><span id="srcTotal">20</span> 条逐个实测可用的采集源并行搜索，命中即聚合、可切换线路；另有 <span id="srcBackup">3</span> 条备用线路，在设置里按需开启。部分源站不允许跨域，请求会自动经豆包 CORS 代理转发（路径式，保留原有查询参数）。</p>
+      </div>
+      <ul class="dot" style="margin-top:14px">
+        <li>HLS 播放依赖 hls.js（内置内核自带）；Safari 原生支持 HLS 会回退。</li>
+        <li>一起看需要 WebSocket 与 Web Worker。</li>
+        <li>加密备份需要 <code>CompressionStream</code>（GZIP）与 WebCrypto（Safari 16.4+），且页面需在 <b>HTTPS 或 localhost</b> 下。</li>
+        <li>实时字幕需要 WebAssembly 与 HTTPS / localhost。</li>
+        <li>其他内核（dash.js / Shaka / flv.js / mpegts.js / Movi / pup-video）首次选用时按需下载。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 22 常见问题 -->
+  <section class="section" id="faq" style="padding-top:8px">
+    <div class="container">
+      <div class="sec-title">
+        <span class="ic"><svg class="i"><use href="#i-info"/></svg></span>
+        <div><div class="no">22</div><h2>常见问题</h2><p>点开查看</p></div>
+      </div>
+      <div class="acc" id="accFaq">
+        <div class="acc-item">
+          <button class="acc-q" type="button" aria-expanded="false">搜索没有结果？<svg class="i"><use href="#i-chev"/></svg></button>
+          <div class="acc-a"><p>多为接口不可用或跨域限制。内置源都没有 CORS 头，Pro 版默认自动走内置代理；若代理也不通，说明该源当前不可用，换源或稍后再试；也可到<a class="ln" href="https://silverbullet-liang.github.io/tvbox-web/status/" target="_blank" rel="noopener">源状态页</a>看各源实时状态。</p></div>
         </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div>
-          <h3>源状态 · DNS · 证书</h3>
-          <p>每 30 分钟实测全部内置源：可用性、延迟、返回条数；交叉解析 DNS 并实测 443 证书。证书过期、无效、不可达或根本没有 HTTPS 的源，会在播放器里标「高危」并自动关闭，恢复正常后自动重新启用。DNS 与证书各有独立明细页，近 7 天的记录可查。<a class="lk" href="https://silverbullet-liang.github.io/tvbox-web/status/">打开状态页</a></p>
+        <div class="acc-item">
+          <button class="acc-q" type="button" aria-expanded="false">选择内核时弹出「下载进度」但很慢？<svg class="i"><use href="#i-chev"/></svg></button>
+          <div class="acc-a"><p>pup-video-player 约 9.3 MB 的包要经镜像代理拉取，耗时取决于代理速度（可能几十秒）；其他内核走 jsDelivr。下载完成后会缓存，下次不再下载。</p></div>
         </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7M9 3v2c0 4-2 7-5 9"/><path d="M5 9c0 3 2 5 5 7"/><path d="M14 21l4-9 4 9M15.5 18h5"/></svg></div>
-          <h3>八种界面语言</h3>
-          <p>简体中文、繁體中文、English、日本語、한국어、Français、Deutsch、Español。首次访问按浏览器语言自动选择，条款文档同步提供八语全文。</p>
+        <div class="acc-item">
+          <button class="acc-q" type="button" aria-expanded="false">某个内核不可用？<svg class="i"><use href="#i-chev"/></svg></button>
+          <div class="acc-a"><p>未接入的内核不会出现在列表里；已接入内核按需下载后「已就绪」。若下载失败，可重试或换一个内核。</p></div>
         </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l13 8-13 8V4z"/></svg></div>
-          <h3>播放简洁</h3>
-          <p>干净播放器：画质 / 画幅 / 倍速、选集与线路、全屏与小窗、手势控制、键盘快捷键，还支持投屏。</p>
+        <div class="acc-item">
+          <button class="acc-q" type="button" aria-expanded="false">一起看一直显示「正在连接」/「连接失败」？<svg class="i"><use href="#i-chev"/></svg></button>
+          <div class="acc-a"><p>公共节点可能被网络或防火墙拦截，也可能临时限流。可在设置 → 一起看更换「聊天服务器」，或保持默认（连不上会自动换下一条）。聊天不可用不影响正常播放。</p></div>
         </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l8 7-8 7V5z"/><path d="M13 5l8 7-8 7V5z"/></svg></div>
-          <h3>自动跳过广告</h3>
-          <p>两档识别：规则版看画面色彩与音频指纹，零下载；模型版在浏览器里本地跑 <b id="adModel">silver-adskip-1-mini-omega</b>，视频 / 音频 / 图片三路输入，共 <b id="adModelCount">3</b> 款可离线运行，建议阈值 <b id="adThr">0.8</b>。Worker 预判不阻塞播放，跳过时显示起止时间，可随时取消。</p>
+        <div class="acc-item">
+          <button class="acc-q" type="button" aria-expanded="false">导入备份提示「密钥错误或备份文件损坏」？<svg class="i"><use href="#i-chev"/></svg></button>
+          <div class="acc-a"><p>请确认密钥与导出时完全一致；版本不支持、文件损坏或缺少 GZIP 压缩都会统一提示。建议先用当前版本重新导出一份备份再导入。</p></div>
         </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg></div>
-          <h3>整集下载</h3>
-          <p>选集上方三个按钮：播放、收藏、下载。M3U8 转封装 MP4 带下载与转码双进度，MP4 直链直取，也可以 WebM 边看边录。</p>
+        <div class="acc-item">
+          <button class="acc-q" type="button" aria-expanded="false">播放黑屏 / 一直缓冲？<svg class="i"><use href="#i-chev"/></svg></button>
+          <div class="acc-a"><p>通常是片源（m3u8）已失效或网络受限，换线路或换剧集再试；也可尝试切换播放器内核。</p></div>
         </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/><path d="M8 14h4"/></svg></div>
-          <h3>首页推荐</h3>
-          <p>顶部滚动 banner 与「为你推荐」网格，取自启用中采集源的最新上架，合并去重后按更新时间排序，打开即看。</p>
+        <div class="acc-item">
+          <button class="acc-q" type="button" aria-expanded="false">数据存在哪里？<svg class="i"><use href="#i-chev"/></svg></button>
+          <div class="acc-a"><p>全部保存在浏览器本地（localStorage / IndexedDB / Cache Storage），不上传任何服务器。清除浏览器数据会一并清空收藏、历史、模型缓存等。</p></div>
         </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h4M13 11h4M7 15h7"/></svg></div>
-          <h3>字幕随心配</h3>
-          <p>一键导入 SRT / VTT / ASS，自动识别编码，按作品记住；字体、字号、描边、背景与位置全部可调。</p>
-        </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
-          <h3>本地实时字幕</h3>
-          <p>浏览器内 Whisper 识别，音轨不出本机；7 款模型（中 / 英 / 日 / 粤）按设备自动推荐，41 MB 起步，可说边出字。</p>
-        </div>
-        <div class="card">
-          <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 9 5 5 5-5"/><path d="M5 21h14"/></svg></div>
-          <h3>首页预加载</h3>
-          <p>空闲时预热推荐影片首集的前几秒，点开少等一截；可关闭，也能把条数调成 1–10。</p>
+        <div class="acc-item">
+          <button class="acc-q" type="button" aria-expanded="false">如何新增数据源？<svg class="i"><use href="#i-chev"/></svg></button>
+          <div class="acc-a"><p>编辑 <code>index.html</code> 的 <code>DEFAULT_SOURCES</code> 数组加入同协议接口地址（改完跑 <code>python3 tools/build_tvbox_config.py</code>），或在设置 → 数据源 → 添加自定义源。</p></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 完整说明 -->
-  <section class="section" id="guide" style="padding-top:8px">
+  <!-- 23 开发与许可 -->
+  <section class="section" id="dev" style="padding-top:8px">
     <div class="container">
       <div class="sec-title">
-        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span>
-        <div><h2>完整说明</h2><p>三种用法，按需选择</p></div>
+        <span class="ic"><svg class="i"><use href="#i-code"/></svg></span>
+        <div><div class="no">23</div><h2>开发与许可</h2><p>纯静态项目，无需构建</p></div>
       </div>
-      <div class="steps">
-        <div class="step">
-          <div class="n">1</div>
-          <div class="body">
-            <h4>在线体验（最快）</h4>
-            <p>点击上方「立即体验」即可直接使用，无需下载。页面部署于 GitHub Pages。</p>
-            <p><code>https://silverbullet-liang.github.io/tvbox-web/</code></p>
+      <div class="split">
+        <div>
+          <ul class="dot">
+            <li>纯静态项目，无需构建：直接改 <code>index.html</code> / <code>lite.html</code>、清浏览器缓存刷新即可。</li>
+            <li>数据源有改动时：<code>python3 tools/build_tvbox_config.py</code> 重新生成 <code>tvbox.txt</code>，<code>--check</code> 校验。</li>
+            <li>源检测：<code>python3 tools/check_sources.py</code>（GitHub Actions 定时运行并回写 <code>status/</code>）。</li>
+            <li>发版流程：更新版本号（<code>index.html</code>）、<code>CHANGELOG.md</code>、全部 README（4 语言 + CDN 4 语言同步更新），推送 main、打 annotated tag、发 Release。</li>
+            <li>贡献指南见 <a class="ln" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>，安全政策见 <a class="ln" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>，行为准则见 <a class="ln" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">CODE_OF_CONDUCT.md</a>。</li>
+          </ul>
+          <div class="callout">
+            <svg class="i"><use href="#i-info"/></svg>
+            <div><b>README 更新约定</b>：4 个语言版本（简体中文 / 繁體中文 / English / 日本語）与 CDN 说明的 4 个语言版本必须<b>一起更新</b>，要么全部更新，要么一个都不更新。</div>
           </div>
         </div>
-        <div class="step">
-          <div class="n">2</div>
-          <div class="body">
-            <h4>本地运行</h4>
-            <p>下载 <code>index.html</code>，双击用浏览器打开；部分接口有跨域限制时，用本地服务器：</p>
-            <pre><span class="c"># 在文件所在目录执行</span>
-python3 -m http.server 8000
-<span class="c"># 浏览器访问 http://localhost:8000/index.html</span></pre>
-          </div>
-        </div>
-        <div class="step">
-          <div class="n">3</div>
-          <div class="body">
-            <h4>嵌入你自己的页面（CDN）</h4>
-            <p>引入组件库并挂载，即得一整套影视中心（含 Pro 全部功能）：</p>
-            <pre>&lt;div id="tvbox-app" style="height:100vh"&gt;&lt;/div&gt;
-&lt;script src="https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.4.13/dist/tvbox-web.min.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  TVBox.mount('#tvbox-app', {
-    sources: [{ key:'ffzy', name:'非凡资源', api:'https://api.ffzyapi.com/api.php/provide/vod/' }]
-  });
-&lt;/script&gt;</pre>
-          </div>
+        <div class="panel">
+          <h3><svg class="i"><use href="#i-shield"/></svg>许可 · AGPL-3.0-or-later</h3>
+          <pre style="margin-top:4px"><code>Copyright (C) 2026 silverbullet-liang
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</code></pre>
+          <p style="font-size:13px;color:var(--fg-2);margin-top:10px">AGPL 要求：任何通过网络向用户提供本程序（或其修改版本）服务的，都必须同样以 AGPL 公开其完整源代码。</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- CDN 资源 -->
-  <section class="section" style="padding-top:0">
+  <!-- 24 仓库 -->
+  <section class="section" id="repo" style="padding-top:8px">
     <div class="container">
       <div class="sec-title">
-        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18z"/></svg></span>
-        <div><h2>CDN 资源</h2><p>标准 jsDelivr 地址，锁定版本或跟随 main</p></div>
-      </div>
-      <div class="cdn">
-        <div class="row"><span class="lbl">组件库（压缩）</span><code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.4.13/dist/tvbox-web.min.js</code></div>
-        <div class="row"><span class="lbl">组件库（源码）</span><code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@main/dist/tvbox-web.js</code></div>
-        <div class="row"><span class="lbl">接口 SDK</span><code class="js-cdn">https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@v3.4.13/dist/tvbox-sdk.min.js</code></div>
-        <div class="row"><span class="lbl">raw 直链</span><code class="js-cdn">https://raw.githubusercontent.com/silverbullet-liang/tvbox-web/main/dist/tvbox-web.min.js</code></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 仓库说明 -->
-  <section class="section" id="repo" style="padding-top:0">
-    <div class="container">
-      <div class="sec-title">
-        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M5 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 3h6v4H9z"/></svg></span>
-        <div><h2>仓库说明</h2><p>源码、文档与发布全部公开</p></div>
+        <span class="ic"><svg class="i fill"><use href="#i-gh"/></svg></span>
+        <div><div class="no">24</div><h2>仓库</h2><p>源码、文档与发布全部公开</p></div>
       </div>
       <div class="repo">
         <div class="rhead">
           <div class="rname">
             <svg viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 8.8 21.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .3.3.6.9.6 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
-            <span class="rp"><span class="owner">silverbullet-liang /</span> tvbox-web</span>
+            <span class="rp"><span class="owner">silverbullet-liang / </span>tvbox-web</span>
           </div>
-          <a class="btn primary" style="height:44px;padding:0 20px;font-size:14px" href="https://github.com/silverbullet-liang/tvbox-web" target="_blank" rel="noopener">前往仓库</a>
+          <a class="btn primary" href="https://github.com/silverbullet-liang/tvbox-web" target="_blank" rel="noopener">
+            <svg class="i fill"><use href="#i-gh"/></svg>前往仓库
+          </a>
         </div>
         <div class="rmeta">
           <div class="c"><div class="k">许可 LICENSE</div><div class="v">AGPL-3.0-or-later</div></div>
-          <div class="c"><div class="k">最新版本</div><div class="v" id="latestVer">v3.4.13</div></div>
-          <div class="c"><div class="k">内置版本</div><div class="v">Pro（<span id="proVer">v3.4.13</span>）/ Mini</div></div>
+          <div class="c"><div class="k">最新版本</div><div class="v" id="latestVer">v3.5.4</div></div>
+          <div class="c"><div class="k">内置版本</div><div class="v">Pro（<span id="proVer">v3.5.4</span>）/ Mini</div></div>
           <div class="c"><div class="k">GitHub Stars</div><div class="v" id="starCount">-</div></div>
           <div class="c"><div class="k">开源地址</div><div class="v mono">github.com/silverbullet-liang/tvbox-web</div></div>
         </div>
         <div class="tags">
           <span class="hl">纯前端</span><span class="hl">单文件</span><span class="hl">零构建</span>
-          <span>多源聚合</span><span>HLS 播放</span><span>字幕</span><span>本地识别</span><span>投屏</span>
+          <span>多源聚合</span><span>8 内核</span><span>HLS 播放</span><span>字幕</span><span>实时字幕</span><span>本地识别</span><span>投屏</span><span>一起看</span><span>加密备份</span>
           <span>公开 CDN</span><span>AGPL-3.0</span><span>无广告</span>
         </div>
         <div class="starchart" id="starChart" hidden>
           <div class="sc-mount" id="scMount" role="img" aria-label="Star 历史折线图"></div>
         </div>
       </div>
+      <div class="chips" style="margin-top:14px;align-items:center">
+        <span class="chip" style="background:none;color:var(--fg-3)">README 文档</span>
+        <a class="chip hl" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/README.md" target="_blank" rel="noopener">简体中文</a>
+        <a class="chip" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/README.zh-TW.md" target="_blank" rel="noopener">繁體中文</a>
+        <a class="chip" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/README.en.md" target="_blank" rel="noopener">English</a>
+        <a class="chip" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/README.ja.md" target="_blank" rel="noopener">日本語</a>
+        <a class="chip" href="https://github.com/silverbullet-liang/tvbox-web/blob/main/CHANGELOG.md" target="_blank" rel="noopener">更新日志</a>
+      </div>
     </div>
   </section>
 
-  <!-- 广告警示 -->
-  <section class="section" style="padding-top:0">
+  <!-- 免责声明 + 广告警示 -->
+  <section class="section" id="disclaimer" style="padding-top:0">
     <div class="container">
-      <div class="notice">
-        <div class="head">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
-          <h2>关于广告 · 务必阅读</h2>
+      <div class="split">
+        <div class="legal">
+          <div class="head">
+            <span class="ic"><svg class="i"><use href="#i-shield"/></svg></span>
+            <h2>免责声明</h2>
+          </div>
+          <p>本项目<b>仅供编程技术学习与交流</b>，不提供、不存储、不托管任何影视内容。</p>
+          <ul>
+            <li>所有影视数据均来自<b>第三方公开采集接口</b>（苹果 CMS / MacCMS 标准 JSON 接口），由对应接口提供方维护，与本项目作者无关。</li>
+            <li>本项目是纯粹的浏览器端界面：搜索与播放地址<b>直连数据源</b>，作者无法、也未曾干预其内容。</li>
+            <li>请勿将本项目用于商业用途，或用于侵犯版权、传播违法信息的场景。</li>
+            <li>内置接口地址仅作<b>技术演示</b>；使用者应在下载后 24 小时内自行判断并承担使用后果。</li>
+            <li>如权利人认为相关内容侵犯其合法权益，请直接联系对应的<b>数据源提供方</b>，本项目不承担任何责任。</li>
+          </ul>
+          <div class="final">请支持正版，通过正规渠道观看影视内容。</div>
         </div>
-        <p>本项目<b>自身不含任何广告</b>，也不接入任何推广、统计或追踪。</p>
-        <p>影视内容均来自<b>第三方公开采集接口</b>。其播放画面或播放器内可能带有<b>片源方插入的广告</b>（例如赌博、色情、充值、兼职刷单等），这类广告与本项目无关。</p>
-        <p>请务必<b>不要相信影视播放中出现的任何广告</b>，不要点击、不要扫码、不要转账、不要填写任何个人信息。</p>
-        <div class="final">因轻信上述广告所造成的一切后果，本人一律不负责。请支持正版，通过正规渠道观看影视内容。</div>
+        <div class="notice">
+          <div class="head">
+            <span class="ic"><svg class="i"><use href="#i-alert"/></svg></span>
+            <h2>关于广告 · 务必阅读</h2>
+          </div>
+          <p>本项目<b>自身不含任何广告</b>，也不接入任何推广、统计或追踪。</p>
+          <p>影视内容均来自<b>第三方公开采集接口</b>。其播放画面或播放器内可能带有<b>片源方插入的广告</b>（例如赌博、色情、充值、兼职刷单等），这类广告与本项目无关。</p>
+          <p>请务必<b>不要相信影视播放中出现的任何广告</b>，不要点击、不要扫码、不要转账、不要填写任何个人信息。</p>
+          <div class="final">因轻信上述广告所造成的一切后果，本人一律不负责。请支持正版，通过正规渠道观看影视内容。</div>
+        </div>
       </div>
     </div>
   </section>
@@ -496,16 +2149,20 @@ python3 -m http.server 8000
     if (!d || !d.tag_name) return;
     setText('latestVer', d.tag_name);
     setText('proVer', d.tag_name);
+    setText('heroVer', d.tag_name);
     var codes = document.querySelectorAll('.js-cdn, pre');
     for (var i = 0; i < codes.length; i++) {
       codes[i].innerHTML = codes[i].innerHTML.replace(/@v\d+\.\d+\.\d+/g, '@' + d.tag_name);
+    }
+    var cps = document.querySelectorAll('[data-copy]');
+    for (var j = 0; j < cps.length; j++) {
+      var v = cps[j].getAttribute('data-copy');
+      if (/@v\d+\.\d+\.\d+/.test(v)) cps[j].setAttribute('data-copy', v.replace(/@v\d+\.\d+\.\d+/g, '@' + d.tag_name));
     }
   }).catch(function () {});
   fetch(API).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (d && typeof d.stargazers_count === 'number') {
       setText('starCount', d.stargazers_count);
-      var note = document.getElementById('scNote');
-      if (note) note.textContent = '累计 ' + d.stargazers_count + ' 个';
     }
   }).catch(function () {});
 
@@ -515,6 +2172,8 @@ python3 -m http.server 8000
     var list = d.checks.filter(function (c) { return c.search !== false; });
     var on = list.filter(function (c) { return c.enabled; }).length;
     setText('srcTotal', list.length);
+    setText('srcTotal2', list.length);
+    setText('srcOn', on);
     setText('srcBackup', Math.max(0, list.length - on));
   }).catch(function () {});
 
@@ -538,7 +2197,7 @@ python3 -m http.server 8000
     var pick = avail.slice().sort(function (a, b) {
       return (parseFloat(b.version) || 0) - (parseFloat(a.version) || 0);
     })[0];
-    if (pick) { setText('adModel', pick.name); setText('adThr', pick.thr); }
+    if (pick) { setText('adModel', pick.name); if (pick.thr) setText('adThr', pick.thr); }
     setText('adModelCount', avail.length || list.length);
   }).catch(function () {});
 
@@ -613,7 +2272,6 @@ python3 -m http.server 8000
     var body = document.createElement('div'), list = null;
     for (var k = 1; k < block.length; k++) {
       var ln = block[k];
-      if (!ln.trim()) continue;
       if (/^\[[^\]]+\]:\s*/.test(ln)) continue;
       if (/^###\s+/.test(ln)) {
         var h = document.createElement('h4');
@@ -626,6 +2284,7 @@ python3 -m http.server 8000
         li.appendChild(clInline(ln.replace(/^-\s+/, '')));
         list.appendChild(li); continue;
       }
+      if (!ln.trim()) { list = null; continue; }
       var p = document.createElement('p');
       p.appendChild(clInline(ln));
       body.appendChild(p); list = null;
@@ -693,6 +2352,119 @@ document.querySelectorAll("[data-copy]").forEach(function(btn){
     btn._copyTimer = setTimeout(function(){ lbl.textContent = text; btn.classList.remove("done"); }, 1600);
   });
 });
+</script>
+
+<script>
+/* ========== 交互：滚动进度 / 主题色 / 字幕样式预览 / 对比筛选 / FAQ 折叠 ========== */
+(function () {
+  /* 顶部阅读进度 */
+  var prog = document.getElementById('scrollProg');
+  function onScroll() {
+    if (!prog) return;
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? Math.min(100, (h.scrollTop || document.body.scrollTop) / max * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* 主题色切换（演示「4 色主题」；跟随系统深浅色取对应令牌） */
+  var TOKENS = {
+    purple: {l:['#6750A4','#EADDFF','#21005D','#ffffff'], d:['#D0BCFF','#4F378B','#EADDFF','#381E72']},
+    yellow: {l:['#7A5900','#FFDFA0','#261A00','#ffffff'], d:['#E9C349','#5A4A00','#FFE08A','#3B2F00']},
+    green:  {l:['#2E6B34','#A9F0AA','#002106','#ffffff'], d:['#8FD694','#1D5226','#A9F0AA','#00390F']},
+    blue:   {l:['#2F5FA8','#D5E3FF','#001A40','#ffffff'], d:['#A9C7FF','#23477E','#D5E3FF','#00315F']}
+  };
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : {matches:false};
+  var acc = 'purple';
+  function applyAccent(name) {
+    var t = TOKENS[name]; if (!t) return;
+    var v = (mq.matches ? t.d : t.l), r = document.documentElement.style;
+    r.setProperty('--primary', v[0]);
+    r.setProperty('--primary-c', v[1]);
+    r.setProperty('--on-primary-c', v[2]);
+    r.setProperty('--on-primary', v[3]);
+    document.querySelectorAll('#swatches .sw').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-accent') === name);
+    });
+    acc = name;
+  }
+  document.querySelectorAll('#swatches .sw').forEach(function (b) {
+    b.addEventListener('click', function () { applyAccent(b.getAttribute('data-accent')); });
+  });
+  if (mq.addEventListener) mq.addEventListener('change', function () { applyAccent(acc); });
+
+  /* 字幕样式实时预览 */
+  var scr = document.getElementById('subScr'), subText = document.getElementById('subText');
+  if (scr) {
+    var st = {size:'22px', color:'light', outline:'2px', bg:'.35', pos:'8%'};
+    function renderSub() {
+      scr.style.setProperty('--sf', st.size);
+      scr.style.setProperty('--so', st.color === 'light' ? '#000' : '#fff');
+      subText.style.color = st.color === 'light' ? '#fff' : '#000';
+      scr.style.setProperty('--sow', st.outline);
+      scr.style.setProperty('--sbk', st.bg);
+      scr.style.setProperty('--sb', st.pos);
+    }
+    function markOn(seg, v) {
+      seg.querySelectorAll('button').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-v') === v);
+      });
+    }
+    document.querySelectorAll('.subctl .seg').forEach(function (seg) {
+      var k = seg.getAttribute('data-k');
+      seg.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button') : e.target;
+        if (!b || b.tagName !== 'BUTTON') return;
+        st[k] = b.getAttribute('data-v');
+        markOn(seg, st[k]);
+        renderSub();
+      });
+    });
+    var rs = document.getElementById('subReset');
+    if (rs) rs.addEventListener('click', function () {
+      st = {size:'22px', color:'light', outline:'2px', bg:'.35', pos:'8%'};
+      document.querySelectorAll('.subctl .seg').forEach(function (seg) {
+        var k = seg.getAttribute('data-k'), dft = seg.querySelector('button.on') ? null : seg.querySelector('button');
+        markOn(seg, st[k]);
+      });
+      renderSub();
+    });
+    renderSub();
+  }
+
+  /* 对比表筛选 */
+  var cmp = document.getElementById('cmpFilter'), rows = document.querySelectorAll('#cmpBody tr');
+  if (cmp) {
+    var cnt = {all: rows.length, both: 0, pro: 0};
+    rows.forEach(function (r) { cnt[r.getAttribute('data-c')] = (cnt[r.getAttribute('data-c')] || 0) + 1; });
+    cmp.querySelectorAll('button').forEach(function (b) {
+      var f = b.getAttribute('data-f');
+      b.textContent = (f === 'all' ? '全部' : f === 'both' ? '双方都有' : 'Pro 独有') + ' ' + cnt[f];
+      b.addEventListener('click', function () {
+        cmp.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        rows.forEach(function (r) {
+          r.hidden = !(f === 'all' || r.getAttribute('data-c') === f);
+        });
+      });
+    });
+  }
+
+  /* FAQ 折叠 */
+  document.querySelectorAll('#accFaq .acc-q').forEach(function (q) {
+    q.addEventListener('click', function () {
+      var item = q.parentNode, open = item.classList.contains('open');
+      document.querySelectorAll('#accFaq .acc-item.open').forEach(function (it) {
+        it.classList.remove('open');
+        it.querySelector('.acc-q').setAttribute('aria-expanded', 'false');
+      });
+      if (!open) {
+        item.classList.add('open');
+        q.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+})();
 </script>
 </body>
 </html>
