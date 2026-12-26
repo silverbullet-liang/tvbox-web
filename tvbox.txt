@@ -67,15 +67,6 @@
       "filterable": 1
     },
     {
-      "key": "myzy2",
-      "name": "猫眼备用线路",
-      "type": 1,
-      "api": "https://maoyanzy.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "zy360o",
       "name": "360资源（老域）",
       "type": 1,
@@ -170,6 +161,33 @@
       "name": "暴风备用线",
       "type": 1,
       "api": "https://bfzy2.tv/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "iqiyizy",
+      "name": "爱奇艺资源",
+      "type": 1,
+      "api": "https://iqiyizyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "hongniuzy3",
+      "name": "红牛资源（新域）",
+      "type": 1,
+      "api": "https://www.hongniuzy3.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "jinyingzy",
+      "name": "金鹰资源（新域）",
+      "type": 1,
+      "api": "https://jinyingzy.com/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1

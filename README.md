@@ -21,7 +21,7 @@
 
 ## 特性
 
-**聚合搜索**：内置 20 条实测可用的采集源并行搜索，单源返回即上屏，不等最慢的源；结果按源分栏，可切换线路。另有 3 条备用源默认关闭，可在设置里启用并检测。各源实时可用性见[源状态页](https://silverbullet-liang.github.io/tvbox-web/status/)。
+**聚合搜索**：内置 22 条采集源（18 条默认启用，4 条备用默认关闭，可在设置里启用并检测）并行搜索，单源返回即上屏，不等最慢的源；结果按源分栏，可切换线路。各源实时可用性见[源状态页](https://silverbullet-liang.github.io/tvbox-web/status/)。
 
 **播放**：倍速、画质、画幅、选集、全屏、画中画、投屏、手势控制、键盘快捷键、暗色主题、断点续播。
 
@@ -68,7 +68,7 @@ python3 -m http.server 8000
 
 ## TVBox 通用配置
 
-`tvbox.txt` 是可直接填进 TVBox / 影视仓 / OK影视「配置地址」的通用配置（TVBox 格式，JSON 内容，含内置 20 条数据源）：
+`tvbox.txt` 是可直接填进 TVBox / 影视仓 / OK影视「配置地址」的通用配置（TVBox 格式，JSON 内容，含内置 22 条数据源）：
 
 - GitHub Pages：https://silverbullet-liang.github.io/tvbox-web/tvbox.txt
 - jsDelivr：https://cdn.jsdelivr.net/gh/silverbullet-liang/tvbox-web@main/tvbox.txt
