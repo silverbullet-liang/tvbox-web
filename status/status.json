@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-26T04:01:05Z",
- "updated_bj": "2026-12-26 12:01:05",
+ "updated": "2026-12-26T04:22:07Z",
+ "updated_bj": "2026-12-26 12:22:07",
  "keyword": "庆余年",
- "elapsed": 32.0,
- "runner": "GitHub Actions 1000001179",
- "run_id": "51893794193",
+ "elapsed": 7.9,
+ "runner": "GitHub Actions 1000001186",
+ "run_id": "51896079896",
  "repo": "silverbullet-liang/tvbox-web",
  "summary": {
-  "total": 21,
-  "ok": 20,
+  "total": 23,
+  "ok": 23,
   "empty": 0,
-  "fail": 1
+  "fail": 0
  },
  "dns": {
   "154.219.117.232": {
@@ -25,15 +25,12 @@
    "domain": "360zy.com",
    "verdict": "ok",
    "cn": [
-    "222.167.34.131"
-   ],
-   "intl": [
-    "222.167.34.131",
     "222.167.34.24"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "intl": [
+    "222.167.34.24"
+   ],
+   "err": {},
    "note": ""
   },
   "360zyzz.com": {
@@ -86,7 +83,8 @@
     "23.225.145.238",
     "23.225.147.245",
     "23.225.147.246",
-    "23.225.148.117"
+    "23.225.148.117",
+    "23.225.148.118"
    ],
    "err": {},
    "note": ""
@@ -100,7 +98,6 @@
    ],
    "intl": [
     "104.21.41.102",
-    "172.64.80.1",
     "172.67.164.47"
    ],
    "err": {},
@@ -108,54 +105,56 @@
   },
   "api.ukuapi88.com": {
    "domain": "api.ukuapi88.com",
-   "verdict": "split",
+   "verdict": "ok",
    "cn": [
     "104.21.61.254",
     "172.67.217.119"
    ],
    "intl": [
-    "172.64.80.1"
+    "104.21.61.254",
+    "172.67.217.119"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "api.wujinapi.com": {
    "domain": "api.wujinapi.com",
-   "verdict": "split",
+   "verdict": "ok",
    "cn": [
     "104.21.40.208",
     "172.67.157.10"
    ],
    "intl": [
-    "172.64.80.1"
+    "104.21.40.208",
+    "172.67.157.10"
    ],
    "err": {},
    "note": ""
   },
   "bfzy2.tv": {
    "domain": "bfzy2.tv",
-   "verdict": "split",
+   "verdict": "ok",
    "cn": [
     "104.21.90.59",
     "172.67.153.138"
    ],
    "intl": [
-    "172.64.80.1"
+    "104.21.90.59",
+    "172.67.153.138"
    ],
    "err": {},
    "note": ""
   },
   "caiji.moduapi.cc": {
    "domain": "caiji.moduapi.cc",
-   "verdict": "split",
+   "verdict": "ok",
    "cn": [
     "104.21.26.50",
     "172.67.135.101"
    ],
    "intl": [
-    "172.64.80.1"
+    "104.21.26.50",
+    "172.67.135.101"
    ],
    "err": {},
    "note": ""
@@ -184,26 +183,55 @@
   },
   "hhzyapi.com": {
    "domain": "hhzyapi.com",
-   "verdict": "split",
+   "verdict": "ok",
    "cn": [
     "104.21.94.214",
     "172.67.140.83"
    ],
    "intl": [
-    "172.64.80.1"
+    "104.21.94.214",
+    "172.67.140.83"
+   ],
+   "err": {},
+   "note": ""
+  },
+  "iqiyizyapi.com": {
+   "domain": "iqiyizyapi.com",
+   "verdict": "ok",
+   "cn": [
+    "222.167.34.131",
+    "222.167.34.24"
+   ],
+   "intl": [
+    "222.167.34.24"
+   ],
+   "err": {},
+   "note": ""
+  },
+  "jinyingzy.com": {
+   "domain": "jinyingzy.com",
+   "verdict": "ok",
+   "cn": [
+    "104.21.69.246",
+    "172.67.216.18"
+   ],
+   "intl": [
+    "104.21.69.246",
+    "172.67.216.18"
    ],
    "err": {},
    "note": ""
   },
   "jyzyapi.com": {
    "domain": "jyzyapi.com",
-   "verdict": "split",
+   "verdict": "ok",
    "cn": [
     "104.21.91.211",
     "172.67.180.116"
    ],
    "intl": [
-    "172.64.80.1"
+    "104.21.91.211",
+    "172.67.180.116"
    ],
    "err": {},
    "note": ""
@@ -224,23 +252,6 @@
    "err": {},
    "note": ""
   },
-  "maoyanzy.com": {
-   "domain": "maoyanzy.com",
-   "verdict": "ok",
-   "cn": [
-    "104.21.4.157",
-    "172.67.132.59"
-   ],
-   "intl": [
-    "104.21.4.157",
-    "172.64.80.1",
-    "172.67.132.59"
-   ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
-   "note": ""
-  },
   "mujiziyuan00.com": {
    "domain": "mujiziyuan00.com",
    "verdict": "ok",
@@ -252,35 +263,45 @@
     "85.149.128.131",
     "85.149.129.131"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "subocj.com": {
    "domain": "subocj.com",
-   "verdict": "split",
+   "verdict": "ok",
    "cn": [
     "104.21.54.58",
     "172.67.168.25"
    ],
    "intl": [
-    "172.64.80.1"
+    "104.21.54.58",
+    "172.67.168.25"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "www.hongniuzy2.com": {
    "domain": "www.hongniuzy2.com",
-   "verdict": "split",
+   "verdict": "ok",
    "cn": [
     "104.21.60.130",
     "172.67.196.215"
    ],
    "intl": [
-    "172.64.80.1"
+    "104.21.60.130",
+    "172.67.196.215"
+   ],
+   "err": {},
+   "note": ""
+  },
+  "www.hongniuzy3.com": {
+   "domain": "www.hongniuzy3.com",
+   "verdict": "ok",
+   "cn": [
+    "185.13.108.227"
+   ],
+   "intl": [
+    "185.13.108.227"
    ],
    "err": {},
    "note": ""
@@ -294,23 +315,21 @@
    ],
    "intl": [
     "104.21.69.25",
-    "172.64.80.1",
     "172.67.203.45"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "www.lovedan.net": {
    "domain": "www.lovedan.net",
-   "verdict": "split",
+   "verdict": "ok",
    "cn": [
     "104.21.37.97",
     "172.67.206.221"
    ],
    "intl": [
-    "172.64.80.1"
+    "104.21.37.97",
+    "172.67.206.221"
    ],
    "err": {},
    "note": ""
@@ -324,7 +343,6 @@
    ],
    "intl": [
     "104.21.61.161",
-    "172.64.80.1",
     "172.67.212.38"
    ],
    "err": {},
@@ -379,13 +397,6 @@
    "days": 39,
    "issuer": "Certum DV TLS G2 R39 CA",
    "expire": "Feb  3 14:43:45 2027 GMT",
-   "note": ""
-  },
-  "maoyanzy.com": {
-   "verdict": "ok",
-   "days": 44,
-   "issuer": "WE1",
-   "expire": "Feb  8 07:47:35 2027 GMT",
    "note": ""
   },
   "360zy.com": {
@@ -465,6 +476,27 @@
    "expire": "Feb 11 13:48:16 2027 GMT",
    "note": ""
   },
+  "iqiyizyapi.com": {
+   "verdict": "ok",
+   "days": 41,
+   "issuer": "YR1",
+   "expire": "Feb  6 00:32:14 2027 GMT",
+   "note": ""
+  },
+  "www.hongniuzy3.com": {
+   "verdict": "ok",
+   "days": 52,
+   "issuer": "YR1",
+   "expire": "Feb 16 13:23:45 2027 GMT",
+   "note": ""
+  },
+  "jinyingzy.com": {
+   "verdict": "ok",
+   "days": 58,
+   "issuer": "WE1",
+   "expire": "Feb 22 12:11:25 2027 GMT",
+   "note": ""
+  },
   "154.219.117.232": {
    "verdict": "no-tls",
    "days": null,
@@ -491,11 +523,11 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 697,
+   "ms": 306,
    "err": "",
    "ssl_warn": false,
    "host": "bfzy2.tv",
-   "dns": "split",
+   "dns": "ok",
    "ssl": "ok"
   },
   {
@@ -508,7 +540,7 @@
    "state": "ok",
    "ok": true,
    "count": 5,
-   "ms": 1129,
+   "ms": 1242,
    "err": "",
    "ssl_warn": false,
    "host": "m.douban.com",
@@ -525,7 +557,7 @@
    "state": "ok",
    "ok": true,
    "count": 7,
-   "ms": 957,
+   "ms": 369,
    "err": "",
    "ssl_warn": false,
    "host": "api.dyttcj.com",
@@ -542,7 +574,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 1403,
+   "ms": 1117,
    "err": "",
    "ssl_warn": false,
    "host": "api.ffzyapi.com",
@@ -559,7 +591,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 517,
+   "ms": 259,
    "err": "",
    "ssl_warn": false,
    "host": "ffzy.tv",
@@ -576,11 +608,28 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 265,
+   "ms": 233,
    "err": "",
    "ssl_warn": false,
    "host": "www.hongniuzy2.com",
-   "dns": "split",
+   "dns": "ok",
+   "ssl": "ok"
+  },
+  {
+   "key": "hongniuzy3",
+   "name": "红牛资源（新域）",
+   "cat": "sport",
+   "api": "https://www.hongniuzy3.com/api.php/provide/vod/",
+   "enabled": true,
+   "search": true,
+   "state": "ok",
+   "ok": true,
+   "count": 8,
+   "ms": 243,
+   "err": "",
+   "ssl_warn": false,
+   "host": "www.hongniuzy3.com",
+   "dns": "ok",
    "ssl": "ok"
   },
   {
@@ -593,10 +642,27 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 163,
+   "ms": 274,
    "err": "",
    "ssl_warn": false,
    "host": "www.huyaapi.com",
+   "dns": "ok",
+   "ssl": "ok"
+  },
+  {
+   "key": "iqiyizy",
+   "name": "爱奇艺资源",
+   "cat": "general",
+   "api": "https://iqiyizyapi.com/api.php/provide/vod/",
+   "enabled": true,
+   "search": true,
+   "state": "ok",
+   "ok": true,
+   "count": 2,
+   "ms": 3007,
+   "err": "",
+   "ssl_warn": false,
+   "host": "iqiyizyapi.com",
    "dns": "ok",
    "ssl": "ok"
   },
@@ -610,11 +676,28 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 181,
+   "ms": 165,
    "err": "",
    "ssl_warn": false,
    "host": "jyzyapi.com",
-   "dns": "split",
+   "dns": "ok",
+   "ssl": "ok"
+  },
+  {
+   "key": "jinyingzy",
+   "name": "金鹰资源（新域）",
+   "cat": "general",
+   "api": "https://jinyingzy.com/api.php/provide/vod/",
+   "enabled": true,
+   "search": true,
+   "state": "ok",
+   "ok": true,
+   "count": 8,
+   "ms": 367,
+   "err": "",
+   "ssl_warn": false,
+   "host": "jinyingzy.com",
+   "dns": "ok",
    "ssl": "ok"
   },
   {
@@ -627,11 +710,11 @@
    "state": "ok",
    "ok": true,
    "count": 12,
-   "ms": 2690,
+   "ms": 3548,
    "err": "",
    "ssl_warn": false,
    "host": "www.lovedan.net",
-   "dns": "split",
+   "dns": "ok",
    "ssl": "ok"
   },
   {
@@ -644,7 +727,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 592,
+   "ms": 197,
    "err": "",
    "ssl_warn": false,
    "host": "www.mdzyapi.com",
@@ -661,7 +744,7 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 1337,
+   "ms": 1074,
    "err": "",
    "ssl_warn": false,
    "host": "mujiziyuan00.com",
@@ -678,11 +761,11 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 810,
+   "ms": 677,
    "err": "",
    "ssl_warn": false,
    "host": "subocj.com",
-   "dns": "split",
+   "dns": "ok",
    "ssl": "ok"
   },
   {
@@ -695,11 +778,11 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 449,
+   "ms": 138,
    "err": "",
    "ssl_warn": false,
    "host": "api.ukuapi88.com",
-   "dns": "split",
+   "dns": "ok",
    "ssl": "ok"
   },
   {
@@ -712,11 +795,11 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 580,
+   "ms": 334,
    "err": "",
    "ssl_warn": false,
    "host": "api.wujinapi.com",
-   "dns": "split",
+   "dns": "ok",
    "ssl": "ok"
   },
   {
@@ -729,7 +812,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 597,
+   "ms": 903,
    "err": "",
    "ssl_warn": false,
    "host": "360zyzz.com",
@@ -746,7 +829,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 2108,
+   "ms": 1397,
    "err": "",
    "ssl_warn": false,
    "host": "360zy.com",
@@ -763,7 +846,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 253,
+   "ms": 287,
    "err": "",
    "ssl_warn": false,
    "host": "api.guangsuapi.com",
@@ -780,11 +863,11 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 372,
+   "ms": 264,
    "err": "",
    "ssl_warn": false,
    "host": "hhzyapi.com",
-   "dns": "split",
+   "dns": "ok",
    "ssl": "ok"
   },
   {
@@ -797,7 +880,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 18223,
+   "ms": 1973,
    "err": "",
    "ssl_warn": false,
    "host": "154.219.117.232",
@@ -814,28 +897,10 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 593,
+   "ms": 261,
    "err": "",
    "ssl_warn": false,
    "host": "caiji.moduapi.cc",
-   "dns": "split",
-   "ssl": "ok"
-  },
-  {
-   "key": "myzy2",
-   "name": "猫眼备用线路",
-   "cat": "anime",
-   "api": "https://maoyanzy.com/api.php/provide/vod/",
-   "enabled": true,
-   "search": true,
-   "state": "fail",
-   "ok": false,
-   "count": 0,
-   "ms": 0,
-   "err": "HTTP 500",
-   "ssl_warn": false,
-   "retried": true,
-   "host": "maoyanzy.com",
    "dns": "ok",
    "ssl": "ok"
   }
