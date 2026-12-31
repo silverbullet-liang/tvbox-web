@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-30T18:44:01Z",
- "updated_bj": "2026-12-31 02:44:01",
+ "updated": "2026-12-31T00:08:44Z",
+ "updated_bj": "2026-12-31 08:08:44",
  "keyword": "庆余年",
- "elapsed": 14.6,
- "runner": "GitHub Actions 1000001332",
- "run_id": "52815857279",
+ "elapsed": 12.8,
+ "runner": "GitHub Actions 1000001340",
+ "run_id": "52867807469",
  "repo": "silverbullet-liang/tvbox-web",
  "summary": {
   "total": 23,
@@ -64,7 +64,9 @@
     "23.225.148.117",
     "23.225.148.118"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "timeout"
+   },
    "note": ""
   },
   "api.ffzyapi.com": {
@@ -86,7 +88,7 @@
     "23.225.148.118"
    ],
    "err": {
-    "腾讯 DoH": "timeout"
+    "阿里 DoH": "无 A 记录"
    },
    "note": ""
   },
@@ -179,9 +181,7 @@
     "91.110.207.5",
     "91.110.207.6"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "hhzyapi.com": {
@@ -251,9 +251,7 @@
     "140.143.177.206",
     "81.70.124.99"
    ],
-   "err": {
-    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
-   },
+   "err": {},
    "note": ""
   },
   "mujiziyuan00.com": {
@@ -267,9 +265,7 @@
     "85.149.128.131",
     "85.149.129.131"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "subocj.com": {
@@ -297,9 +293,7 @@
     "104.21.60.130",
     "172.67.196.215"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "www.hongniuzy3.com": {
@@ -311,9 +305,7 @@
    "intl": [
     "185.13.108.227"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "www.huyaapi.com": {
@@ -327,9 +319,7 @@
     "104.21.69.25",
     "172.67.203.45"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "www.lovedan.net": {
@@ -371,7 +361,7 @@
   },
   "www.hongniuzy2.com": {
    "verdict": "ok",
-   "days": 32,
+   "days": 31,
    "issuer": "WE1",
    "expire": "Jan 31 23:30:11 2027 GMT",
    "note": ""
@@ -455,9 +445,9 @@
   },
   "www.huyaapi.com": {
    "verdict": "ok",
-   "days": 31,
-   "issuer": "WE1",
-   "expire": "Jan 30 21:07:20 2027 GMT",
+   "days": 89,
+   "issuer": "WE6",
+   "expire": "Mar 30 23:49:31 2027 GMT",
    "note": ""
   },
   "subocj.com": {
@@ -518,7 +508,7 @@
   },
   "m.douban.com": {
    "verdict": "ok",
-   "days": 63,
+   "days": 62,
    "issuer": "GeoTrust TLS RSA CA G1",
    "expire": "Mar  3 23:59:59 2027 GMT",
    "note": ""
@@ -535,7 +525,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 790,
+   "ms": 552,
    "err": "",
    "ssl_warn": false,
    "host": "bfzy2.tv",
@@ -552,7 +542,7 @@
    "state": "ok",
    "ok": true,
    "count": 5,
-   "ms": 893,
+   "ms": 1372,
    "err": "",
    "ssl_warn": false,
    "host": "m.douban.com",
@@ -569,7 +559,7 @@
    "state": "ok",
    "ok": true,
    "count": 7,
-   "ms": 626,
+   "ms": 461,
    "err": "",
    "ssl_warn": false,
    "host": "api.dyttcj.com",
@@ -586,7 +576,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 1615,
+   "ms": 1510,
    "err": "",
    "ssl_warn": false,
    "host": "api.ffzyapi.com",
@@ -603,7 +593,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 1305,
+   "ms": 314,
    "err": "",
    "ssl_warn": false,
    "host": "ffzy.tv",
@@ -620,7 +610,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 283,
+   "ms": 284,
    "err": "",
    "ssl_warn": false,
    "host": "www.hongniuzy2.com",
@@ -637,7 +627,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 328,
+   "ms": 223,
    "err": "",
    "ssl_warn": false,
    "host": "www.hongniuzy3.com",
@@ -654,7 +644,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 348,
+   "ms": 252,
    "err": "",
    "ssl_warn": false,
    "host": "www.huyaapi.com",
@@ -671,7 +661,7 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 2338,
+   "ms": 2141,
    "err": "",
    "ssl_warn": false,
    "host": "iqiyizyapi.com",
@@ -688,7 +678,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 168,
+   "ms": 196,
    "err": "",
    "ssl_warn": false,
    "host": "jyzyapi.com",
@@ -705,7 +695,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 472,
+   "ms": 674,
    "err": "",
    "ssl_warn": false,
    "host": "jinyingzy.com",
@@ -722,7 +712,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 509,
+   "ms": 358,
    "err": "",
    "ssl_warn": false,
    "host": "www.mdzyapi.com",
@@ -739,7 +729,7 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 1189,
+   "ms": 921,
    "err": "",
    "ssl_warn": false,
    "host": "mujiziyuan00.com",
@@ -756,7 +746,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 806,
+   "ms": 632,
    "err": "",
    "ssl_warn": false,
    "host": "subocj.com",
@@ -773,7 +763,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 358,
+   "ms": 251,
    "err": "",
    "ssl_warn": false,
    "host": "api.ukuapi88.com",
@@ -790,7 +780,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 366,
+   "ms": 298,
    "err": "",
    "ssl_warn": false,
    "host": "api.wujinapi.com",
@@ -807,7 +797,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 859,
+   "ms": 852,
    "err": "",
    "ssl_warn": false,
    "host": "360zyzz.com",
@@ -824,7 +814,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 1015,
+   "ms": 1243,
    "err": "",
    "ssl_warn": false,
    "host": "360zy.com",
@@ -841,7 +831,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 221,
+   "ms": 350,
    "err": "",
    "ssl_warn": false,
    "host": "api.guangsuapi.com",
@@ -858,7 +848,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 364,
+   "ms": 359,
    "err": "",
    "ssl_warn": false,
    "host": "hhzyapi.com",
@@ -875,7 +865,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 1540,
+   "ms": 1659,
    "err": "",
    "ssl_warn": false,
    "host": "154.219.117.232",
@@ -892,7 +882,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 504,
+   "ms": 351,
    "err": "",
    "ssl_warn": false,
    "host": "caiji.moduapi.cc",
