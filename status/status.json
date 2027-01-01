@@ -1,10 +1,10 @@
 {
- "updated": "2027-01-01T09:50:38Z",
- "updated_bj": "2027-01-01 17:50:38",
+ "updated": "2027-01-01T10:41:45Z",
+ "updated_bj": "2027-01-01 18:41:45",
  "keyword": "庆余年",
- "elapsed": 23.3,
- "runner": "GitHub Actions 1000001384",
- "run_id": "53121649312",
+ "elapsed": 14.1,
+ "runner": "GitHub Actions 1000001388",
+ "run_id": "53127050510",
  "repo": "silverbullet-liang/tvbox-web",
  "summary": {
   "total": 23,
@@ -42,7 +42,9 @@
    "intl": [
     "38.145.220.28"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
+   },
    "note": ""
   },
   "api.dyttcj.com": {
@@ -73,6 +75,7 @@
    "cn": [
     "23.225.145.237",
     "23.225.145.238",
+    "23.225.147.245",
     "23.225.147.246",
     "23.225.148.117",
     "23.225.148.118"
@@ -85,9 +88,7 @@
     "23.225.148.117",
     "23.225.148.118"
    ],
-   "err": {
-    "阿里 DoH": "无 A 记录"
-   },
+   "err": {},
    "note": ""
   },
   "api.guangsuapi.com": {
@@ -115,9 +116,7 @@
     "104.21.61.254",
     "172.67.217.119"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "api.wujinapi.com": {
@@ -131,7 +130,9 @@
     "104.21.40.208",
     "172.67.157.10"
    ],
-   "err": {},
+   "err": {
+    "腾讯 DoH": "conn: [Errno 104] Connection reset by peer"
+   },
    "note": ""
   },
   "bfzy2.tv": {
@@ -202,8 +203,7 @@
    "domain": "iqiyizyapi.com",
    "verdict": "ok",
    "cn": [
-    "66.11.117.122",
-    "66.212.58.86"
+    "66.11.117.122"
    ],
    "intl": [
     "66.11.117.122"
@@ -266,9 +266,7 @@
     "85.149.128.131",
     "85.149.129.131"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "subocj.com": {
@@ -282,9 +280,7 @@
     "104.21.54.58",
     "172.67.168.25"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "www.hongniuzy2.com": {
@@ -298,9 +294,7 @@
     "104.21.60.130",
     "172.67.196.215"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "www.hongniuzy3.com": {
@@ -326,9 +320,7 @@
     "104.21.69.25",
     "172.67.203.45"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "www.lovedan.net": {
@@ -342,9 +334,7 @@
     "104.21.37.97",
     "172.67.206.221"
    ],
-   "err": {
-    "腾讯 DoH": "timeout"
-   },
+   "err": {},
    "note": ""
   },
   "www.mdzyapi.com": {
@@ -536,7 +526,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 558,
+   "ms": 366,
    "err": "",
    "ssl_warn": false,
    "host": "bfzy2.tv",
@@ -553,7 +543,7 @@
    "state": "ok",
    "ok": true,
    "count": 5,
-   "ms": 811,
+   "ms": 2710,
    "err": "",
    "ssl_warn": false,
    "host": "m.douban.com",
@@ -570,7 +560,7 @@
    "state": "ok",
    "ok": true,
    "count": 7,
-   "ms": 347,
+   "ms": 575,
    "err": "",
    "ssl_warn": false,
    "host": "api.dyttcj.com",
@@ -587,7 +577,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 581,
+   "ms": 1336,
    "err": "",
    "ssl_warn": false,
    "host": "api.ffzyapi.com",
@@ -604,7 +594,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 106,
+   "ms": 444,
    "err": "",
    "ssl_warn": false,
    "host": "ffzy.tv",
@@ -621,7 +611,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 179,
+   "ms": 322,
    "err": "",
    "ssl_warn": false,
    "host": "www.hongniuzy2.com",
@@ -638,7 +628,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 115,
+   "ms": 339,
    "err": "",
    "ssl_warn": false,
    "host": "www.hongniuzy3.com",
@@ -655,7 +645,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 217,
+   "ms": 220,
    "err": "",
    "ssl_warn": false,
    "host": "www.huyaapi.com",
@@ -672,7 +662,7 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 7141,
+   "ms": 3948,
    "err": "",
    "ssl_warn": false,
    "host": "iqiyizyapi.com",
@@ -689,7 +679,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 156,
+   "ms": 159,
    "err": "",
    "ssl_warn": false,
    "host": "jyzyapi.com",
@@ -706,7 +696,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 145,
+   "ms": 322,
    "err": "",
    "ssl_warn": false,
    "host": "jinyingzy.com",
@@ -723,7 +713,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 185,
+   "ms": 805,
    "err": "",
    "ssl_warn": false,
    "host": "www.mdzyapi.com",
@@ -740,7 +730,7 @@
    "state": "ok",
    "ok": true,
    "count": 2,
-   "ms": 1148,
+   "ms": 1257,
    "err": "",
    "ssl_warn": false,
    "host": "mujiziyuan00.com",
@@ -757,7 +747,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 575,
+   "ms": 815,
    "err": "",
    "ssl_warn": false,
    "host": "subocj.com",
@@ -774,7 +764,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 119,
+   "ms": 195,
    "err": "",
    "ssl_warn": false,
    "host": "api.ukuapi88.com",
@@ -791,7 +781,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 166,
+   "ms": 334,
    "err": "",
    "ssl_warn": false,
    "host": "api.wujinapi.com",
@@ -808,7 +798,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 885,
+   "ms": 440,
    "err": "",
    "ssl_warn": false,
    "host": "360zyzz.com",
@@ -825,7 +815,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 5432,
+   "ms": 9425,
    "err": "",
    "ssl_warn": false,
    "host": "360zy.com",
@@ -842,7 +832,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 197,
+   "ms": 265,
    "err": "",
    "ssl_warn": false,
    "host": "api.guangsuapi.com",
@@ -859,7 +849,7 @@
    "state": "ok",
    "ok": true,
    "count": 8,
-   "ms": 305,
+   "ms": 402,
    "err": "",
    "ssl_warn": false,
    "host": "hhzyapi.com",
@@ -876,7 +866,7 @@
    "state": "ok",
    "ok": true,
    "count": 20,
-   "ms": 1159,
+   "ms": 1606,
    "err": "",
    "ssl_warn": false,
    "host": "154.219.117.232",
@@ -893,7 +883,7 @@
    "state": "ok",
    "ok": true,
    "count": 3,
-   "ms": 175,
+   "ms": 796,
    "err": "",
    "ssl_warn": false,
    "host": "caiji.moduapi.cc",
